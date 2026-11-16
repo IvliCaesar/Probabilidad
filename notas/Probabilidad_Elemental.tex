@@ -1,0 +1,2175 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-noshorthands,es-nodecimaldot,es-tabla]{babel}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[margin=2.7cm]{geometry}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black}
+
+\theoremstyle{plain}
+\newtheorem{teorema}{Teorema}[section]
+\newtheorem{lema}[teorema]{Lema}
+\newtheorem{proposicion}[teorema]{Proposición}
+\newtheorem{corolario}[teorema]{Corolario}
+\theoremstyle{definition}
+\newtheorem{definicion}[teorema]{Definición}
+\newtheorem{ejemplo}[teorema]{Ejemplo}
+\newtheorem{ejercicio}{Ejercicio}[section]
+\theoremstyle{remark}
+\newtheorem{observacion}[teorema]{Observación}
+\newenvironment{solucion}{\begin{proof}[Solución]}{\end{proof}}
+\renewcommand{\qedsymbol}{$\blacksquare$}
+\setlength{\emergencystretch}{2em}
+
+\newcommand{\PP}{\mathsf{P}}
+\newcommand{\E}{\mathsf{E}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\A}{\mathcal{A}}
+\newcommand{\D}{\mathcal{D}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\1}{\mathbf{1}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\dtv}{d_{\mathrm{TV}}}
+
+\title{Probabilidad Elemental (Espacios Finitos):\\
+Notas estilo IHES\\[4pt]
+\large con prerrequisitos, demostraciones completas y ejercicios resueltos}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Estas notas desarrollan la teoría elemental de la probabilidad, es decir, la que vive en espacios
+muestrales finitos, siguiendo el orden y la profundidad del capítulo~I de \emph{Probability} de
+A.~N.~Shiriáyev: conteo y fórmula de Stirling, modelo probabilístico finito, modelos clásicos,
+probabilidad condicional e independencia (de eventos, de álgebras, espacios producto, independencia
+condicional), variables y vectores aleatorios (leyes conjuntas, independencia, convolución, esperanza,
+varianza, covarianza, desigualdades, función generadora, momentos de las leyes clásicas), la ley de los
+grandes números (Bernoulli, Chebyshev y Markov, todas con la desigualdad de Chebyshev), el teorema
+central del límite (De Moivre--Laplace demostrado con Stirling, el caso general con un bosquejo), el
+teorema de Poisson y la estimación de $p$. El problema de Monty Hall y sus variantes ilustran el
+condicionamiento. La palabra
+\emph{elemental} se refiere al espacio, no a la dificultad: todo se demuestra sin teoría de la medida,
+pero los resultados son los mismos que reaparecen, ya en espacios generales, en el resto del curso.
+La segunda mitad del capítulo de Shiriáyev (esperanza condicional respecto a particiones, caminatas
+aleatorias y martingalas) está en \texttt{Caminatas\_y\_Martingalas.pdf}, y las cadenas de Markov en
+\texttt{Cadenas\_de\_Markov.pdf}.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+%=====================================================================
+\section{Preliminares: conteo y la fórmula de Stirling}
+%=====================================================================
+
+En un espacio finito con resultados equiprobables, calcular probabilidades es contar. Reunimos
+aquí las herramientas combinatorias y la única estimación analítica fina que usaremos: la
+fórmula de Stirling, de la cual dependen el teorema local de De Moivre--Laplace y la ley del
+arcoseno.
+
+\subsection{Principios de conteo}
+
+\begin{lema}[Regla del producto]\label{lem:producto}
+Si un objeto se construye en $k$ etapas y en la etapa $j$ hay $n_j$ opciones, sin importar las
+elecciones previas, entonces hay $n_1n_2\cdots n_k$ objetos.
+\end{lema}
+
+\begin{proof}
+Inducción sobre $k$. Para $k=1$ es la definición. Si vale para $k-1$, los objetos de $k$ etapas
+se agrupan según las primeras $k-1$ elecciones; hay $n_1\cdots n_{k-1}$ grupos, cada uno con
+$n_k$ elementos.
+\end{proof}
+
+\begin{proposicion}[Los cuatro esquemas de muestreo]\label{prop:esquemas}
+De una urna con $M$ bolas numeradas se extraen $n$. El número de resultados posibles es:
+\begin{center}
+\begin{tabular}{lcc}
+\toprule
+ & con reemplazo & sin reemplazo ($n\le M$)\\
+\midrule
+ordenado & $M^n$ & $(M)_n=M(M-1)\cdots(M-n+1)$\\
+no ordenado & $\binom{M+n-1}{n}$ & $\binom{M}{n}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{proposicion}
+
+\begin{proof}
+Las dos primeras entradas son la regla del producto. Sin reemplazo, cada subconjunto de tamaño
+$n$ corresponde exactamente a $n!$ muestras ordenadas, de donde $\binom Mn=(M)_n/n!$. Con
+reemplazo y sin orden, un resultado es un vector $(r_1,\dots,r_M)$ de enteros $r_i\ge0$ con
+$\sum r_i=n$ ($r_i$ = número de veces que salió la bola $i$). Codificamos tal vector como una
+palabra de $n$ estrellas y $M-1$ barras: $r_1$ estrellas, una barra, $r_2$ estrellas, etc.
+La codificación es biyectiva, y una palabra queda determinada por la posición de las $n$
+estrellas entre los $M+n-1$ lugares.
+\end{proof}
+
+\begin{lema}[Binomio y multinomio]\label{lem:binomio}
+Para $x,y\in\R$, $(x+y)^n=\sum_{k=0}^n\binom nk x^ky^{n-k}$. Más generalmente,
+\[
+(x_1+\dots+x_r)^n=\sum_{\substack{n_1+\dots+n_r=n\\ n_i\ge0}}\binom{n}{n_1,\dots,n_r}x_1^{n_1}\cdots x_r^{n_r},
+\qquad \binom{n}{n_1,\dots,n_r}=\frac{n!}{n_1!\cdots n_r!}.
+\]
+\end{lema}
+
+\begin{proof}
+Al expandir el producto de $n$ factores, cada término elige un $x_i$ de cada factor. El monomio
+$x_1^{n_1}\cdots x_r^{n_r}$ aparece tantas veces como palabras de longitud $n$ con $n_i$ letras
+$i$. Hay $\binom{n}{n_1}$ maneras de colocar las letras $1$, luego $\binom{n-n_1}{n_2}$ de
+colocar las $2$, etc.; el producto se simplifica a $n!/(n_1!\cdots n_r!)$.
+\end{proof}
+
+\subsection{La fórmula de Stirling}
+
+\begin{lema}[Wallis]\label{lem:wallis}
+$\displaystyle \lim_{n\to\infty}\frac{2^{4n}(n!)^4}{((2n)!)^2(2n+1)}=\frac\pi2.$
+\end{lema}
+
+\begin{proof}
+Sea $I_m=\int_0^{\pi/2}\sin^m t\,dt$. Integrando por partes,
+$I_m=\frac{m-1}{m}I_{m-2}$, con $I_0=\pi/2$, $I_1=1$. Luego
+\[
+I_{2n}=\frac{(2n-1)(2n-3)\cdots1}{2n(2n-2)\cdots2}\cdot\frac\pi2,\qquad
+I_{2n+1}=\frac{2n(2n-2)\cdots2}{(2n+1)(2n-1)\cdots3}.
+\]
+Como $0\le\sin t\le1$, la sucesión $I_m$ decrece, y entonces
+$1\le I_{2n}/I_{2n+1}\le I_{2n-1}/I_{2n+1}=\frac{2n+1}{2n}\to1$. Al escribir
+$2n(2n-2)\cdots2=2^nn!$ y $(2n-1)(2n-3)\cdots1=(2n)!/(2^nn!)$, el cociente es
+$I_{2n}/I_{2n+1}=\frac\pi2\cdot\frac{((2n)!)^2(2n+1)}{2^{4n}(n!)^4}\to1$.
+\end{proof}
+
+\begin{teorema}[Stirling con cota de error]\label{teo:stirling}
+Para todo $n\ge1$,
+\[
+n!=\sqrt{2\pi n}\,\Big(\frac ne\Big)^n e^{\theta_n/(12n)},\qquad 0<\theta_n<1.
+\]
+\end{teorema}
+
+\begin{proof}
+Sea $d_n=\ln n!-(n+\tfrac12)\ln n+n$. Entonces
+$d_n-d_{n+1}=(n+\tfrac12)\ln\frac{n+1}{n}-1$. Con $t=1/(2n+1)$ se tiene
+$\frac{n+1}n=\frac{1+t}{1-t}$ y $n+\frac12=\frac1{2t}$, así que, por la serie
+$\ln\frac{1+t}{1-t}=2(t+t^3/3+t^5/5+\cdots)$,
+\[
+d_n-d_{n+1}=\frac{t^2}{3}+\frac{t^4}{5}+\frac{t^6}{7}+\cdots.
+\]
+Esto es positivo y menor que $\frac{t^2}{3}(1+t^2+t^4+\cdots)=\frac{t^2}{3(1-t^2)}
+=\frac{1}{12n(n+1)}=\frac1{12n}-\frac1{12(n+1)}$. Por lo tanto $(d_n)$ decrece y
+$(d_n-\frac1{12n})$ crece; ambas convergen a un mismo límite $C$, y $0<d_n-C<\frac1{12n}$
+(las desigualdades son estrictas porque las monotonías lo son). Es decir,
+$n!=e^C\sqrt n\,(n/e)^ne^{\theta_n/(12n)}$ con $0<\theta_n<1$. Sustituyendo en el
+lema de Wallis, $e^{4C}n^2\cdot 2^{4n}n^{4n}e^{-4n}/(e^{2C}\,2n\,(2n)^{4n}e^{-4n}(2n+1))\to\pi/2$,
+es decir $e^{2C}/4=\pi/2$, de donde $e^C=\sqrt{2\pi}$.
+\end{proof}
+
+\begin{corolario}\label{cor:central}
+$u_{2k}:=\binom{2k}{k}2^{-2k}\sim\frac{1}{\sqrt{\pi k}}$ cuando $k\to\infty$. Además,
+para todo $k\ge0$, $u_{2k}\le 1/\sqrt{2k+1}$.
+\end{corolario}
+
+\begin{proof}
+La asintótica sale de Stirling aplicada a $(2k)!$ y a $k!$. Para la cota, escribimos
+$u_{2k}=\prod_{j=1}^k\frac{2j-1}{2j}$ y usamos $\big(\frac{2j-1}{2j}\big)^2\le
+\frac{2j-1}{2j}\cdot\frac{2j}{2j+1}$; el producto telescópico da
+$u_{2k}^2\le\frac1{2k+1}$.
+\end{proof}
+
+\begin{ejemplo}[Precisión de Stirling]
+Para $n=10$, $\sqrt{20\pi}(10/e)^{10}\approx3\,598\,696$ contra $10!=3\,628\,800$: el error relativo
+es $0.83\%$, del orden de $1/(12n)$ como predice el teorema. Para el coeficiente central,
+$\binom{20}{10}=184\,756$ y $4^{10}/\sqrt{10\pi}\approx187\,079$; la razón es $1.0126$.
+\end{ejemplo}
+
+\subsection{Ejemplos de conteo}
+
+\begin{ejemplo}[Manos de póquer]
+Una mano son $5$ cartas de una baraja de $52$, con $\binom{52}5=2\,598\,960$ manos equiprobables.
+\begin{itemize}
+\item \emph{Full} (tercia y par): se elige el valor de la tercia ($13$), sus palos ($\binom43$), el
+valor del par ($12$) y sus palos ($\binom42$): $13\cdot4\cdot12\cdot6=3\,744$ manos, con
+probabilidad $\approx0.00144$.
+\item \emph{Dos pares}: los dos valores sin orden ($\binom{13}2$), los palos de cada par
+($\binom42^2$) y la quinta carta, de otro valor ($44$): $78\cdot36\cdot44=123\,552$ manos, con
+probabilidad $\approx0.0475$.
+\end{itemize}
+El error típico es contar los valores de los pares \emph{con} orden ($13\cdot12$), lo que duplica el
+resultado: la regla del producto cuenta sucesiones, y hay que dividir entre las simetrías.
+\end{ejemplo}
+
+\begin{ejemplo}[Anagramas]
+Las palabras distintas que se forman con las letras de MISSISSIPPI (una M, cuatro I, cuatro S y dos P)
+son $\binom{11}{1,4,4,2}=\frac{11!}{1!\,4!\,4!\,2!}=34\,650$, por el argumento del
+Lema~\ref{lem:binomio}.
+\end{ejemplo}
+
+\begin{ejemplo}[Soluciones enteras]
+El número de soluciones de $x_1+\dots+x_M=n$ con $x_i\ge0$ enteros es $\binom{M+n-1}{n}$
+(estrellas y barras). Con $x_i\ge1$, al poner $y_i=x_i-1$ se obtienen
+$\binom{n-1}{M-1}$ soluciones. Por ejemplo, $10$ dulces idénticos se reparten entre $4$ niños de
+$\binom{13}{3}=286$ maneras, y de $\binom93=84$ si cada niño recibe al menos uno.
+\end{ejemplo}
+
+\begin{ejemplo}[Identidades combinatorias por doble conteo]
+$\sum_k\binom nk=2^n$ (subconjuntos de un conjunto de $n$ elementos);
+$\sum_k\binom nk\binom m{r-k}=\binom{n+m}r$ (Vandermonde: elegir $r$ de entre $n$ hombres y $m$
+mujeres); $\sum_k\binom nk^2=\binom{2n}n$ (Vandermonde con $m=n=r$); $k\binom nk=n\binom{n-1}{k-1}$
+(elegir un comité y su presidente en los dos órdenes posibles).
+\end{ejemplo}
+
+%=====================================================================
+\section{El modelo probabilístico de un experimento con un número finito de resultados}
+%=====================================================================
+
+\subsection{Espacio muestral, álgebras y particiones}
+
+\begin{definicion}
+Un \emph{espacio muestral finito} es un conjunto finito $\Omega=\{\omega_1,\dots,\omega_N\}$
+cuyos elementos son los resultados elementales de un experimento. Una familia $\A$ de
+subconjuntos de $\Omega$ es un \emph{álgebra} si $\Omega\in\A$ y $\A$ es cerrada bajo
+complementos y uniones finitas. Los elementos de $\A$ son los \emph{eventos}.
+\end{definicion}
+
+\begin{definicion}
+Una \emph{partición} de $\Omega$ es una familia $\D=\{D_1,\dots,D_k\}$ de subconjuntos no
+vacíos, ajenos dos a dos, cuya unión es $\Omega$. Los $D_i$ se llaman \emph{átomos}. Una
+partición $\D'$ es \emph{más fina} que $\D$ ($\D\preceq\D'$) si todo átomo de $\D'$ está
+contenido en algún átomo de $\D$.
+\end{definicion}
+
+\begin{proposicion}[Álgebras finitas = particiones]\label{prop:algebra-particion}
+Si $\D$ es una partición con $k$ átomos, la familia $\alpha(\D)$ de uniones de átomos (incluida
+la vacía) es un álgebra con $2^k$ elementos. Recíprocamente, toda álgebra $\A$ sobre un $\Omega$
+finito es de la forma $\alpha(\D)$ para una única partición $\D$.
+\end{proposicion}
+
+\begin{proof}
+La primera parte es inmediata: la unión de uniones de átomos es una unión de átomos y el
+complemento de una unión de átomos es la unión de los átomos restantes; los subconjuntos de
+$\{1,\dots,k\}$ dan $2^k$ eventos distintos porque los átomos son ajenos y no vacíos. Para el
+recíproco, dado $\omega\in\Omega$ sea $A(\omega)=\bigcap\{A\in\A:\omega\in A\}$; es una
+intersección finita, luego $A(\omega)\in\A$. Si $\omega'\in A(\omega)$ entonces
+$A(\omega')\subseteq A(\omega)$; y si $\omega\notin A(\omega')$, entonces
+$A(\omega)\setminus A(\omega')$ sería un evento que contiene a $\omega$ y es estrictamente
+menor que $A(\omega)$, lo cual es absurdo. Así, los conjuntos $A(\omega)$ distintos forman una
+partición $\D$, y todo $A\in\A$ es $\bigcup_{\omega\in A}A(\omega)$. La unicidad se debe a que
+los átomos son los elementos minimales no vacíos de $\A$.
+\end{proof}
+
+\subsection{Probabilidad}
+
+\begin{definicion}
+Una \emph{probabilidad} sobre $(\Omega,\A)$ es una función $\PP:\A\to[0,1]$ con
+$\PP(\Omega)=1$ y $\PP(A\cup B)=\PP(A)+\PP(B)$ si $A\cap B=\varnothing$ (aditividad finita).
+La terna $(\Omega,\A,\PP)$ es un \emph{espacio de probabilidad finito}. Cuando
+$\A=2^\Omega$, $\PP$ queda determinada por los pesos $p(\omega)=\PP(\{\omega\})\ge0$, con
+$\sum_\omega p(\omega)=1$. El \emph{modelo clásico} (de Laplace) es $p(\omega)=1/|\Omega|$,
+donde $\PP(A)=|A|/|\Omega|$.
+\end{definicion}
+
+\begin{proposicion}[Propiedades básicas]\label{prop:propiedades}
+Para eventos $A,B,A_1,\dots,A_n$:
+\begin{enumerate}[label=(\alph*)]
+\item $\PP(\varnothing)=0$, $\PP(A^c)=1-\PP(A)$;
+\item si $A\subseteq B$, $\PP(B\setminus A)=\PP(B)-\PP(A)$ y, por tanto, $\PP(A)\le\PP(B)$;
+\item $\PP(A\cup B)=\PP(A)+\PP(B)-\PP(A\cap B)$;
+\item (subaditividad) $\PP(\bigcup_iA_i)\le\sum_i\PP(A_i)$.
+\end{enumerate}
+\end{proposicion}
+
+\begin{proof}
+(a) $\Omega=\Omega\cup\varnothing$ con unión ajena da $\PP(\varnothing)=0$; $\Omega=A\cup A^c$
+da lo segundo. (b) $B=A\cup(B\setminus A)$ es unión ajena. (c) $A\cup B=A\cup(B\setminus
+(A\cap B))$, ajena, y se aplica (b). (d) Inducción con (c), usando $\PP(A\cap B)\ge0$.
+\end{proof}
+
+\begin{teorema}[Inclusión--exclusión]\label{teo:incl-excl}
+Sea $S_k=\sum_{1\le i_1<\dots<i_k\le n}\PP(A_{i_1}\cap\dots\cap A_{i_k})$. Entonces
+\[
+\PP\Big(\bigcup_{i=1}^nA_i\Big)=\sum_{k=1}^n(-1)^{k-1}S_k .
+\]
+\end{teorema}
+
+\begin{proof}
+Usaremos indicadoras: $\1_A(\omega)=1$ si $\omega\in A$ y $0$ si no, y $\PP(A)=\sum_\omega
+\1_A(\omega)p(\omega)$ (para $\A=2^\Omega$; el caso general es igual con átomos en lugar de
+puntos). Se tiene
+$\1_{(\bigcup A_i)^c}=\prod_i(1-\1_{A_i})=\sum_{k=0}^n(-1)^k\sum_{i_1<\dots<i_k}
+\1_{A_{i_1}\cap\dots\cap A_{i_k}}$. Sumando contra $p(\omega)$ se obtiene
+$1-\PP(\bigcup A_i)=\sum_{k=0}^n(-1)^kS_k$ con $S_0=1$.
+\end{proof}
+
+\begin{proposicion}[Desigualdades de Bonferroni]\label{prop:bonferroni}
+Para cada $m\le n$, la suma parcial
+\[
+\sum_{k=1}^m(-1)^{k-1}S_k
+\]
+es una cota superior de $\PP(\bigcup A_i)$ si $m$ es impar y una cota inferior si $m$ es par.
+\end{proposicion}
+
+\begin{proof}
+Basta verificarlo punto a punto. Si $\omega$ está en exactamente $r\ge1$ de los $A_i$, su
+contribución a $\sum_{k\le m}(-1)^{k-1}S_k$ es $\sum_{k=1}^{m}(-1)^{k-1}\binom rk
+=1-(-1)^m\binom{r-1}{m}$. Esta identidad se prueba por inducción en $m$ con
+$\binom rk=\binom{r-1}{k}+\binom{r-1}{k-1}$, y el último término tiene el signo
+indicado. Si $r=0$ la contribución es $0$ en ambos lados.
+\end{proof}
+
+\subsection{Ejemplos}
+
+\begin{ejemplo}[Tres monedas y el álgebra de un conteo]
+Con tres volados justos, $\Omega=\{0,1\}^3$ tiene $8$ puntos equiprobables. La partición según el
+número de águilas, $D_k=\{\omega:\omega_1+\omega_2+\omega_3=k\}$, tiene átomos de tamaños
+$1,3,3,1$. El álgebra $\alpha(\D)$ tiene $2^4=16$ eventos, los que se pueden decidir conociendo sólo
+el número de águilas: ``al menos dos águilas'' está en ella, pero ``el primer volado es águila'' no.
+\end{ejemplo}
+
+\begin{ejemplo}[Divisibilidad por inclusión--exclusión]
+Se elige $n$ al azar en $\{1,\dots,N\}$, con $N$ múltiplo de $30$. Sean $A_2,A_3,A_5$ los eventos ``$2$
+divide a $n$'', etc. Entonces $\PP(A_{d_1}\cap\dots)=1/(d_1\cdots)$, y por inclusión--exclusión
+\begin{align*}
+\PP(n\text{ es primo relativo con }30)&=1-\Big(\tfrac12+\tfrac13+\tfrac15\Big)+\Big(\tfrac16+\tfrac1{10}+\tfrac1{15}\Big)-\tfrac1{30}\\
+&=\Big(1-\tfrac12\Big)\Big(1-\tfrac13\Big)\Big(1-\tfrac15\Big)=\tfrac{4}{15}.
+\end{align*}
+La factorización indica que $A_2,A_3,A_5$ son independientes (Sección~\ref{sec:indep}); es la
+fórmula $\varphi(30)/30$ de Euler.
+\end{ejemplo}
+
+\begin{ejemplo}[Bonferroni y cumpleaños]
+Con $n$ personas, sea $A_{ij}$ el evento ``$i$ y $j$ cumplen el mismo día''. La cota $m=1$ da
+$\PP(\text{alguna coincidencia})\le\binom n2/365$, que para $n=23$ es $0.693$ (el valor real es
+$0.507$). Para $m=2$ se necesita $S_2$, que incluye pares de pares que comparten una persona, con
+$\PP(A_{ij}\cap A_{jk})=1/365^2$, y pares ajenos, con la misma probabilidad. Así
+$S_2=\binom{\binom n2}{2}/365^2$ y la cota inferior es $0.693-0.239=0.454$.
+\end{ejemplo}
+
+\subsection{Ejercicios resueltos}
+
+\begin{ejercicio}[El problema de los encuentros]\label{ej:encuentros}
+Se permutan al azar $n$ cartas numeradas (modelo clásico sobre las $n!$ permutaciones). Calcule la
+probabilidad $p_n$ de que ninguna carta quede en su lugar y su límite.
+\end{ejercicio}
+
+\begin{solucion}
+Sea $A_i$ el evento ``la carta $i$ queda en su lugar''. Una intersección de $k$ de ellos fija
+$k$ posiciones y permuta libremente el resto: $\PP(A_{i_1}\cap\dots\cap A_{i_k})=(n-k)!/n!$,
+así que $S_k=\binom nk(n-k)!/n!=1/k!$. Por inclusión--exclusión,
+$p_n=1-\sum_{k=1}^n(-1)^{k-1}/k!=\sum_{k=0}^n(-1)^k/k!\to e^{-1}\approx0.3679$. La cota
+de error de la serie alternante da $|p_n-e^{-1}|\le1/(n+1)!$: ya con $n=6$ el error es menor
+que $2\cdot10^{-4}$.
+\end{solucion}
+
+\begin{ejercicio}[Los cuatro palos]
+Calcule la probabilidad de que una mano de $5$ cartas contenga los cuatro palos.
+\end{ejercicio}
+
+\begin{solucion}
+Sea $B_j$ ``falta el palo $j$''. Faltan $k$ palos dados con probabilidad
+$\binom{52-13k}{5}/\binom{52}5$, y por inclusión--exclusión
+\[
+\PP\Big(\bigcup B_j\Big)=\frac{4\binom{39}5-6\binom{26}5+4\binom{13}5}{\binom{52}5}
+=\frac{2\,303\,028-394\,680+5\,148}{2\,598\,960}\approx0.7363,
+\]
+así que la probabilidad pedida es $\approx0.2637$. Directamente: un palo aparece dos veces ($4$
+elecciones, $\binom{13}2$ cartas) y los otros tres una vez ($13^3$), lo que da
+$4\cdot78\cdot2197/2\,598\,960\approx0.2637$.
+\end{solucion}
+
+\begin{ejercicio}
+¿Cuántas álgebras hay sobre un conjunto de $3$ elementos?
+\end{ejercicio}
+
+\begin{solucion}
+Por la Proposición~\ref{prop:algebra-particion}, tantas como particiones: el número de Bell
+$B_3=5$ (una con un bloque, tres con dos bloques y una con tres).
+\end{solucion}
+
+\begin{ejercicio}
+Sean $A,B,C$ eventos. Muestre que la probabilidad de que ocurra exactamente uno de ellos es
+$S_1-2S_2+3S_3$.
+\end{ejercicio}
+
+\begin{solucion}
+Punto a punto: si $\omega$ está en $r$ eventos, $S_1-2S_2+3S_3$ le asigna
+$r-2\binom r2+3\binom r3$, que vale $0,1,0,0$ para $r=0,1,2,3$.
+\end{solucion}
+
+%=====================================================================
+\section{Algunos modelos y distribuciones clásicos}
+%=====================================================================
+
+\subsection{Distribución binomial}
+Se lanza $n$ veces una moneda con probabilidad $p$ de águila. El espacio es
+$\Omega=\{0,1\}^n$ y $p(\omega)=p^{\sum\omega_i}q^{n-\sum\omega_i}$, con $q=1-p$. Esta es
+una probabilidad, porque $\sum_\omega p(\omega)=\sum_k\binom nkp^kq^{n-k}=(p+q)^n=1$.
+El evento $\{\omega:\sum\omega_i=k\}$ tiene probabilidad
+\[
+b(k;n,p)=\binom nkp^kq^{n-k},\qquad k=0,\dots,n,
+\]
+pues contiene $\binom nk$ sucesiones, todas de peso $p^kq^{n-k}$. Este es el \emph{esquema de
+Bernoulli}, protagonista de las secciones~\ref{sec:bern1}--\ref{sec:estim}.
+
+\begin{proposicion}[Moda de la binomial]
+$b(k;n,p)$ crece mientras $k<(n+1)p$ y decrece después; su máximo está en
+$k^*=\lfloor(n+1)p\rfloor$ (dos máximos si $(n+1)p$ es entero).
+\end{proposicion}
+
+\begin{proof}
+$\dfrac{b(k;n,p)}{b(k-1;n,p)}=\dfrac{(n-k+1)p}{kq}$, que es $>1$ si y sólo si $k<(n+1)p$.
+\end{proof}
+
+\subsection{Distribución multinomial}
+Si cada ensayo tiene $r$ resultados posibles con probabilidades $p_1,\dots,p_r$, la probabilidad
+de obtener $n_i$ veces el resultado $i$ es
+$\binom{n}{n_1,\dots,n_r}p_1^{n_1}\cdots p_r^{n_r}$, por el mismo argumento y el
+Lema~\ref{lem:binomio}.
+
+\subsection{Distribución hipergeométrica}
+Una urna tiene $M$ bolas, $M_1$ blancas y $M-M_1$ negras. Se extraen $n$ sin reemplazo y sin
+orden (modelo clásico sobre los $\binom Mn$ subconjuntos). La probabilidad de obtener
+$k$ blancas es
+\[
+h(k;n,M,M_1)=\frac{\binom{M_1}{k}\binom{M-M_1}{n-k}}{\binom Mn}.
+\]
+
+\begin{proposicion}[Hipergeométrica $\to$ binomial]\label{prop:hiper-bin}
+Si $M\to\infty$ y $M_1/M\to p\in(0,1)$, con $n,k$ fijos, entonces $h(k;n,M,M_1)\to b(k;n,p)$.
+\end{proposicion}
+
+\begin{proof}
+$h=\binom nk\dfrac{(M_1)_k\,(M-M_1)_{n-k}}{(M)_n}$, y cada uno de los $n$ factores del
+numerador dividido entre el correspondiente del denominador tiende a $p$ o a $q$.
+\end{proof}
+
+\subsection{Estadísticas de ocupación}
+Se colocan $n$ partículas en $M$ celdas. Hay tres modelos clásicos de la física, que corresponden
+a los esquemas de la Proposición~\ref{prop:esquemas}:
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+Modelo & partículas / restricción & $|\Omega|$\\
+\midrule
+Maxwell--Boltzmann & distinguibles, sin restricción & $M^n$\\
+Bose--Einstein & indistinguibles, sin restricción & $\binom{M+n-1}{n}$\\
+Fermi--Dirac & indistinguibles, a lo más una por celda & $\binom Mn$\\
+\bottomrule
+\end{tabular}
+\end{center}
+La elección del modelo equiprobable es una hipótesis física y no una consecuencia lógica.
+Con $n=2$ partículas y $M=2$ celdas, la probabilidad de que ambas queden en la celda $1$ vale
+$1/4$, $1/3$ y $0$, respectivamente.
+
+\subsection{Tiempos de espera: geométrica y binomial negativa}
+
+En el esquema de Bernoulli con $n$ ensayos, el evento ``el primer éxito ocurre en el ensayo $k$''
+($k\le n$) es $\{\omega_1=\dots=\omega_{k-1}=0,\ \omega_k=1\}$, de probabilidad $q^{k-1}p$, que no
+depende de $n$. Más generalmente, ``el $r$-ésimo éxito ocurre en el ensayo $k$'' exige $r-1$ éxitos
+entre los primeros $k-1$ ensayos y un éxito en el $k$-ésimo:
+\[
+\PP(\tau_r=k)=\binom{k-1}{r-1}p^rq^{k-r},\qquad k=r,r+1,\dots
+\]
+(ley \emph{binomial negativa}; con $r=1$, \emph{geométrica}). Estas leyes viven en un conjunto
+numerable de valores, pero cada probabilidad se calcula en un espacio finito.
+
+\begin{ejemplo}[Las cajas de cerillos de Banach]
+Un fumador lleva dos cajas con $N$ cerillos cada una y toma cada vez una caja al azar. Calculemos la
+probabilidad de que, al encontrar vacía una caja, la otra tenga exactamente $k$ cerillos. Si la caja
+vacía es la izquierda, el fumador la ha elegido $N+1$ veces (la última para descubrir que estaba
+vacía) y la derecha $N-k$ veces, en $2N-k+1$ elecciones de las cuales la última es la izquierda. Esto
+ocurre con probabilidad $\binom{2N-k}{N}2^{-(2N-k+1)}$. Por simetría,
+\[
+\PP(\text{quedan }k)=\binom{2N-k}{N}2^{-(2N-k)},\qquad k=0,\dots,N.
+\]
+\end{ejemplo}
+
+\subsection{Más ejemplos}
+
+\begin{ejemplo}[Multinomial: doce dados]
+La probabilidad de que en $12$ tiros de un dado cada cara salga exactamente dos veces es
+$\binom{12}{2,2,2,2,2,2}6^{-12}=\frac{12!}{2^6\,6^{12}}\approx0.00344$, aunque ``dos de cada una'' es
+el resultado más probable de todos.
+\end{ejemplo}
+
+\begin{ejemplo}[Control de calidad]
+Un lote de $100$ piezas tiene $5$ defectuosas. Se inspeccionan $10$ sin reemplazo y se acepta el lote
+si ninguna es defectuosa. La probabilidad de aceptación es $\binom{95}{10}/\binom{100}{10}\approx0.5838$;
+la aproximación binomial (Proposición~\ref{prop:hiper-bin}) da $0.95^{10}\approx0.5987$. El muestreo sin
+reemplazo es algo más informativo: cada pieza buena extraída aumenta la proporción de defectuosas
+entre las restantes.
+\end{ejemplo}
+
+\begin{ejemplo}[Captura y recaptura]
+En un lago hay $M$ peces (desconocido). Se capturan, marcan y liberan $M_1$; después se capturan $n$ y
+se encuentran $k$ marcados. Como función de $M$, la verosimilitud $h(k;n,M,M_1)$ cumple
+\[
+\frac{h(k;n,M,M_1)}{h(k;n,M-1,M_1)}=\frac{(M-M_1)(M-n)}{M(M-M_1-n+k)}\ge1
+\iff Mk\le nM_1,
+\]
+así que el valor de $M$ que hace más probable lo observado es $\hat M=\lfloor nM_1/k\rfloor$. Es la
+regla de tres $k/n\approx M_1/M$, ahora justificada como estimador de máxima verosimilitud.
+\end{ejemplo}
+
+\subsection{Ejercicios resueltos}
+
+\begin{ejercicio}[Cumpleaños]
+En un grupo de $n\le365$ personas con cumpleaños equiprobables e independientes, calcule la
+probabilidad de que dos coincidan, y muestre que supera $1/2$ desde $n=23$.
+\end{ejercicio}
+
+\begin{solucion}
+Con el modelo de Maxwell--Boltzmann ($M=365$), la probabilidad de que todos sean distintos es
+$(365)_n/365^n=\prod_{j=1}^{n-1}(1-j/365)$. Como $1-x\le e^{-x}$, este producto es
+$\le\exp(-n(n-1)/730)$, que para $n=23$ vale $e^{-0.693}<1/2$. El valor exacto es
+$1-(365)_{23}/365^{23}\approx0.5073$.
+\end{solucion}
+
+\begin{ejercicio}[Lotería]
+En un sorteo se eligen $6$ números de $\{1,\dots,49\}$ y un boleto marca $6$. Calcule la
+probabilidad de acertar exactamente $k$.
+\end{ejercicio}
+
+\begin{solucion}
+Es hipergeométrica con $M=49$, $M_1=6$ (los ganadores) y $n=6$:
+$\binom6k\binom{43}{6-k}/\binom{49}6$. Para $k=6$ es $1/13\,983\,816$; para $k=3$ es
+$20\cdot12341/13983816\approx0.0177$.
+\end{solucion}
+
+\begin{ejercicio}
+En el modelo de Bose--Einstein, calcule la probabilidad de que una celda dada contenga
+exactamente $k$ partículas y su límite cuando $n,M\to\infty$ con $n/M\to\lambda$.
+\end{ejercicio}
+
+\begin{solucion}
+Si la celda tiene $k$ partículas, las $n-k$ restantes se distribuyen en $M-1$ celdas, lo que se
+puede hacer de $\binom{M+n-k-2}{n-k}$ maneras. La probabilidad es
+$\binom{M+n-k-2}{n-k}/\binom{M+n-1}{n}$. Al desarrollar los factoriales, este cociente tiende
+a $\frac{1}{1+\lambda}\big(\frac{\lambda}{1+\lambda}\big)^k$: una ley geométrica, no la de
+Poisson que se obtiene con Maxwell--Boltzmann.
+\end{solucion}
+
+%=====================================================================
+\section{Probabilidad condicional e independencia}
+%=====================================================================
+
+\subsection{Probabilidad condicional}
+
+\begin{definicion}
+Si $\PP(B)>0$, la \emph{probabilidad condicional} de $A$ dado $B$ es
+$\PP(A\mid B)=\PP(A\cap B)/\PP(B)$.
+\end{definicion}
+
+\begin{proposicion}
+Si $\PP(B)>0$, la función $\PP_B(A)=\PP(A\mid B)$ es una probabilidad sobre $(\Omega,\A)$ que
+concentra su masa en $B$: $\PP_B(B)=1$. Si además $\PP(B\cap C)>0$, condicionar primero respecto a
+$B$ y luego respecto a $C$ es condicionar respecto a $B\cap C$:
+$\PP_B(A\mid C)=\PP(A\mid B\cap C)$.
+\end{proposicion}
+
+\begin{proof}
+$\PP_B(\Omega)=1$, $\PP_B\ge0$, y la aditividad de $\PP$ aplicada a $(A_1\cap B)\cup(A_2\cap B)$
+da la de $\PP_B$. Para lo segundo,
+$\PP_B(A\cap C)/\PP_B(C)=\PP(A\cap B\cap C)/\PP(B\cap C)$.
+\end{proof}
+
+\begin{teorema}\label{teo:total-bayes}
+Sea $\D=\{D_1,\dots,D_k\}$ una partición con $\PP(D_i)>0$.
+\begin{enumerate}[label=(\alph*)]
+\item (Multiplicación) $\PP(A_1\cap\dots\cap A_n)=\PP(A_1)\PP(A_2\mid A_1)\cdots
+\PP(A_n\mid A_1\cap\dots\cap A_{n-1})$ si $\PP(A_1\cap\dots\cap A_{n-1})>0$.
+\item (Probabilidad total) $\PP(A)=\sum_i\PP(A\mid D_i)\PP(D_i)$.
+\item (Bayes) Si $\PP(A)>0$, $\PP(D_j\mid A)=\dfrac{\PP(A\mid D_j)\PP(D_j)}{\sum_i\PP(A\mid D_i)\PP(D_i)}$.
+\end{enumerate}
+\end{teorema}
+
+\begin{proof}
+(a) El producto es telescópico. (b) $A=\bigcup_i(A\cap D_i)$ es una unión ajena. (c) Es la definición
+junto con (b).
+\end{proof}
+
+\begin{ejemplo}[Extracciones sucesivas]
+Una urna tiene $4$ bolas blancas y $6$ negras, y se extraen tres sin reemplazo. Por la regla de
+multiplicación, $\PP(\text{blanca, negra, blanca})=\frac4{10}\cdot\frac69\cdot\frac38=\frac1{10}$.
+Cualquier orden con dos blancas y una negra tiene la misma probabilidad (el numerador es siempre
+$4\cdot3\cdot6$), así que $\PP(\text{dos blancas})=3\cdot\frac1{10}$, que coincide con la
+hipergeométrica $\binom42\binom61/\binom{10}3=\frac{36}{120}$.
+\end{ejemplo}
+
+En el lenguaje de Bayes, $\PP(D_j)$ es la probabilidad \emph{a priori} de la hipótesis $D_j$,
+$\PP(A\mid D_j)$ es la \emph{verosimilitud} del dato $A$ y $\PP(D_j\mid A)$ es la probabilidad
+\emph{a posteriori}. La fórmula dice que la posterior es proporcional a la priori por la
+verosimilitud.
+
+\subsection{Independencia de eventos}\label{sec:indep}
+
+\begin{definicion}
+Dos eventos son \emph{independientes} si $\PP(A\cap B)=\PP(A)\PP(B)$; si $\PP(B)>0$, esto
+equivale a $\PP(A\mid B)=\PP(A)$. Los eventos $A_1,\dots,A_n$ son \emph{independientes} (en
+conjunto) si
+\[
+\PP(A_{i_1}\cap\dots\cap A_{i_k})=\PP(A_{i_1})\cdots\PP(A_{i_k})\quad\text{para toda subfamilia}
+\]
+$1\le i_1<\dots<i_k\le n$; son \emph{independientes por pares} si esto vale para $k=2$.
+\end{definicion}
+
+\begin{observacion}
+Un evento con $\PP(A)\in\{0,1\}$ es independiente de cualquier otro, incluso de sí mismo; es el único
+caso en que $A$ es independiente de $A$, pues $\PP(A)=\PP(A)^2$. Dos eventos \emph{ajenos} con
+probabilidad positiva nunca son independientes, porque $\PP(A\cap B)=0<\PP(A)\PP(B)$: la
+incompatibilidad es una dependencia extrema.
+\end{observacion}
+
+Ninguna de las condiciones de la definición se deduce de las demás.
+
+\begin{ejemplo}[Bernstein: independencia por pares no basta]\label{ej:bernstein}
+Un tetraedro tiene una cara roja, una verde, una azul y una con los tres colores. Sean $R,V,A$
+los eventos ``la cara de abajo contiene rojo'', etc. Entonces
+$\PP(R)=\PP(V)=\PP(A)=1/2$ y $\PP(R\cap V)=1/4$ (y lo mismo para los otros pares), pero
+$\PP(R\cap V\cap A)=1/4\ne1/8$.
+\end{ejemplo}
+
+\begin{ejemplo}[La condición triple no basta]
+En $\Omega=\{1,\dots,8\}$ con el modelo clásico, sean $A=\{1,2,3,4\}$, $B=\{1,5,6,7\}$ y
+$C=\{1,5,6,8\}$. Entonces $\PP(A\cap B\cap C)=\PP(\{1\})=\frac18=\PP(A)\PP(B)\PP(C)$, pero
+$\PP(B\cap C)=\frac38\ne\frac14$.
+\end{ejemplo}
+
+\begin{proposicion}[Complementos]\label{prop:complementos}
+Si $A_1,\dots,A_n$ son independientes, también lo son $B_1,\dots,B_n$, con $B_i\in\{A_i,A_i^c\}$
+cualesquiera.
+\end{proposicion}
+
+\begin{proof}
+Basta reemplazar un solo evento, digamos $A_1$, por su complemento, e iterar. Sea $C$ la
+intersección de una subfamilia de $A_2,\dots,A_n$ (o $C=\Omega$). Entonces
+$\PP(A_1^c\cap C)=\PP(C)-\PP(A_1\cap C)=\PP(C)-\PP(A_1)\PP(C)=\PP(A_1^c)\PP(C)$, y $\PP(C)$ se
+factoriza por hipótesis.
+\end{proof}
+
+\begin{corolario}\label{cor:al-menos-uno}
+Si $A_1,\dots,A_n$ son independientes, $\PP(A_1\cup\dots\cup A_n)=1-\prod_i(1-\PP(A_i))$.
+En particular, si $\PP(A_i)=p$ para todo $i$, $\PP(\text{al menos uno})=1-(1-p)^n\to1$.
+\end{corolario}
+
+\begin{proof}
+$(\bigcup A_i)^c=\bigcap A_i^c$, y los $A_i^c$ son independientes.
+\end{proof}
+
+\subsection{Independencia de álgebras y particiones}
+
+\begin{definicion}
+Las álgebras $\A_1,\dots,\A_n$ (contenidas en $\A$) son \emph{independientes} si
+$\PP(B_1\cap\dots\cap B_n)=\PP(B_1)\cdots\PP(B_n)$ para todos $B_i\in\A_i$. Las particiones
+$\D_1,\dots,\D_n$ son independientes si lo son las álgebras $\alpha(\D_i)$.
+\end{definicion}
+
+Como $\Omega\in\A_i$, la definición incluye todas las subfamilias. Los eventos $A_1,\dots,A_n$ son
+independientes si y sólo si lo son las álgebras $\{\varnothing,A_i,A_i^c,\Omega\}$, por la
+Proposición~\ref{prop:complementos}.
+
+\begin{proposicion}[Basta verificar en los átomos]\label{prop:indep-algebras}
+Las álgebras $\alpha(\D_1),\dots,\alpha(\D_n)$ son independientes si y sólo si
+$\PP(D^{(1)}\cap\dots\cap D^{(n)})=\prod_j\PP(D^{(j)})$ para todos los átomos
+$D^{(j)}\in\D_j$.
+\end{proposicion}
+
+\begin{proof}
+La condición es necesaria. Para la suficiencia, todo $B_j\in\alpha(\D_j)$ es una unión ajena de
+átomos, $B_j=\bigcup_{D\in\mathcal S_j}D$, y entonces
+\[
+\PP(B_1\cap\dots\cap B_n)=\sum_{D^{(1)}\in\mathcal S_1}\cdots\sum_{D^{(n)}\in\mathcal S_n}\prod_j\PP(D^{(j)})
+=\prod_j\sum_{D\in\mathcal S_j}\PP(D)=\prod_j\PP(B_j).\qedhere
+\]
+\end{proof}
+
+\begin{definicion}
+El \emph{álgebra generada} por $\A_1$ y $\A_2$, denotada $\A_1\vee\A_2$, es la menor álgebra que
+contiene a ambas. Si $\A_i=\alpha(\D_i)$, sus átomos son las intersecciones no vacías $D\cap D'$
+con $D\in\D_1$, $D'\in\D_2$ (la partición común más gruesa que refina a ambas).
+\end{definicion}
+
+\begin{lema}[Agrupación]\label{lem:agrupacion}
+Si $\A_1,\dots,A_n$ son álgebras independientes y $1\le m<n$, entonces
+$\A_1\vee\dots\vee\A_m$ y $\A_{m+1}\vee\dots\vee\A_n$ son independientes. Lo mismo vale para
+cualquier partición de los índices en bloques disjuntos.
+\end{lema}
+
+\begin{proof}
+Los átomos de $\A_1\vee\dots\vee\A_m$ son las intersecciones no vacías
+$D^{(1)}\cap\dots\cap D^{(m)}$, y análogamente para el otro bloque. La probabilidad de la
+intersección de un átomo de cada bloque es $\prod_{j=1}^n\PP(D^{(j)})$, que es el producto de las
+probabilidades de los dos átomos. Se aplica la Proposición~\ref{prop:indep-algebras}.
+\end{proof}
+
+\subsection{Experimentos independientes: el espacio producto}
+
+¿Existen espacios con eventos independientes de probabilidades prescritas? La construcción que
+sigue es la que justifica el esquema de Bernoulli y todo modelo de ``repetición independiente''.
+
+\begin{teorema}[Producto de espacios finitos]\label{teo:producto}
+Sean $(\Omega_i,2^{\Omega_i},\PP_i)$, $i=1,\dots,n$, espacios finitos. En
+$\Omega=\Omega_1\times\dots\times\Omega_n$ definimos
+$p(\omega_1,\dots,\omega_n)=\PP_1(\{\omega_1\})\cdots\PP_n(\{\omega_n\})$. Entonces:
+\begin{enumerate}[label=(\alph*)]
+\item $p$ define una probabilidad $\PP=\PP_1\otimes\dots\otimes\PP_n$ sobre $\Omega$;
+\item para $B_i\subseteq\Omega_i$, $\PP(B_1\times\dots\times B_n)=\prod_i\PP_i(B_i)$;
+\item las álgebras $\A_i=\{\Omega_1\times\dots\times B_i\times\dots\times\Omega_n:B_i\subseteq\Omega_i\}$
+son independientes, y la coordenada $i$-ésima tiene ley $\PP_i$.
+\end{enumerate}
+\end{teorema}
+
+\begin{proof}
+(b) $\sum_{\omega\in B_1\times\dots\times B_n}p(\omega)=\prod_i\sum_{\omega_i\in B_i}\PP_i(\{\omega_i\})$
+por distributividad. (a) es (b) con $B_i=\Omega_i$. (c) Un evento de $\A_1\cap\dots$ elegido en cada
+$\A_i$ se intersecta en $B_1\times\dots\times B_n$, y (b) da la factorización; tomando $B_j=\Omega_j$
+para $j\ne i$ se obtiene la ley de la coordenada $i$.
+\end{proof}
+
+El esquema de Bernoulli de la Sección~\ref{sec:bern1} es $\PP_p^{\otimes n}$ sobre $\{0,1\}^n$, con
+$\PP_p(\{1\})=p$.
+
+\subsection{Independencia condicional}
+
+\begin{definicion}
+Si $\PP(C)>0$, los eventos $A,B$ son \emph{condicionalmente independientes dado $C$} si son
+independientes bajo $\PP_C$: $\PP(A\cap B\mid C)=\PP(A\mid C)\PP(B\mid C)$.
+\end{definicion}
+
+La independencia condicional y la independencia no se implican en ningún sentido.
+
+\begin{ejemplo}[Independencia condicional sin independencia]
+Se elige al azar una de dos monedas, una justa y otra con dos águilas, y se lanza dos veces. Dada
+la moneda, los lanzamientos son independientes. Sin embargo,
+$\PP(A_1)=\frac12\cdot\frac12+\frac12\cdot1=\frac34$ y
+$\PP(A_1\cap A_2)=\frac12\cdot\frac14+\frac12\cdot1=\frac58\ne\frac9{16}$: ver un águila hace más
+probable que la moneda sea la cargada y, con ello, otra águila.
+\end{ejemplo}
+
+\begin{ejemplo}[Independencia sin independencia condicional]
+Dos volados justos e independientes; sea $C$ el evento ``salen iguales''. Entonces
+$\PP(A_1\mid C)=\PP(A_2\mid C)=\frac12$ pero $\PP(A_1\cap A_2\mid C)=\frac12\ne\frac14$.
+\end{ejemplo}
+
+\begin{ejemplo}[Paradoja de Simpson]
+Un tratamiento $T$ y otro $T'$ se comparan en pacientes con piedras renales pequeñas ($G$) y grandes
+($G^c$). Éxitos sobre casos:
+\begin{center}
+\begin{tabular}{lccc}
+\toprule
+& pequeñas & grandes & total\\
+\midrule
+$T$ & $81/87$ ($93\%$) & $192/263$ ($73\%$) & $273/350$ ($78\%$)\\
+$T'$ & $234/270$ ($87\%$) & $55/80$ ($69\%$) & $289/350$ ($83\%$)\\
+\bottomrule
+\end{tabular}
+\end{center}
+$T$ es mejor en cada grupo y peor en total. No hay contradicción: por probabilidad total,
+$\PP(\text{éxito}\mid T)=\PP(\text{éxito}\mid T,G)\PP(G\mid T)+\PP(\text{éxito}\mid T,G^c)\PP(G^c\mid T)$,
+y los pesos $\PP(G\mid T)=87/350$ y $\PP(G\mid T')=270/350$ son muy distintos: $T$ se aplicó sobre
+todo a los casos difíciles.
+\end{ejemplo}
+
+\subsection{Más ejemplos}
+
+\begin{ejemplo}[Las cajas de Bertrand]
+Hay tres cajas: una con dos monedas de oro, una con dos de plata y una con una de cada metal. Se elige
+una caja al azar, se saca una moneda al azar y resulta de oro. La probabilidad de que la otra moneda
+de esa caja también sea de oro es
+\[
+\PP(OO\mid\text{oro})=\frac{1\cdot\frac13}{1\cdot\frac13+\frac12\cdot\frac13+0\cdot\frac13}=\frac23,
+\]
+y no $\frac12$: de las tres monedas de oro igualmente probables, dos están en la caja $OO$.
+\end{ejemplo}
+
+\begin{ejemplo}[Dos hijos]
+En familias con dos hijos, con sexos independientes y equiprobables:
+$\PP(\text{dos niños}\mid\text{al menos un niño})=\frac{1/4}{3/4}=\frac13$, mientras que
+$\PP(\text{dos niños}\mid\text{el mayor es niño})=\frac12$. Condicionar respecto a eventos distintos
+da respuestas distintas, aunque ambos se describan como ``uno es niño''. La pregunta sólo queda bien
+planteada cuando se especifica cómo se obtuvo la información.
+\end{ejemplo}
+
+\begin{ejemplo}[Confiabilidad: serie y paralelo]
+Un sistema tiene componentes que funcionan independientemente con probabilidades $p_1,\dots,p_n$. En
+\emph{serie} funciona si todos funcionan: $\prod p_i$. En \emph{paralelo} funciona si alguno funciona:
+$1-\prod(1-p_i)$, por el Corolario~\ref{cor:al-menos-uno}. Con $p_i=0.9$ y $n=5$, la serie
+funciona con probabilidad $0.590$ y el paralelo con $0.99999$. Duplicar cada componente de una serie
+(paralelo dentro de serie) da $(1-0.01)^5\approx0.951$.
+\end{ejemplo}
+
+\begin{ejemplo}[Independencia que depende de la ley]
+Con dos dados, $A=\{\text{la suma es }7\}$ y $B=\{\text{el primer dado es }3\}$ son independientes:
+$\PP(A\cap B)=\frac1{36}=\frac16\cdot\frac16$. Con suma $8$ en lugar de $7$ ya no lo son:
+$\PP(\text{suma }8\mid B)=\frac16\neq\frac5{36}$. La independencia es una propiedad numérica de $\PP$,
+no una relación lógica entre los eventos.
+\end{ejemplo}
+
+\subsection{El problema de Monty Hall}\label{sec:monty}
+
+Un premio está detrás de una de tres puertas, elegida al azar. El concursante elige la puerta $1$. El
+conductor, que sabe dónde está el premio, abre una de las otras dos puertas que no lo tenga; si ambas
+están vacías, elige al azar entre ellas. Supongamos que abre la puerta $3$. ¿Le conviene al concursante
+cambiar a la puerta $2$?
+
+\emph{El modelo.} Un resultado es un par $(i,j)$: el premio está en $i$ y el conductor abre $j$. Sea
+$D_i$ el evento ``el premio está en $i$'' y $A_j$ ``el conductor abre $j$''. Las reglas dan
+$\PP(D_i)=\frac13$ y
+\[
+\PP(A_3\mid D_1)=\tfrac12,\qquad\PP(A_3\mid D_2)=1,\qquad\PP(A_3\mid D_3)=0,
+\]
+y, por la regla de multiplicación, el espacio tiene cuatro resultados posibles:
+$\PP(1,2)=\PP(1,3)=\frac16$ y $\PP(2,3)=\PP(3,2)=\frac13$.
+
+\begin{teorema}\label{teo:monty}
+$\PP(D_1\mid A_3)=\frac13$ y $\PP(D_2\mid A_3)=\frac23$. Por lo tanto, cambiar duplica la probabilidad de
+ganar.
+\end{teorema}
+
+\begin{proof}
+$\PP(A_3)=\PP(1,3)+\PP(2,3)=\frac16+\frac13=\frac12$. Entonces
+$\PP(D_1\mid A_3)=\PP(1,3)/\PP(A_3)=\frac13$ y $\PP(D_2\mid A_3)=\PP(2,3)/\PP(A_3)=\frac23$.
+Equivalentemente, por Bayes,
+$\PP(D_2\mid A_3)=\dfrac{1\cdot\frac13}{\frac12\cdot\frac13+1\cdot\frac13+0\cdot\frac13}=\frac23$.
+\end{proof}
+
+\emph{Un segundo argumento, sin condicionar.} La estrategia ``siempre cambiar'' gana exactamente cuando
+la elección inicial era incorrecta, lo que ocurre con probabilidad $\frac23$; la estrategia ``nunca
+cambiar'' gana con probabilidad $\frac13$. Los dos argumentos concuerdan: por probabilidad total,
+$\PP(\text{ganar cambiando})=\PP(A_2)\PP(D_3\mid A_2)+\PP(A_3)\PP(D_2\mid A_3)=\frac12\cdot\frac23+\frac12\cdot\frac23=\frac23$.
+
+\emph{Por qué falla la intuición.} El razonamiento ``quedan dos puertas, cada una con probabilidad
+$\frac12$'' supone que abrir la puerta $3$ no dice nada sobre la $1$ ni sobre la $2$. Pero el evento $A_3$ no es
+independiente de la ubicación del premio: $\PP(A_3\mid D_1)=\frac12$ mientras que $\PP(A_3\mid D_2)=1$. El
+conductor está obligado a evitar el premio, y su elección lleva información. Lo que importa no es sólo
+lo que se observa, sino el mecanismo que produce la observación, como muestran las variantes
+siguientes.
+
+\begin{proposicion}[Conductor con preferencias]
+Supongamos que, si el premio está en la $1$, el conductor abre la $3$ con probabilidad $h\in[0,1]$. Entonces
+$\PP(D_2\mid A_3)=\frac1{1+h}\in[\frac12,1]$. Cambiar nunca perjudica; si $h=0$ y el conductor abre la $3$,
+el premio está con certeza en la $2$.
+\end{proposicion}
+
+\begin{proof}
+$\PP(D_2\mid A_3)=\dfrac{1\cdot\frac13}{h\cdot\frac13+1\cdot\frac13}=\dfrac1{1+h}$.
+\end{proof}
+
+\begin{proposicion}[Conductor ignorante]
+Supongamos que el conductor no sabe dónde está el premio y abre al azar la $2$ o la $3$. Sea $B$ el
+evento ``abre la $3$ y está vacía''. Entonces $\PP(D_1\mid B)=\PP(D_2\mid B)=\frac12$, y cambiar es
+indiferente.
+\end{proposicion}
+
+\begin{proof}
+$\PP(B\mid D_1)=\PP(B\mid D_2)=\frac12$ y $\PP(B\mid D_3)=0$. Por Bayes, las dos probabilidades posteriores son
+$\frac{\frac12\cdot\frac13}{\frac12\cdot\frac13+\frac12\cdot\frac13}=\frac12$.
+\end{proof}
+
+La observación es la misma en ambos casos (la puerta $3$ abierta y vacía), pero las probabilidades
+posteriores difieren, porque las verosimilitudes $\PP(\text{observación}\mid D_i)$ son distintas.
+
+\begin{proposicion}[$n$ puertas]
+Con $n\ge3$ puertas, el concursante elige una, y el conductor, que sabe dónde está el premio, abre al azar
+$k\le n-2$ puertas vacías entre las $n-1$ no elegidas. Si el concursante cambia a una de las $n-1-k$ puertas
+cerradas restantes, elegida al azar, gana con probabilidad
+\[
+\frac{n-1}{n}\cdot\frac1{n-1-k}>\frac1n .
+\]
+Con $k=n-2$ (el conductor abre todas menos una) la probabilidad es $\frac{n-1}n$.
+\end{proposicion}
+
+\begin{proof}
+Si la elección inicial era correcta (probabilidad $\frac1n$), cambiar pierde. Si era incorrecta
+(probabilidad $\frac{n-1}n$), el premio está entre las $n-1-k$ puertas no elegidas que siguen cerradas, y por
+simetría (el conductor abre al azar entre las vacías) está uniformemente distribuido entre ellas. La
+desigualdad equivale a $n-1>n-1-k$, es decir, a $k\ge1$.
+\end{proof}
+
+\subsection{Ejercicios resueltos}
+
+\begin{ejercicio}[Prueba diagnóstica]
+Una enfermedad tiene prevalencia $1\%$. Una prueba tiene sensibilidad $\PP(+\mid E)=0.95$ y
+especificidad $\PP(-\mid E^c)=0.90$. Calcule $\PP(E\mid+)$, y $\PP(E\mid+,+)$ si se repite la prueba
+y los resultados son condicionalmente independientes dado el estado del paciente.
+\end{ejercicio}
+
+\begin{solucion}
+Por Bayes, $\PP(E\mid+)=\dfrac{0.95\cdot0.01}{0.95\cdot0.01+0.10\cdot0.99}=\dfrac{0.0095}{0.1085}
+\approx0.0876$. La prueba es buena, pero con una enfermedad rara la mayoría de los positivos son
+falsos. Con dos positivos, las verosimilitudes se elevan al cuadrado:
+$\dfrac{0.95^2\cdot0.01}{0.95^2\cdot0.01+0.10^2\cdot0.99}\approx0.477$. La posterior del primer
+paso actúa como priori del segundo.
+\end{solucion}
+
+\begin{ejercicio}[De Méré]
+¿Qué es más probable: al menos un seis en $4$ tiros de un dado, o al menos un doble seis en $24$ tiros de
+dos dados?
+\end{ejercicio}
+
+\begin{solucion}
+Por el Corolario~\ref{cor:al-menos-uno}, $1-(5/6)^4\approx0.5177$ contra
+$1-(35/36)^{24}\approx0.4914$. La ``regla de proporción'' ($4/6=24/36$) que usaban los
+jugadores es falsa, porque $1-(1-p)^n\ne np$.
+\end{solucion}
+
+\begin{ejercicio}[Los tres prisioneros]
+De tres prisioneros $A,B,C$, uno será indultado al azar. $A$ le pide al guardia que le diga el nombre de
+uno de los otros dos que \emph{no} será indultado (al azar si ninguno de los dos lo será). El guardia
+dice ``$B$''. ¿Cuál es ahora la probabilidad de que $A$ sea indultado?
+\end{ejercicio}
+
+\begin{solucion}
+Es el problema de Monty Hall con otros nombres. Si $I_X$ es ``$X$ es indultado'' y $G$ es ``el guardia
+dice $B$'', entonces $\PP(G\mid I_A)=\frac12$, $\PP(G\mid I_B)=0$ y $\PP(G\mid I_C)=1$. Por Bayes,
+$\PP(I_A\mid G)=\frac{\frac12\cdot\frac13}{\frac12\cdot\frac13+\frac13}=\frac13$ y $\PP(I_C\mid G)=\frac23$. La
+respuesta del guardia no cambia la probabilidad de $A$, pero duplica la de $C$.
+\end{solucion}
+
+\begin{ejercicio}[Regla de sucesión de Laplace]
+Hay $N+1$ urnas; la urna $k$ tiene $k$ bolas blancas y $N-k$ negras. Se elige una urna al azar y se
+extraen de ella $n$ bolas con reemplazo, todas blancas. Calcule la probabilidad de que la siguiente
+sea blanca y su límite cuando $N\to\infty$.
+\end{ejercicio}
+
+\begin{solucion}
+Dada la urna $k$, las extracciones son independientes con probabilidad $k/N$. Por probabilidad total,
+$\PP(n\text{ blancas})=\frac1{N+1}\sum_{k=0}^N(k/N)^n$, y
+\[
+\PP(\text{blanca}\mid n\text{ blancas})=\frac{\sum_k(k/N)^{n+1}}{\sum_k(k/N)^n}
+\xrightarrow[N\to\infty]{}\frac{\int_0^1t^{n+1}dt}{\int_0^1t^ndt}=\frac{n+1}{n+2},
+\]
+pues ambas sumas, divididas entre $N$, son sumas de Riemann.
+\end{solucion}
+
+\begin{ejercicio}[Urna de Pólya]
+Una urna tiene $b$ bolas blancas y $r$ rojas. Se extrae una bola al azar y se regresa junto con
+$c$ bolas de su color. Muestre que la probabilidad de que la $n$-ésima bola extraída sea blanca
+es $b/(b+r)$ para todo $n$.
+\end{ejercicio}
+
+\begin{solucion}
+Por la regla de multiplicación, la probabilidad de una sucesión concreta con $k$ blancas y $m$
+rojas en $k+m$ extracciones es
+$\dfrac{b(b+c)\cdots(b+(k-1)c)\cdot r(r+c)\cdots(r+(m-1)c)}{(b+r)(b+r+c)\cdots(b+r+(k+m-1)c)}$,
+que no depende del orden. Por lo tanto, la ley de la sucesión es invariante bajo permutaciones
+(intercambiable) y la $n$-ésima extracción tiene la misma ley que la primera.
+\end{solucion}
+
+\begin{ejercicio}
+Muestre que si $\PP(A\mid B)>\PP(A)$ entonces $\PP(B\mid A)>\PP(B)$ (``la correlación positiva
+es simétrica'').
+\end{ejercicio}
+
+\begin{solucion}
+Ambas desigualdades equivalen a $\PP(A\cap B)>\PP(A)\PP(B)$.
+\end{solucion}
+
+%=====================================================================
+\section{Variables aleatorias y sus propiedades}
+%=====================================================================
+
+\subsection{Variables aleatorias y el álgebra que generan}
+
+\begin{definicion}
+Una \emph{variable aleatoria} sobre $(\Omega,\A,\PP)$ es una función $\xi:\Omega\to\R$ tal que
+$\{\xi=x\}\in\A$ para todo $x$; equivalentemente, $\xi$ es constante en cada átomo de la partición
+de $\A$. Si $\xi$ toma los valores distintos $x_1,\dots,x_m$ y $A_j=\{\xi=x_j\}$, entonces
+\[
+\xi=\sum_{j=1}^mx_j\1_{A_j},
+\]
+y $\D_\xi=\{A_1,\dots,A_m\}$ es la \emph{partición inducida} por $\xi$. El álgebra
+$\alpha(\xi):=\alpha(\D_\xi)$ es la \emph{generada} por $\xi$: contiene los eventos que se pueden
+decidir conociendo el valor de $\xi$. La \emph{distribución} (o ley) de $\xi$ es
+$P_\xi(x_j)=\PP(\xi=x_j)$, y su \emph{función de distribución} es $F_\xi(x)=\PP(\xi\le x)$.
+\end{definicion}
+
+El lema siguiente dice que ``estar determinado por $\xi$'' significa ``ser función de $\xi$''.
+Reaparece, en espacios generales, como el lema de Doob--Dynkin.
+
+\begin{lema}[Dependencia funcional]\label{lem:funcional}
+Una variable $\eta$ es $\alpha(\xi)$-medible (constante en cada $\{\xi=x_j\}$) si y sólo si existe
+$g:\R\to\R$ con $\eta=g(\xi)$. Lo mismo vale para un vector $(\xi_1,\dots,\xi_k)$ y
+$\alpha(\xi_1)\vee\dots\vee\alpha(\xi_k)$, con $g:\R^k\to\R$.
+\end{lema}
+
+\begin{proof}
+Si $\eta=g(\xi)$, en $\{\xi=x_j\}$ vale $g(x_j)$. Recíprocamente, si $\eta$ vale $y_j$ en
+$\{\xi=x_j\}$, defina $g(x_j)=y_j$ (y $g$ arbitraria fuera de $\{x_1,\dots,x_m\}$). Para vectores, los
+átomos de la unión son los conjuntos $\{\xi_1=a_1,\dots,\xi_k=a_k\}$ no vacíos, y se razona igual.
+\end{proof}
+
+\begin{proposicion}[Función de distribución]\label{prop:fd}
+$F_\xi$ es no decreciente, continua por la derecha, $F_\xi(x)=0$ para $x<\min x_j$ y $F_\xi(x)=1$
+para $x\ge\max x_j$. Es escalonada, con saltos $F_\xi(x)-F_\xi(x-)=\PP(\xi=x)$, y
+$\PP(a<\xi\le b)=F_\xi(b)-F_\xi(a)$. En particular, $F_\xi$ determina la ley de $\xi$ y
+recíprocamente.
+\end{proposicion}
+
+\begin{proof}
+$F_\xi(x)=\sum_{j:x_j\le x}\PP(\xi=x_j)$ es una suma finita que sólo cambia al cruzar algún $x_j$.
+En $x_j$ se incorpora el término $\PP(\xi=x_j)$, y el valor en $x_j$ ya lo incluye (continuidad por la
+derecha). La última igualdad es la Proposición~\ref{prop:propiedades}(b) con
+$\{\xi\le a\}\subseteq\{\xi\le b\}$.
+\end{proof}
+
+\subsection{Vectores aleatorios y distribuciones conjuntas}
+
+\begin{definicion}
+Un \emph{vector aleatorio} es $\boldsymbol\xi=(\xi_1,\dots,\xi_k)$ con cada $\xi_i$ variable
+aleatoria. Su \emph{distribución conjunta} es
+$p(a_1,\dots,a_k)=\PP(\xi_1=a_1,\dots,\xi_k=a_k)$; las leyes de cada $\xi_i$ son las
+\emph{marginales}.
+\end{definicion}
+
+\begin{proposicion}\label{prop:marginal}
+\begin{enumerate}[label=(\alph*)]
+\item Las marginales se obtienen sumando:
+\[
+\PP(\xi_1=a)=\sum_{a_2,\dots,a_k}p(a,a_2,\dots,a_k).
+\]
+\item Si $g:\R^k\to\R$, la ley de $\eta=g(\boldsymbol\xi)$ es
+$\PP(\eta=z)=\sum_{(a_1,\dots,a_k):\,g(a)=z}p(a_1,\dots,a_k)$.
+\end{enumerate}
+\end{proposicion}
+
+\begin{proof}
+Ambos eventos son uniones ajenas de los átomos $\{\boldsymbol\xi=a\}$ indicados.
+\end{proof}
+
+\begin{ejemplo}
+La conjunta determina las marginales, pero no al revés. Si $\xi_1,\xi_2$ son Bernoulli$(\frac12)$, las
+conjuntas posibles son $p(1,1)=p(0,0)=\theta$, $p(1,0)=p(0,1)=\frac12-\theta$ con
+$\theta\in[0,\frac12]$: una familia de leyes con las mismas marginales, que van de $\xi_2=1-\xi_1$
+($\theta=0$) a $\xi_2=\xi_1$ ($\theta=\frac12$), pasando por la independencia ($\theta=\frac14$).
+\end{ejemplo}
+
+\begin{ejemplo}[Suma de dos dados]
+Con $p(a,b)=\frac1{36}$ en $\{1,\dots,6\}^2$, la Proposición~\ref{prop:marginal}(b) da
+$\PP(\xi_1+\xi_2=z)=\frac{6-|z-7|}{36}$ para $z=2,\dots,12$.
+\end{ejemplo}
+
+\subsection{Independencia de variables aleatorias}
+
+\begin{definicion}
+$\xi_1,\dots,\xi_n$ son \emph{independientes} si lo son las álgebras $\alpha(\xi_i)$.
+\end{definicion}
+
+\begin{proposicion}[Criterio de factorización]\label{prop:factorizacion}
+$\xi_1,\dots,\xi_n$ son independientes si y sólo si la conjunta es el producto de las marginales:
+\[
+\PP(\xi_1=a_1,\dots,\xi_n=a_n)=\prod_{i=1}^n\PP(\xi_i=a_i)\quad\text{para todos }a_1,\dots,a_n,
+\]
+y si y sólo si $\PP(\xi_1\le x_1,\dots,\xi_n\le x_n)=\prod_iF_{\xi_i}(x_i)$ para todos los $x_i$.
+\end{proposicion}
+
+\begin{proof}
+La primera equivalencia es la Proposición~\ref{prop:indep-algebras}, porque los átomos de
+$\alpha(\xi_i)$ son los $\{\xi_i=a\}$ (la igualdad es trivial si algún $a_i$ no es un valor de
+$\xi_i$). Para la segunda, la factorización de la conjunta implica la de las funciones de
+distribución, sumando. Recíprocamente, si $a^-$ denota el valor inmediatamente anterior a $a$ entre
+los valores de la variable, el átomo se recupera por diferencias:
+$\PP(\xi_1=a_1,\dots)=\Delta_1\cdots\Delta_n\PP(\xi_1\le\cdot,\dots)$, donde $\Delta_i$ toma la diferencia
+entre $x_i=a_i$ y $x_i=a_i^-$; si la función se factoriza, la diferencia iterada también, y da
+$\prod_i(F_{\xi_i}(a_i)-F_{\xi_i}(a_i^-))=\prod_i\PP(\xi_i=a_i)$.
+\end{proof}
+
+\begin{proposicion}[Funciones de variables independientes]\label{prop:funciones-indep}
+Si $\xi_1,\dots,\xi_n$ son independientes y $1\le m<n$, entonces $g(\xi_1,\dots,\xi_m)$ y
+$h(\xi_{m+1},\dots,\xi_n)$ son independientes para cualesquiera $g,h$. En particular,
+$g_1(\xi_1),\dots,g_n(\xi_n)$ son independientes.
+\end{proposicion}
+
+\begin{proof}
+Por el Lema~\ref{lem:funcional}, $\alpha(g(\xi_1,\dots,\xi_m))\subseteq\alpha(\xi_1)\vee\dots\vee\alpha(\xi_m)$,
+y análogamente para $h$. Las dos álgebras grandes son independientes por el
+Lema~\ref{lem:agrupacion}, y las subálgebras de álgebras independientes lo son.
+\end{proof}
+
+\begin{proposicion}[Convolución]\label{prop:convolucion}
+Si $\xi,\eta$ son independientes, $\PP(\xi+\eta=z)=\sum_x\PP(\xi=x)\PP(\eta=z-x)$.
+\end{proposicion}
+
+\begin{proof}
+$\{\xi+\eta=z\}=\bigcup_x\{\xi=x,\eta=z-x\}$ es una unión ajena; se factoriza cada término.
+\end{proof}
+
+\begin{ejemplo}
+Si $\xi\sim\mathrm{Bin}(n,p)$ y $\eta\sim\mathrm{Bin}(m,p)$ son independientes, entonces
+$\xi+\eta\sim\mathrm{Bin}(n+m,p)$: por convolución,
+$\sum_x\binom nx\binom m{z-x}p^zq^{n+m-z}=\binom{n+m}zp^zq^{n+m-z}$ (identidad de Vandermonde). Esto
+es lo esperado, pues $\xi+\eta$ cuenta los éxitos en $n+m$ ensayos de Bernoulli independientes.
+\end{ejemplo}
+
+\subsection{Esperanza}
+
+\begin{definicion}
+La \emph{esperanza} de $\xi$ es $\E\xi=\sum_jx_j\PP(\xi=x_j)=\sum_\omega\xi(\omega)p(\omega)$.
+\end{definicion}
+
+La igualdad de las dos expresiones se obtiene agrupando los $\omega$ según el valor de $\xi$. La
+esperanza es el centro de masa de la distribución, y depende sólo de la ley de $\xi$.
+
+\begin{proposicion}\label{prop:esperanza}
+\begin{enumerate}[label=(\alph*)]
+\item $\E(a\xi+b\eta)=a\E\xi+b\E\eta$;
+\item si $\xi\ge\eta$ entonces $\E\xi\ge\E\eta$; $|\E\xi|\le\E|\xi|$;
+\item $\E\1_A=\PP(A)$; $\E g(\xi)=\sum_jg(x_j)\PP(\xi=x_j)$ y, para vectores,
+$\E g(\boldsymbol\xi)=\sum_ag(a)p(a)$;
+\item (Cauchy--Schwarz) $(\E\xi\eta)^2\le\E\xi^2\,\E\eta^2$;
+\item (fórmula de la cola) si $\xi$ toma valores en $\{0,1,\dots,N\}$, $\E\xi=\sum_{k=0}^{N-1}\PP(\xi>k)$.
+\end{enumerate}
+\end{proposicion}
+
+\begin{proof}
+(a)--(c) se siguen de la representación $\sum_\omega$; para (c), se agrupa por el valor de
+$\boldsymbol\xi$. (d) Para todo $t$,
+$0\le\E(\xi+t\eta)^2=\E\xi^2+2t\E\xi\eta+t^2\E\eta^2$; un polinomio cuadrático no negativo tiene
+discriminante $\le0$ (si $\E\eta^2=0$ entonces $\eta=0$ en los átomos de probabilidad
+positiva y ambos lados son $0$). (e) $\xi=\sum_{k=0}^{N-1}\1_{\{\xi>k\}}$, porque si $\xi=j$ hay
+exactamente $j$ índices $k<j$; se aplica (a).
+\end{proof}
+
+\begin{observacion}[Método de los indicadores]
+La linealidad (a) no requiere independencia. Por eso, para calcular la media de un conteo
+complicado, conviene escribirlo como suma de indicadoras $\xi=\sum\1_{A_i}$ y usar
+$\E\xi=\sum\PP(A_i)$, aunque los $A_i$ dependan entre sí.
+\end{observacion}
+
+\subsection{Varianza, covarianza y correlación}
+
+\begin{definicion}
+$\Var\xi=\E(\xi-\E\xi)^2=\E\xi^2-(\E\xi)^2$; $\Cov(\xi,\eta)=\E(\xi-\E\xi)(\eta-\E\eta)=\E\xi\eta-\E\xi\E\eta$;
+si las varianzas son positivas,
+$\rho(\xi,\eta)=\Cov(\xi,\eta)/\sqrt{\Var\xi\Var\eta}\in[-1,1]$ (por Cauchy--Schwarz aplicada a
+las variables centradas). La \emph{matriz de covarianzas} de $\boldsymbol\xi$ es
+$\Sigma=(\Cov(\xi_i,\xi_j))_{i,j}$.
+\end{definicion}
+
+\begin{proposicion}\label{prop:varianza}
+\begin{enumerate}[label=(\alph*)]
+\item $\Var(a\xi+b)=a^2\Var\xi$; $\Cov$ es bilineal y simétrica, y $\Cov(\xi,\xi)=\Var\xi$.
+\item $\Var\big(\sum_ic_i\xi_i\big)=\sum_{i,j}c_ic_j\Cov(\xi_i,\xi_j)=c^\top\Sigma c\ge0$; en
+particular, $\Sigma$ es simétrica y semidefinida positiva.
+\item $\Var\xi=0$ si y sólo si $\xi$ es constante en los átomos de probabilidad positiva.
+\item $\E(\xi-a)^2=\Var\xi+(\E\xi-a)^2$; así, $a=\E\xi$ minimiza el error cuadrático medio.
+\end{enumerate}
+\end{proposicion}
+
+\begin{proof}
+(a) y (b) son desarrollar cuadrados y usar la linealidad. (c) $\Var\xi=\sum_\omega(\xi(\omega)-\E\xi)^2p(\omega)$
+es una suma de términos no negativos. (d) $\xi-a=(\xi-\E\xi)+(\E\xi-a)$, y el término cruzado tiene
+esperanza $0$.
+\end{proof}
+
+\begin{teorema}\label{teo:indep-producto}
+Si $\xi,\eta$ son independientes, $\E\xi\eta=\E\xi\,\E\eta$; en particular $\Cov(\xi,\eta)=0$.
+Si $\xi_1,\dots,\xi_n$ no están correlacionadas dos a dos (por ejemplo, si son independientes),
+$\Var(\xi_1+\dots+\xi_n)=\sum\Var\xi_i$.
+\end{teorema}
+
+\begin{proof}
+$\E\xi\eta=\sum_{x,y}xy\PP(\xi=x,\eta=y)=\sum_xx\PP(\xi=x)\sum_yy\PP(\eta=y)$. Para la
+varianza, se usa la Proposición~\ref{prop:varianza}(b): los términos cruzados son covarianzas nulas.
+\end{proof}
+
+\begin{observacion}
+El recíproco es falso. Si $\xi$ es uniforme en $\{-1,0,1\}$ y $\eta=\xi^2$, entonces
+$\Cov(\xi,\eta)=\E\xi^3=0$, pero $\PP(\xi=0,\eta=1)=0\ne\PP(\xi=0)\PP(\eta=1)$. En cambio, para
+variables con sólo dos valores, no correlación e independencia son equivalentes: si $\xi=\1_A$ y
+$\eta=\1_B$, $\Cov(\xi,\eta)=\PP(A\cap B)-\PP(A)\PP(B)$.
+\end{observacion}
+
+\begin{ejemplo}[Momentos de la binomial]\label{ej:mom-bin}
+Si $S_n=\xi_1+\dots+\xi_n$ con $\xi_i$ Bernoulli$(p)$ independientes, $\E S_n=np$ y
+$\Var S_n=npq$, pues $\E\xi_i=p$ y $\Var\xi_i=p-p^2=pq$.
+\end{ejemplo}
+
+\begin{ejemplo}[Momentos de la hipergeométrica]\label{ej:mom-hiper}
+Sea $\xi$ el número de bolas blancas en $n$ extracciones sin reemplazo de una urna con $M_1$ blancas
+entre $M$, y $a=M_1/M$. Escribimos $\xi=\sum_{i=1}^n\1_{A_i}$, donde $A_i$ es ``la $i$-ésima es
+blanca''. Por intercambiabilidad (como en la urna de Pólya con $c=-1$), $\PP(A_i)=a$ y
+$\PP(A_i\cap A_j)=\frac{M_1(M_1-1)}{M(M-1)}$ para $i\ne j$. Así $\E\xi=na$, igual que en la binomial, y
+\[
+\Cov(\1_{A_i},\1_{A_j})=a\Big(\frac{M_1-1}{M-1}-\frac{M_1}M\Big)=-\frac{a(1-a)}{M-1},\qquad
+\Var\xi=na(1-a)\,\frac{M-n}{M-1}.
+\]
+El factor $\frac{M-n}{M-1}<1$ (\emph{corrección por población finita}) refleja la correlación
+negativa: sacar una blanca hace menos probable la siguiente.
+\end{ejemplo}
+
+\begin{proposicion}[Mejor predictor lineal]\label{prop:predictor-lineal}
+Si $\Var\eta>0$, el mínimo de $\E(\xi-a-b\eta)^2$ sobre $a,b\in\R$ se alcanza en
+$b^*=\Cov(\xi,\eta)/\Var\eta$, $a^*=\E\xi-b^*\E\eta$, y vale $\Var\xi\,(1-\rho^2)$.
+En consecuencia, $|\rho|=1$ si y sólo si $\xi=a^*+b^*\eta$ en los átomos de probabilidad
+positiva, con $\operatorname{sign}b^*=\operatorname{sign}\rho$.
+\end{proposicion}
+
+\begin{proof}
+Con $\tilde\xi=\xi-\E\xi$, $\tilde\eta=\eta-\E\eta$ y $a'=a-\E\xi+b\E\eta$, la cantidad es
+$\E(\tilde\xi-b\tilde\eta)^2+a'^2$. El primer sumando es la cuadrática
+$\Var\xi-2b\Cov+b^2\Var\eta$, con mínimo en $b^*$ igual a $\Var\xi-\Cov^2/\Var\eta=\Var\xi(1-\rho^2)$.
+Si $|\rho|=1$, el error mínimo es $0$, y se aplica la Proposición~\ref{prop:varianza}(c).
+\end{proof}
+
+\subsection{Desigualdades}
+
+\begin{teorema}[Desigualdades de Markov y Chebyshev]\label{teo:chebyshev}
+Si $\xi\ge0$ y $a>0$, $\PP(\xi\ge a)\le\E\xi/a$. En consecuencia,
+$\PP(|\xi-\E\xi|\ge\eps)\le\Var\xi/\eps^2$.
+\end{teorema}
+
+\begin{proof}
+$a\1_{\{\xi\ge a\}}\le\xi$; tome esperanzas. La segunda desigualdad es la primera aplicada a
+$(\xi-\E\xi)^2$ y $a=\eps^2$.
+\end{proof}
+
+\begin{teorema}[Jensen]\label{teo:jensen}
+Si $g$ es convexa, $g(\E\xi)\le\E g(\xi)$.
+\end{teorema}
+
+\begin{proof}
+Por convexidad existe una recta de apoyo en $m=\E\xi$: $g(x)\ge g(m)+c(x-m)$ para todo $x$.
+Evalúe en $\xi$ y tome esperanzas.
+\end{proof}
+
+\begin{corolario}[Lyapunov]\label{cor:lyapunov}
+Si $0<r<s$, $(\E|\xi|^r)^{1/r}\le(\E|\xi|^s)^{1/s}$.
+\end{corolario}
+
+\begin{proof}
+Aplique Jensen a la función convexa $x\mapsto x^{s/r}$ en $[0,\infty)$ y a la variable $|\xi|^r$.
+\end{proof}
+
+\begin{proposicion}[Método del segundo momento]\label{prop:segundo-momento}
+Si $\xi\ge0$ y $\E\xi^2>0$, entonces $\PP(\xi>0)\ge(\E\xi)^2/\E\xi^2$.
+\end{proposicion}
+
+\begin{proof}
+$\E\xi=\E\xi\1_{\{\xi>0\}}\le\sqrt{\E\xi^2\,\PP(\xi>0)}$ por Cauchy--Schwarz.
+\end{proof}
+
+Las desigualdades de Markov y del segundo momento son complementarias: la primera prueba que un
+conteo $\xi$ es $0$ casi siempre si $\E\xi\to0$; la segunda, que es positivo casi siempre si
+$\Var\xi=o((\E\xi)^2)$.
+
+\subsection{La función generadora de probabilidades}
+
+\begin{definicion}
+Si $\xi$ toma valores en $\{0,1,\dots,N\}$, su \emph{función generadora} es el polinomio
+$G_\xi(s)=\E s^\xi=\sum_{k=0}^N\PP(\xi=k)s^k$.
+\end{definicion}
+
+\begin{teorema}\label{teo:fgp}
+\begin{enumerate}[label=(\alph*)]
+\item $G_\xi$ determina la ley de $\xi$: $\PP(\xi=k)=G_\xi^{(k)}(0)/k!$.
+\item $G_\xi(1)=1$, $G_\xi'(1)=\E\xi$, $G_\xi''(1)=\E\xi(\xi-1)$, y por lo tanto
+$\Var\xi=G''_\xi(1)+G'_\xi(1)-G'_\xi(1)^2$.
+\item Si $\xi,\eta$ son independientes, $G_{\xi+\eta}=G_\xi G_\eta$.
+\end{enumerate}
+\end{teorema}
+
+\begin{proof}
+(a) Los coeficientes de un polinomio son sus derivadas en $0$ divididas entre $k!$. (b) Se deriva término
+a término y se evalúa en $1$. (c) $s^\xi$ y $s^\eta$ son independientes por la
+Proposición~\ref{prop:funciones-indep}, y $\E s^{\xi+\eta}=\E s^\xi\E s^\eta$ por el
+Teorema~\ref{teo:indep-producto}.
+\end{proof}
+
+\begin{ejemplo}
+Bernoulli: $G(s)=q+ps$. Binomial: $G(s)=(q+ps)^n$ por (c), y entonces $G'(1)=np$,
+$G''(1)=n(n-1)p^2$, $\Var=n(n-1)p^2+np-n^2p^2=npq$. Por (a) y (c), la convolución de leyes es el
+producto de polinomios: la Proposición~\ref{prop:convolucion} es la regla para multiplicar
+coeficientes.
+\end{ejemplo}
+
+\subsection{Media y varianza de las leyes clásicas}
+
+Calculamos los momentos de las leyes de la Sección~3 con los tres métodos de esta sección: la
+definición, las indicadoras y la función generadora. Las dos últimas leyes toman una infinidad numerable
+de valores; sus series son de términos no negativos o absolutamente convergentes, y se manipulan
+como sumas finitas.
+
+\begin{proposicion}[Uniforme]\label{prop:mom-uniforme}
+Si $\xi$ es uniforme en $\{1,\dots,N\}$, entonces $\E\xi=\frac{N+1}2$ y $\Var\xi=\frac{N^2-1}{12}$.
+\end{proposicion}
+
+\begin{proof}
+$\E\xi=\frac1N\sum_{k=1}^Nk=\frac{N+1}2$ y $\E\xi^2=\frac1N\sum_{k=1}^Nk^2=\frac{(N+1)(2N+1)}6$, de modo que
+$\Var\xi=\frac{(N+1)(2N+1)}6-\frac{(N+1)^2}4=\frac{(N+1)(4N+2-3N-3)}{12}=\frac{N^2-1}{12}$.
+\end{proof}
+
+Para un dado ($N=6$): $\E\xi=\frac72$ y $\Var\xi=\frac{35}{12}$.
+
+\begin{proposicion}[Binomial]
+Si $\xi$ es binomial$(n,p)$, entonces $\E\xi=np$ y $\Var\xi=npq$.
+\end{proposicion}
+
+\begin{proof}
+Tres demostraciones. (i) \emph{Indicadoras:} es el Ejemplo~\ref{ej:mom-bin}. (ii) \emph{Definición:} con
+$k\binom nk=n\binom{n-1}{k-1}$,
+$\E\xi=\sum_kk\binom nkp^kq^{n-k}=np\sum_k\binom{n-1}{k-1}p^{k-1}q^{n-k}=np(p+q)^{n-1}=np$, y del mismo modo
+$\E\xi(\xi-1)=n(n-1)p^2$. (iii) \emph{Función generadora:} $G(s)=(q+ps)^n$, $G'(1)=np$,
+$G''(1)=n(n-1)p^2$, y $\Var\xi=G''(1)+G'(1)-G'(1)^2=npq$.
+\end{proof}
+
+\begin{proposicion}[Hipergeométrica]
+Con $a=M_1/M$, $\E\xi=na$ y $\Var\xi=na(1-a)\frac{M-n}{M-1}$.
+\end{proposicion}
+
+\begin{proof}
+Es el Ejemplo~\ref{ej:mom-hiper}.
+\end{proof}
+
+\begin{proposicion}[Geométrica]
+Si $\PP(\tau=k)=q^{k-1}p$ para $k\ge1$ (el tiempo del primer éxito), entonces $\E\tau=\frac1p$ y
+$\Var\tau=\frac q{p^2}$. Además, $\tau$ \emph{no tiene memoria}: $\PP(\tau>m+k\mid\tau>m)=\PP(\tau>k)$.
+\end{proposicion}
+
+\begin{proof}
+$\PP(\tau>k)=q^k$ (los primeros $k$ ensayos son fracasos). Por la fórmula de la cola,
+$\E\tau=\sum_{k\ge0}q^k=\frac1p$. Para la varianza, $G(s)=\sum_kq^{k-1}ps^k=\frac{ps}{1-qs}$ para $|s|<1/q$,
+con $G'(s)=\frac p{(1-qs)^2}$ y $G''(s)=\frac{2pq}{(1-qs)^3}$; entonces $G''(1)=\frac{2q}{p^2}$ y
+$\Var\tau=\frac{2q}{p^2}+\frac1p-\frac1{p^2}=\frac q{p^2}$. La falta de memoria es
+$q^{m+k}/q^m=q^k$.
+\end{proof}
+
+\begin{proposicion}[Poisson]
+Si $\PP(\xi=k)=e^{-\lambda}\lambda^k/k!$, entonces $\E\xi=\Var\xi=\lambda$.
+\end{proposicion}
+
+\begin{proof}
+$G(s)=\sum_ke^{-\lambda}\frac{(\lambda s)^k}{k!}=e^{\lambda(s-1)}$, así que $G'(1)=\lambda$, $G''(1)=\lambda^2$ y
+$\Var\xi=\lambda^2+\lambda-\lambda^2=\lambda$. Es el límite de la binomial con $np=\lambda$:
+$npq=\lambda(1-p)\to\lambda$.
+\end{proof}
+
+\begin{proposicion}[Binomial negativa]
+Si $\tau_r$ es el tiempo del $r$-ésimo éxito, $\E\tau_r=\frac rp$ y $\Var\tau_r=\frac{rq}{p^2}$.
+\end{proposicion}
+
+\begin{proof}
+$\tau_r=G_1+\dots+G_r$, donde $G_i$ es el número de ensayos entre el éxito $i-1$ y el $i$. Los $G_i$ son
+geométricas independientes, porque dependen de bloques disjuntos de ensayos. Se suman medias y
+varianzas.
+\end{proof}
+
+\subsection{Más ejemplos}
+
+\begin{ejemplo}[Urnas vacías]
+Se colocan $n$ bolas al azar en $M$ urnas (Maxwell--Boltzmann). Sea $V$ el número de urnas vacías.
+Con $V=\sum_{j=1}^M\1_{E_j}$, $\PP(E_j)=(1-\frac1M)^n$ y $\PP(E_i\cap E_j)=(1-\frac2M)^n$, se obtiene
+\[
+\E V=M\Big(1-\frac1M\Big)^n,\qquad
+\Var V=M(M-1)\Big(1-\frac2M\Big)^n+M\Big(1-\frac1M\Big)^n-M^2\Big(1-\frac1M\Big)^{2n}.
+\]
+Con $M=10$ y $n=20$ se esperan $10\cdot0.9^{20}\approx1.22$ urnas vacías. Si $n=M\ln M+cM$, entonces
+$\E V\to e^{-c}$: es el umbral del coleccionista de cupones, visto desde las urnas.
+\end{ejemplo}
+
+\begin{ejemplo}[Rachas]
+En $n$ ensayos de Bernoulli, el número de rachas (bloques maximales de símbolos iguales) es
+$R=1+\sum_{i=2}^n\1_{\{\xi_i\ne\xi_{i-1}\}}$, y por lo tanto $\E R=1+2(n-1)pq$. Una moneda justa produce
+en promedio $(n+1)/2$ rachas; las personas que inventan sucesiones ``al azar'' suelen poner demasiadas,
+porque evitan las rachas largas.
+\end{ejemplo}
+
+\begin{ejemplo}[Medias por Jensen]
+Si $\xi$ es uniforme en $\{a_1,\dots,a_n\}\subset(0,\infty)$, Jensen con la función cóncava $\ln$
+da $\E\ln\xi\le\ln\E\xi$, es decir, $(a_1\cdots a_n)^{1/n}\le\frac{a_1+\dots+a_n}n$ (media geométrica
+contra aritmética). Con la convexa $x\mapsto1/x$, $\E\frac1\xi\ge\frac1{\E\xi}$: la media armónica es
+menor que la aritmética. Un auto que va $60$ km a $30$ km/h y regresa a $90$ km/h promedia
+$45$ km/h, no $60$.
+\end{ejemplo}
+
+\begin{ejemplo}[Covarianza en la multinomial]
+Si $(N_1,\dots,N_r)$ es multinomial$(n;p_1,\dots,p_r)$, cada $N_i$ es binomial$(n,p_i)$ y, para
+$i\neq j$, $\Cov(N_i,N_j)=-np_ip_j$. En efecto, $N_i=\sum_t\1\{\text{ensayo }t\text{ da }i\}$ y, en un mismo
+ensayo, los resultados $i$ y $j$ son incompatibles: la covarianza de las dos indicadoras es
+$0-p_ip_j$, y entre ensayos distintos es $0$. La matriz de covarianzas $n(\mathrm{diag}(p)-pp^\top)$
+es singular, porque $\sum N_i=n$ es constante.
+\end{ejemplo}
+
+\subsection{Ejercicios resueltos}
+
+\begin{ejercicio}[Puntos fijos]
+Sea $N$ el número de puntos fijos de una permutación aleatoria de $\{1,\dots,n\}$. Calcule
+$\E N$ y $\Var N$.
+\end{ejercicio}
+
+\begin{solucion}
+$N=\sum\1_{A_i}$ con $\PP(A_i)=1/n$ y $\PP(A_i\cap A_j)=1/(n(n-1))$. Entonces $\E N=1$ y
+$\E N^2=\E N+2\sum_{i<j}\PP(A_i\cap A_j)=1+n(n-1)\frac1{n(n-1)}=2$, de modo que $\Var N=1$
+para todo $n\ge2$. Esto concuerda con la ley de Poisson$(1)$ límite del
+Ejercicio~\ref{ej:encuentros}.
+\end{solucion}
+
+\begin{ejercicio}[Récords]
+En una permutación aleatoria $(\pi_1,\dots,\pi_n)$, la posición $j$ es un \emph{récord} si
+$\pi_j>\pi_i$ para todo $i<j$. Calcule la media y la varianza del número $R$ de récords.
+\end{ejercicio}
+
+\begin{solucion}
+Sea $B_j$ el evento ``$j$ es récord''. Entre $\pi_1,\dots,\pi_j$, cada uno es el máximo con
+probabilidad $1/j$, así que $\PP(B_j)=1/j$. Para $i<j$, el orden relativo de $\pi_1,\dots,\pi_j$ es
+uniforme entre las $j!$ posibilidades; dado que el máximo está en la posición $j$, el orden relativo
+de los primeros $i$ sigue siendo uniforme, de modo que $\PP(B_i\cap B_j)=\frac1j\cdot\frac1i$. Las
+indicadoras no están correlacionadas y
+\[
+\E R=\sum_{j=1}^n\frac1j=H_n\sim\ln n,\qquad \Var R=\sum_{j=1}^n\frac1j\Big(1-\frac1j\Big)\sim\ln n.
+\]
+Por Chebyshev, $R/\ln n\to1$ en probabilidad.
+\end{solucion}
+
+\begin{ejercicio}[Coleccionista de cupones]
+Hay $n$ tipos de cupones y cada compra da uno uniforme e independiente. Sea $T$ el número de
+compras hasta completar la colección. Calcule $\E T$ y acote $\Var T$.
+\end{ejercicio}
+
+\begin{solucion}
+$T=\sum_{i=1}^nG_i$, donde $G_i$ es el tiempo de espera del $i$-ésimo tipo nuevo, que es
+geométrico con éxito $p_i=(n-i+1)/n$, con $\E G_i=1/p_i$ y $\Var G_i=(1-p_i)/p_i^2$ (los $G_i$
+son independientes). Así $\E T=n\sum_{k=1}^n\frac1k=nH_n\sim n\ln n$ y
+$\Var T\le\sum1/p_i^2=n^2\sum1/k^2<\frac{\pi^2}6n^2$. Por Chebyshev,
+$\PP(|T-nH_n|\ge cn)\le\pi^2/(6c^2)$, así que $T/(n\ln n)\to1$ en probabilidad. (Formalmente $T$
+no está acotada; todos los eventos del cálculo dependen de un número finito de compras, y las probabilidades
+de eventos que dependen de todo el futuro se definen como límites monótonos.)
+\end{solucion}
+
+\begin{ejercicio}[Dados cargados]
+¿Se pueden cargar dos dados (cada uno con sus propias probabilidades en $\{1,\dots,6\}$) de modo que la
+suma sea uniforme en $\{2,\dots,12\}$?
+\end{ejercicio}
+
+\begin{solucion}
+No. Si $G_1(s)=s\,u(s)$ y $G_2(s)=s\,v(s)$, con $u,v$ polinomios de grado $\le5$, el
+Teorema~\ref{teo:fgp}(c) exigiría
+$u(s)v(s)=\frac1{11}(1+s+\dots+s^{10})$. El lado derecho tiene grado $10$, así que $u$ y $v$ tienen
+grado exactamente $5$, que es impar, y por lo tanto cada uno tiene una raíz real. Pero las raíces de
+$1+s+\dots+s^{10}=\frac{s^{11}-1}{s-1}$ son las raíces undécimas de la unidad distintas de $1$,
+ninguna real.
+\end{solucion}
+
+\begin{ejercicio}
+Sean $\xi,\eta$ independientes, uniformes en $\{1,\dots,6\}$, y $\zeta=\max(\xi,\eta)$. Calcule la ley y la
+esperanza de $\zeta$.
+\end{ejercicio}
+
+\begin{solucion}
+Por factorización, $F_\zeta(m)=\PP(\xi\le m,\eta\le m)=(m/6)^2$, de modo que
+$\PP(\zeta=m)=\frac{m^2-(m-1)^2}{36}=\frac{2m-1}{36}$. Por la fórmula de la cola,
+$\E\zeta=\sum_{k=0}^5(1-(k/6)^2)=6-\frac{55}{36}=\frac{161}{36}\approx4.47$.
+\end{solucion}
+
+\begin{ejercicio}
+Muestre que si $\xi$ y $\eta$ son independientes y $\xi+\eta$ es constante, entonces $\xi$ y $\eta$
+son constantes (en los átomos de probabilidad positiva).
+\end{ejercicio}
+
+\begin{solucion}
+Si $\xi+\eta=c$, entonces $0=\Var(\xi+\eta)=\Var\xi+\Var\eta$, y ambas varianzas son nulas; se aplica la
+Proposición~\ref{prop:varianza}(c).
+\end{solucion}
+
+%=====================================================================
+\section{La ley de los grandes números}\label{sec:bern1}
+%=====================================================================
+
+En el esquema de Bernoulli, $\xi_1,\dots,\xi_n$ son independientes con $\PP(\xi_i=1)=p$,
+$\PP(\xi_i=0)=q=1-p$, y $S_n=\xi_1+\dots+\xi_n$. La frecuencia relativa $S_n/n$ es una variable
+aleatoria; la ley de los grandes números dice que se concentra alrededor de $p$. La única herramienta
+será la desigualdad de Chebyshev.
+
+\subsection{La ley de Bernoulli}
+
+\begin{teorema}[Ley débil de los grandes números, Bernoulli 1713]\label{teo:lgn}
+Para todo $\eps>0$,
+\[
+\PP\Big(\Big|\frac{S_n}n-p\Big|\ge\eps\Big)\le\frac{pq}{n\eps^2}\le\frac{1}{4n\eps^2}\xrightarrow[n\to\infty]{}0.
+\]
+\end{teorema}
+
+\begin{proof}
+$\E(S_n/n)=p$ y $\Var(S_n/n)=\Var S_n/n^2=pq/n$ (Ejemplo~\ref{ej:mom-bin}). Se aplica Chebyshev
+(Teorema~\ref{teo:chebyshev}) y $pq=\frac14-(p-\frac12)^2\le\frac14$.
+\end{proof}
+
+\begin{observacion}
+El teorema es una afirmación sobre probabilidades en el espacio finito $\{0,1\}^n$: la proporción de
+sucesiones $\omega$ (ponderadas por $p(\omega)$) cuya frecuencia de unos dista de $p$ en $\eps$ o más
+tiende a $0$. No dice que $S_n/n\to p$ para cada sucesión infinita; esa es la ley \emph{fuerte}, que
+requiere la medida en $\{0,1\}^{\N}$ (véase \texttt{TCL\_4\_LGN\_Lindeberg\_Lyapunov.pdf}).
+\end{observacion}
+
+\subsection{Las leyes de Chebyshev y de Markov}
+
+La demostración anterior sólo usa que la varianza de $S_n/n$ tiende a $0$. Eso da versiones mucho más
+generales.
+
+\begin{teorema}[Chebyshev]\label{teo:lgn-chebyshev}
+Sean $\xi_1,\dots,\xi_n$ variables no correlacionadas dos a dos con $\Var\xi_i\le C$. Entonces
+\[
+\PP\Big(\Big|\frac{S_n}n-\frac{\E S_n}n\Big|\ge\eps\Big)\le\frac{C}{n\eps^2}.
+\]
+En particular, si además $\E\xi_i=\mu$ para todo $i$, $\PP(|S_n/n-\mu|\ge\eps)\to0$.
+\end{teorema}
+
+\begin{proof}
+Por el Teorema~\ref{teo:indep-producto}, $\Var S_n=\sum\Var\xi_i\le nC$, y entonces
+$\Var(S_n/n)\le C/n$. Se aplica Chebyshev.
+\end{proof}
+
+\begin{teorema}[Markov]\label{teo:lgn-markov}
+Si $\xi_1,\dots,\xi_n$ son variables cualesquiera (para cada $n$) con $\Var S_n/n^2\to0$, entonces
+$\PP(|S_n-\E S_n|\ge n\eps)\to0$ para todo $\eps>0$.
+\end{teorema}
+
+\begin{proof}
+Chebyshev: $\PP(|S_n-\E S_n|\ge n\eps)\le\Var S_n/(n\eps)^2$.
+\end{proof}
+
+La condición de Markov permite dependencia, siempre que las covarianzas sean pequeñas en promedio:
+$\Var S_n=\sum_i\Var\xi_i+2\sum_{i<j}\Cov(\xi_i,\xi_j)$ tiene $n^2$ términos, y basta que su suma sea
+$o(n^2)$.
+
+\subsection{Ejemplos}
+
+\begin{ejemplo}[Promedio de dados]
+Si $\xi_i$ son tiros independientes de un dado, $\E\xi_i=\frac72$ y $\Var\xi_i=\frac{35}{12}$. Por el
+Teorema~\ref{teo:lgn-chebyshev},
+$\PP(|\bar\xi_n-3.5|\ge0.1)\le\frac{35/12}{0.01\,n}$, que es $\le0.05$ para $n\ge5\,834$.
+\end{ejemplo}
+
+\begin{ejemplo}[Frecuencias de un dado]
+En $n$ tiros de un dado, sea $\nu_j$ la frecuencia relativa de la cara $j$. Cada $n\nu_j$ es
+binomial$(n,\frac16)$, y por la subaditividad
+\[
+\PP\Big(\max_j\Big|\nu_j-\frac16\Big|\ge\eps\Big)\le\sum_{j=1}^6\frac{5/36}{n\eps^2}=\frac{5}{6n\eps^2}.
+\]
+La ley de los grandes números vale simultáneamente para un número finito de eventos, aunque las
+frecuencias sean dependientes (suman $1$).
+\end{ejemplo}
+
+\begin{ejemplo}[Patrones con dependencia]
+Con volados justos $\xi_1,\dots,\xi_{n+1}$, sea $\eta_i=\xi_i\xi_{i+1}$, la indicadora de ``dos águilas
+seguidas en $i,i+1$''. Las $\eta_i$ no son independientes, pero $\E\eta_i=\frac14$, $\Var\eta_i=\frac3{16}$,
+$\Cov(\eta_i,\eta_{i+1})=\E\xi_i\xi_{i+1}\xi_{i+2}-\frac1{16}=\frac1{16}$, y $\Cov(\eta_i,\eta_j)=0$ si
+$|i-j|\ge2$ (dependen de volados disjuntos). Así
+$\Var\sum_{i=1}^n\eta_i=\frac{3n}{16}+\frac{2(n-1)}{16}\le\frac{5n}{16}$, y por la ley de Markov la
+frecuencia de ``águila-águila'' tiende a $\frac14$.
+\end{ejemplo}
+
+\begin{ejemplo}[Una ley de los grandes números que falla: la urna de Pólya]
+Una urna tiene una bola blanca y una roja; en cada paso se extrae una bola y se regresa junto con otra de
+su color. Sea $W_n$ el número de blancas extraídas en $n$ pasos. Una sucesión concreta con $k$ blancas
+tiene probabilidad
+\[
+\frac{1\cdot2\cdots k\cdot1\cdot2\cdots(n-k)}{2\cdot3\cdots(n+1)}=\frac{k!\,(n-k)!}{(n+1)!},
+\]
+y hay $\binom nk$ de ellas, así que $\PP(W_n=k)=\frac1{n+1}$ para $k=0,\dots,n$: la frecuencia $W_n/n$
+es uniforme y no se concentra. Las extracciones son intercambiables pero están positivamente
+correlacionadas: $\Var W_n/n^2\to\frac1{12}\ne0$, y la condición de Markov falla.
+\end{ejemplo}
+
+\begin{ejemplo}[Qué tan fina es la cota de Chebyshev]
+Con $n=100$, $p=\frac12$ y $\eps=0.1$, Chebyshev da $\PP(|S_n/n-\frac12|\ge0.1)\le0.25$, mientras que el
+valor exacto es $0.0569$. La cota es burda pero universal: usa sólo la varianza. Su orden $1/n$ es
+pesimista, y el comportamiento real lo da el teorema central del límite (Sección~\ref{sec:bern2}), que
+aproxima esta probabilidad por $2\Phi(-1.9)\approx0.0574$.
+\end{ejemplo}
+
+\subsection{Polinomios de Bernstein}
+
+\begin{teorema}[Bernstein]\label{teo:bernstein}
+Si $f:[0,1]\to\R$ es continua, los polinomios
+$B_n(f;x)=\sum_{k=0}^nf(k/n)\binom nkx^k(1-x)^{n-k}$ convergen a $f$ uniformemente en $[0,1]$.
+En particular, los polinomios son densos en $C[0,1]$ (Weierstrass).
+\end{teorema}
+
+\begin{proof}
+Con $p=x$, $B_n(f;x)=\E f(S_n/n)$. Sea $\omega(\delta)=\sup_{|s-t|\le\delta}|f(s)-f(t)|$, que
+tiende a $0$ cuando $\delta\to0$ por continuidad uniforme, y $\|f\|=\max|f|$. Separando en
+$\{|S_n/n-x|<\delta\}$ y su complemento, y aplicando el Teorema~\ref{teo:lgn},
+\[
+|B_n(f;x)-f(x)|\le\E|f(S_n/n)-f(x)|\le\omega(\delta)+2\|f\|\frac{1}{4n\delta^2},
+\]
+cota que no depende de $x$. Primero se elige $\delta$ y luego $n$.
+\end{proof}
+
+\begin{ejemplo}[Bernstein con un pico]
+Para $f(t)=|t-\frac12|$, el error en $x=\frac12$ es $B_n(f;\frac12)=\E|S_n/n-\frac12|$, que por el
+teorema central del límite se comporta como $\frac{1}{2\sqrt n}\E|Z|=\frac{1}{\sqrt{2\pi n}}$
+con $Z$ normal estándar. Las funciones con picos se aproximan a velocidad $n^{-1/2}$, mientras que
+para $f(t)=t^2$ el error es exactamente $x(1-x)/n$ (Ejercicio~\ref{ej:bernstein-t2}).
+\end{ejemplo}
+
+\subsection{Sucesiones típicas y entropía}
+
+\begin{proposicion}[Equipartición asintótica]\label{prop:aep}
+Sea $H=-p\ln p-q\ln q$ la entropía. Para $\eps>0$, sea $C_n(\eps)$ el conjunto de
+$\omega\in\{0,1\}^n$ con $|S_n(\omega)/n-p|<\eps$. Entonces $\PP(C_n(\eps))\to1$ y, para
+$\omega\in C_n(\eps)$, $e^{-n(H+c\eps)}\le p(\omega)\le e^{-n(H-c\eps)}$ con
+$c=|\ln(p/q)|$. En consecuencia, $|C_n(\eps)|\le e^{n(H+c\eps)}$.
+\end{proposicion}
+
+\begin{proof}
+$\PP(C_n(\eps))\to1$ es el Teorema~\ref{teo:lgn}. Además
+$\ln p(\omega)=S_n\ln p+(n-S_n)\ln q=-nH+(S_n-np)\ln(p/q)$, y en $C_n(\eps)$ se tiene
+$|S_n-np|<n\eps$. La cota de cardinalidad sale de $1\ge\PP(C_n)\ge|C_n|\min_{C_n}p(\omega)$.
+\end{proof}
+
+Es decir, casi toda la probabilidad se concentra en unas $e^{nH}$ sucesiones de probabilidad
+aproximadamente igual, muchas menos que las $2^n$ posibles si $p\neq\frac12$. Esta es la base de la
+compresión de datos (Shannon).
+
+\begin{ejemplo}[Cuántas sucesiones típicas]
+Con $p=0.1$, la entropía es $H=-0.1\ln0.1-0.9\ln0.9\approx0.325$ nats. Para $n=100$, las sucesiones
+típicas son unas $e^{32.5}\approx1.3\cdot10^{14}$, contra $2^{100}\approx1.3\cdot10^{30}$ posibles. Para
+codificarlas bastan unos $nH/\ln2\approx47$ bits en lugar de $100$.
+\end{ejemplo}
+
+\subsection{Ejercicios resueltos}
+
+\begin{ejercicio}
+¿Cuántos lanzamientos de una moneda garantizan $\PP(|S_n/n-p|<0.01)\ge0.99$ para todo $p$?
+\end{ejercicio}
+
+\begin{solucion}
+Chebyshev: $1/(4n\cdot10^{-4})\le0.01$ requiere $n\ge250\,000$. El teorema central del límite de la
+sección siguiente da la aproximación $n\approx(2.576)^2/(4\cdot10^{-4})\approx16\,590$, quince veces
+menos: Chebyshev garantiza, el TCL estima.
+\end{solucion}
+
+\begin{ejercicio}\label{ej:bernstein-t2}
+Calcule $B_n(f;x)$ para $f(t)=t$ y $f(t)=t^2$.
+\end{ejercicio}
+
+\begin{solucion}
+$B_n(t;x)=\E S_n/n=x$. $B_n(t^2;x)=\E(S_n/n)^2=x^2+x(1-x)/n$. La convergencia es exactamente
+de orden $1/n$, y $B_n$ reproduce las funciones lineales.
+\end{solucion}
+
+\begin{ejercicio}[Récords, otra vez]
+Muestre que el número $R_n$ de récords de una permutación aleatoria cumple $R_n/\ln n\to1$ en
+probabilidad.
+\end{ejercicio}
+
+\begin{solucion}
+Las indicadoras de récord no están correlacionadas, con $\E R_n=H_n$ y $\Var R_n\le H_n$. Por Chebyshev,
+$\PP(|R_n-H_n|\ge\eps H_n)\le1/(\eps^2H_n)\to0$, y $H_n/\ln n\to1$. Es una ley de los grandes números
+con normalización $\ln n$ en lugar de $n$.
+\end{solucion}
+
+%=====================================================================
+\section{El teorema central del límite}\label{sec:bern2}
+%=====================================================================
+
+La ley de los grandes números dice que $S_n-n\mu$ es pequeño frente a $n$. El teorema central del
+límite dice de qué tamaño es: del orden de $\sqrt n$, y con una forma universal, la campana de Gauss.
+Sea $\varphi(x)=\frac1{\sqrt{2\pi}}e^{-x^2/2}$ y $\Phi(x)=\int_{-\infty}^x\varphi$. Para una función
+$f$ acotada y continua escribimos $\E f(Z):=\int_{\R}f\varphi$; $Z$ denota una variable normal
+estándar, que no vive en un espacio finito, pero sólo aparecerá a través de estas integrales.
+Recordemos que $\int\varphi=1$, $\int x\varphi=0$ y $\int x^2\varphi=1$.
+
+Comenzamos con el esquema de Bernoulli, donde todo se demuestra con Stirling (De Moivre 1733, Laplace
+1812), y después enunciamos el teorema para sumas de variables independientes cualesquiera con valores
+finitos, con un bosquejo de su demostración.
+Escribimos $x_k=(k-np)/\sqrt{npq}$.
+
+\subsection{Teorema local de De Moivre--Laplace}
+
+\begin{teorema}[Local]\label{teo:local}
+Sea $0<p<1$ y $a_n\to\infty$ con $a_n=o(n^{1/6})$. Entonces
+\[
+\sup_{k:\,|x_k|\le a_n}\left|\frac{b(k;n,p)}{\frac{1}{\sqrt{2\pi npq}}e^{-x_k^2/2}}-1\right|\xrightarrow[n\to\infty]{}0.
+\]
+\end{teorema}
+
+\begin{proof}
+Sea $t=k/n$; en el rango indicado $|t-p|\le a_n\sqrt{pq/n}\to0$, así que $k$ y $n-k$
+tienden a infinito uniformemente. Por Stirling (Teorema~\ref{teo:stirling}),
+\[
+\binom nk=\frac{n!}{k!(n-k)!}=\sqrt{\frac{n}{2\pi k(n-k)}}\;\frac{n^n}{k^k(n-k)^{n-k}}\;e^{r_n},
+\qquad |r_n|\le\frac1{12}\Big(\frac1n+\frac1k+\frac1{n-k}\Big)\to0,
+\]
+y por lo tanto
+\[
+b(k;n,p)=\frac{1}{\sqrt{2\pi n\,t(1-t)}}\,e^{-nH(t)}\,e^{r_n},\qquad
+H(t)=t\ln\frac tp+(1-t)\ln\frac{1-t}q .
+\]
+La función $H$ (entropía relativa) cumple $H(p)=H'(p)=0$, $H''(t)=\frac1t+\frac1{1-t}$, de modo
+que $H''(p)=\frac1{pq}$, y $H'''$ está acotada en un vecindario de $p$. Por Taylor,
+$nH(t)=\frac{n(t-p)^2}{2pq}+O(n|t-p|^3)=\frac{x_k^2}2+O\big(a_n^3/\sqrt n\big)$, y
+$a_n^3/\sqrt n\to0$. Finalmente, $t(1-t)/(pq)\to1$ uniformemente.
+\end{proof}
+
+\begin{ejemplo}
+Con $n=100$ y $p=\frac12$: $b(50;100,\frac12)=\binom{100}{50}2^{-100}\approx0.0796$, y el teorema local
+da $\frac1{\sqrt{50\pi}}\approx0.0798$. Para $k=60$ ($x_k=2$): exacto $0.0108$, aproximado
+$\frac{e^{-2}}{\sqrt{50\pi}}\approx0.0108$.
+\end{ejemplo}
+
+\subsection{Teorema integral}
+
+\begin{lema}[Pólya]\label{lem:polya}
+Si $F_n,F$ son funciones de distribución, $F$ es continua y $F_n(x)\to F(x)$ para todo $x$,
+entonces $\sup_x|F_n(x)-F(x)|\to0$.
+\end{lema}
+
+\begin{proof}
+Dado $m$, elija $-\infty=y_0<y_1<\dots<y_m=\infty$ con $F(y_j)=j/m$ (por continuidad). Para
+$y_{j-1}\le x\le y_j$, por monotonía,
+$F_n(x)-F(x)\le F_n(y_j)-F(y_{j-1})=F_n(y_j)-F(y_j)+\frac1m$, y análogamente por abajo. Así,
+$\sup_x|F_n-F|\le\max_j|F_n(y_j)-F(y_j)|+\frac1m$, y el máximo se toma sobre finitos puntos.
+\end{proof}
+
+\begin{teorema}[Integral de De Moivre--Laplace]\label{teo:integral}
+Para $0<p<1$,
+\[
+\sup_{-\infty\le a<b\le\infty}\left|\PP\Big(a<\frac{S_n-np}{\sqrt{npq}}\le b\Big)-(\Phi(b)-\Phi(a))\right|\xrightarrow[n\to\infty]{}0 .
+\]
+\end{teorema}
+
+\begin{proof}
+\emph{Paso 1: $a,b$ finitos fijos.} Los $x_k$ forman una malla de paso
+$\Delta_n=1/\sqrt{npq}$. Por el teorema local (con $a_n=\max(|a|,|b|)+1$ fijo),
+$\PP(a<x_{S_n}\le b)=\sum_{a<x_k\le b}\varphi(x_k)\Delta_n(1+o(1))$, que es una suma de Riemann
+de $\int_a^b\varphi$ más un término $o(1)$.
+
+\emph{Paso 2: convergencia puntual.} Sea $F_n(x)=\PP(x_{S_n}\le x)$. Para $c>|x|$,
+$F_n(x)=F_n(-c)+\PP(-c<x_{S_n}\le x)$, y $F_n(-c)\le\PP(|x_{S_n}|\ge c)\le1/c^2$ por
+Chebyshev; también $\Phi(-c)\le1/c^2$. Del paso~1,
+$\limsup_n|F_n(x)-\Phi(x)|\le2/c^2$ para todo $c$, y entonces $F_n(x)\to\Phi(x)$.
+
+\emph{Paso 3: uniformidad.} Por el Lema~\ref{lem:polya}, $\sup_x|F_n-\Phi|\to0$, y la
+probabilidad del intervalo es $F_n(b)-F_n(a)$.
+\end{proof}
+
+\begin{observacion}[Corrección por continuidad]
+$S_n$ toma valores enteros, así que $\PP(S_n\le k)=\PP(S_n\le k+\theta)$ para todo $\theta\in[0,1)$, y la
+elección $\theta=\frac12$, a medio camino entre dos átomos, es la que mejor reparte el error. Para
+enteros $k_1\le k_2$,
+\[
+\PP(k_1\le S_n\le k_2)\approx\Phi\Big(\frac{k_2+\frac12-np}{\sqrt{npq}}\Big)-
+\Phi\Big(\frac{k_1-\frac12-np}{\sqrt{npq}}\Big).
+\]
+\end{observacion}
+
+\subsection{El teorema central del límite para sumas independientes}
+
+Sean $\xi_1,\xi_2,\dots$ independientes, idénticamente distribuidas, con valores en un conjunto finito,
+media $\mu$ y varianza $\sigma^2>0$; para cada $n$ las consideramos en el espacio producto
+(Teorema~\ref{teo:producto}). Sea
+\[
+T_n=\frac{S_n-n\mu}{\sigma\sqrt n},\qquad S_n=\xi_1+\dots+\xi_n,
+\]
+de modo que $\E T_n=0$ y $\Var T_n=1$.
+
+\begin{teorema}[Teorema central del límite]\label{teo:tcl}
+En las condiciones anteriores,
+\[
+\sup_{x\in\R}\Big|\PP\Big(\frac{S_n-n\mu}{\sigma\sqrt n}\le x\Big)-\Phi(x)\Big|\xrightarrow[n\to\infty]{}0 .
+\]
+\end{teorema}
+
+No damos la demostración completa; bosquejamos la que usa la función generadora de momentos, como en
+el libro de Ross.
+
+\begin{definicion}
+La \emph{función generadora de momentos} de $\xi$ es $M_\xi(t)=\E e^{t\xi}=\sum_jp_je^{tx_j}$. Para una
+variable con valores finitos está definida para todo $t\in\R$, es infinitamente derivable y
+$M_\xi^{(k)}(0)=\E\xi^k$. Para la normal estándar, $M_Z(t):=\int e^{tx}\varphi(x)\,dx=e^{t^2/2}$
+(complete el cuadrado: $tx-\frac{x^2}2=\frac{t^2}2-\frac{(x-t)^2}2$).
+\end{definicion}
+
+\begin{proposicion}\label{prop:fgm}
+\begin{enumerate}[label=(\alph*)]
+\item $M_{a\xi+b}(t)=e^{bt}M_\xi(at)$.
+\item Si $\xi,\eta$ son independientes, $M_{\xi+\eta}=M_\xi M_\eta$.
+\end{enumerate}
+\end{proposicion}
+
+\begin{proof}
+(a) $\E e^{t(a\xi+b)}=e^{bt}\E e^{(at)\xi}$. (b) $e^{t\xi}$ y $e^{t\eta}$ son independientes
+(Proposición~\ref{prop:funciones-indep}) y se aplica el Teorema~\ref{teo:indep-producto}.
+\end{proof}
+
+El ingrediente que no demostramos es el siguiente.
+
+\begin{lema}[Continuidad, sin demostración]\label{lem:continuidad}
+Si $M_{T_n}(t)\to e^{t^2/2}$ para todo $t\in\R$, entonces $\PP(T_n\le x)\to\Phi(x)$ para todo $x$.
+\end{lema}
+
+Su demostración requiere ver que la función generadora determina la ley y que la convergencia de las
+funciones generadoras implica la de las distribuciones. Con funciones características, es el teorema de
+continuidad de Lévy (\texttt{TCL\_2\_Continuidad\_de\_Levy.pdf}).
+
+\begin{proof}[Bosquejo de la demostración del Teorema~\ref{teo:tcl}]
+Reemplazando $\xi_i$ por $(\xi_i-\mu)/\sigma$ podemos suponer $\mu=0$ y $\sigma=1$. Sea $M=M_{\xi_1}$
+y $L(t)=\ln M(t)$. Por la Proposición~\ref{prop:fgm},
+\[
+M_{T_n}(t)=\E e^{tS_n/\sqrt n}=M\Big(\frac t{\sqrt n}\Big)^n,\qquad
+\ln M_{T_n}(t)=nL\Big(\frac t{\sqrt n}\Big).
+\]
+Por el Lema~\ref{lem:continuidad}, basta ver que $nL(t/\sqrt n)\to t^2/2$. Tenemos
+\[
+L(0)=\ln1=0,\qquad L'(0)=\frac{M'(0)}{M(0)}=\E\xi_1=0,
+\]
+\[
+L''(0)=\frac{M''(0)M(0)-M'(0)^2}{M(0)^2}=\E\xi_1^2=1 .
+\]
+Con $y=1/\sqrt n$, la cantidad es $L(ty)/y^2$, una forma $0/0$ cuando $y\to0$. Por la regla de
+L'Hôpital, dos veces,
+\[
+\lim_{y\to0}\frac{L(ty)}{y^2}=\lim_{y\to0}\frac{tL'(ty)}{2y}=\lim_{y\to0}\frac{t^2L''(ty)}{2}=\frac{t^2}2 .
+\]
+Así $M_{T_n}(t)\to e^{t^2/2}$, y el Lema~\ref{lem:continuidad} da $\PP(T_n\le x)\to\Phi(x)$ para todo $x$. La
+convergencia es uniforme en $x$ por el Lema~\ref{lem:polya}, porque $\Phi$ es continua.
+\end{proof}
+
+\begin{observacion}
+\begin{enumerate}[label=(\alph*)]
+\item El bosquejo hace visible la \emph{universalidad}: de la ley de $\xi_1$ sólo intervienen $L(0)$,
+$L'(0)$ y $L''(0)$, es decir, la media y la varianza. Los momentos de orden superior aparecen en los
+términos de Taylor de orden $t^3/\sqrt n$, que desaparecen en el límite.
+\item Con $\xi_i$ Bernoulli$(p)$ se recupera el teorema integral de De Moivre--Laplace, que más arriba
+demostramos completo con Stirling.
+\item La velocidad la da la desigualdad de Berry--Esseen,
+$\sup_x|\PP(T_n\le x)-\Phi(x)|\le C\rho/\sqrt n$ con $\rho=\E|\xi_1-\mu|^3/\sigma^3$ y $C<0.48$. Con
+sumandos no idénticamente distribuidos, la condición suficiente es la de Lyapunov o la de
+Lindeberg--Feller (\texttt{TCL\_4\_LGN\_Lindeberg\_Lyapunov.pdf}).
+\end{enumerate}
+\end{observacion}
+
+\begin{corolario}[La media muestral]\label{cor:media}
+Con $\bar\xi_n=S_n/n$ y $z>0$,
+$\PP\big(|\bar\xi_n-\mu|\le z\sigma/\sqrt n\big)\to2\Phi(z)-1$. Con $z=1.96$ el límite es $0.95$, y con
+$z=2.576$, $0.99$.
+\end{corolario}
+
+\begin{proof}
+El evento es $\{-z\le T_n\le z\}$, y por el teorema su probabilidad difiere de $\Phi(z)-\Phi(-z)$ en a lo
+más $2\sup_x|\PP(T_n\le x)-\Phi(x)|+\PP(T_n=-z)$; el último término es $\le\PP(-z-\eta<T_n\le-z)$ para todo
+$\eta>0$, que tiende a $\Phi(-z)-\Phi(-z-\eta)$, arbitrariamente pequeño. Finalmente,
+$\Phi(-z)=1-\Phi(z)$ por la simetría de $\varphi$.
+\end{proof}
+
+\subsection{Ejemplos del teorema central del límite}
+
+\begin{ejemplo}[Cien dados]
+La suma de $100$ dados tiene media $350$ y desviación $\sqrt{100\cdot35/12}\approx17.08$. Con la
+corrección por continuidad, $\PP(S_{100}\ge380)\approx1-\Phi(29.5/17.08)=1-\Phi(1.727)\approx0.0421$. El valor
+exacto (por convolución, Proposición~\ref{prop:convolucion}) es $0.04203$. Chebyshev sólo garantizaría
+$\PP(|S_{100}-350|\ge30)\le0.324$.
+\end{ejemplo}
+
+\begin{ejemplo}[Errores de redondeo]
+Se suman $100$ números con dos decimales redondeados al entero más cercano. Si cada error de redondeo
+es uniforme en $\{-0.49,-0.48,\dots,0.50\}$ (los $100$ valores posibles), su media es $0.005$ y su
+varianza $\frac{100^2-1}{12}\cdot10^{-4}\approx0.0833$. El error total tiene media $0.5$ y desviación
+$\approx2.89$, y por el TCL $\PP(|\text{error total}-0.5|>5)\approx2(1-\Phi(1.73))\approx0.083$. Los
+errores se cancelan en parte: el peor caso ($\pm50$) es astronómicamente improbable.
+\end{ejemplo}
+
+\begin{ejemplo}[Reservas de una aseguradora]
+Una aseguradora tiene $10\,000$ pólizas independientes. Cada una genera un reclamo de $0$ (con
+probabilidad $0.95$), $1$ (con $0.04$) o $10$ (con $0.01$), en miles de pesos. Entonces
+$\mu=0.04+0.1=0.14$, $\E\xi^2=0.04+1=1.04$, $\sigma^2=1.04-0.0196=1.0204$ y $\sigma\approx1.010$. El total
+tiene media $1\,400$ y desviación $\approx101$. Para que las reservas alcancen con probabilidad $99\%$
+se necesitan unas $1400+2.326\cdot101\approx1\,635$: un recargo de $2.35$ pesos por cada $14$ de prima
+pura ($17\%$). Con $100$ pólizas el recargo relativo sería diez veces mayor: la diversificación reduce el
+riesgo por póliza como $1/\sqrt n$.
+\end{ejemplo}
+
+\begin{ejemplo}[Cuánto se aleja una caminata]
+Si $\eps_i=\pm1$ son volados justos, $S_n=\eps_1+\dots+\eps_n$ tiene media $0$ y desviación $\sqrt n$.
+Por el TCL, $\PP(|S_n|\le\sqrt n)\to2\Phi(1)-1\approx0.683$: tras $10\,000$ pasos, la caminata está
+a menos de $100$ del origen con probabilidad $\approx0.68$, y a más de $200$ con probabilidad
+$\approx0.046$. La distancia típica crece como $\sqrt n$, no como $n$.
+\end{ejemplo}
+
+\begin{ejemplo}[Tres aproximaciones lado a lado]
+Para $n=100$, $p=0.05$ ($np=5$, $npq=4.75$), comparamos $b(k;100,0.05)$ con Poisson$(5)$ y con la
+densidad normal local $\frac{1}{\sqrt{2\pi npq}}e^{-x_k^2/2}$:
+\begin{center}
+\begin{tabular}{cccc}
+\toprule
+$k$ & binomial & Poisson & normal local\\
+\midrule
+0 & 0.0059 & 0.0067 & 0.0132\\
+2 & 0.0812 & 0.0842 & 0.0710\\
+4 & 0.1781 & 0.1755 & 0.1648\\
+5 & 0.1800 & 0.1755 & 0.1830\\
+6 & 0.1500 & 0.1462 & 0.1648\\
+8 & 0.0649 & 0.0653 & 0.0710\\
+10 & 0.0167 & 0.0181 & 0.0132\\
+\bottomrule
+\end{tabular}
+\end{center}
+Con $np=5$, la normal es simétrica y no reproduce la asimetría de la binomial; la aproximación correcta
+en este régimen es la de Poisson (Sección~\ref{sec:poisson}).
+\end{ejemplo}
+
+\begin{ejemplo}[Sobreventa de boletos]
+Un avión tiene $200$ asientos y cada pasajero con boleto se presenta, independientemente, con
+probabilidad $0.9$. ¿Cuántos boletos $n$ se pueden vender con $\PP(S_n>200)\le0.05$? Con la
+aproximación normal y la corrección por continuidad se necesita
+$\frac{200.5-0.9n}{\sqrt{0.09n}}\ge1.645$; para $n=214$ el cociente es $1.80$ y para $n=215$ es
+$1.59$, así que la respuesta aproximada es $n=214$. El cálculo binomial exacto da
+$\PP(S_{215}>200)\approx0.0496$ y $\PP(S_{216}>200)\approx0.078$: se pueden vender $215$. La binomial con
+$p=0.9$ es asimétrica hacia la izquierda, su cola derecha es más ligera que la normal, y la aproximación
+resulta conservadora.
+\end{ejemplo}
+
+\begin{ejemplo}[La ventaja de la casa]
+En la ruleta europea, apostar $1$ al rojo gana con probabilidad $p=\frac{18}{37}$. Tras $n$ apuestas, la
+ganancia del jugador es $2S_n-n$, con media $n(2p-1)=-\frac n{37}$ y desviación
+$2\sqrt{npq}\approx\sqrt n$. Con $n=100$, la media es $-2.7$ contra una desviación de $10$: el jugador
+termina con ganancia positiva ($S_{100}\ge51$) con probabilidad $0.355$, y la ventaja de la casa apenas
+se nota. Con $n=10^6$ (el casino), la media es $-27\,027$ contra una desviación de $1\,000$: el casino
+pierde con probabilidad $\Phi(-27)$, que es prácticamente nula. La media crece como $n$ y la desviación
+como $\sqrt n$: la ley de los grandes números y el TCL, vistos desde los dos lados de la mesa.
+\end{ejemplo}
+
+\subsection{Teorema de Poisson}\label{sec:poisson}
+
+Si $p=p_n\to0$ con $np_n\to\lambda$, la aproximación normal falla (pues $npq$ permanece acotado)
+y aparece otra ley límite.
+
+\begin{definicion}
+La distancia de variación total entre dos leyes sobre $\Z_{\ge0}$ es
+$\dtv(\mu,\nu)=\sup_A|\mu(A)-\nu(A)|=\frac12\sum_k|\mu(k)-\nu(k)|$.
+\end{definicion}
+
+\begin{lema}[Desigualdad de acoplamiento]\label{lem:acoplamiento}
+Si $X,Y$ están definidas en un mismo espacio, $\dtv(\mathcal L(X),\mathcal L(Y))\le\PP(X\ne Y)$.
+\end{lema}
+
+\begin{proof}
+$\PP(X\in A)-\PP(Y\in A)=\PP(X\in A,X\ne Y)-\PP(Y\in A,X\ne Y)\le\PP(X\ne Y)$.
+\end{proof}
+
+\begin{teorema}[Poisson, con cota de Le Cam]\label{teo:poisson}
+Sean $\xi_1,\dots,\xi_n$ independientes con $\PP(\xi_i=1)=p_i$, $S=\sum\xi_i$ y
+$\lambda=\sum p_i$. Entonces
+\[
+\dtv\big(\mathcal L(S),\mathrm{Poi}(\lambda)\big)\le\sum_{i=1}^np_i^2 .
+\]
+En particular, $\big|b(k;n,p)-e^{-np}\frac{(np)^k}{k!}\big|\le np^2$ para todo $k$, y si
+$np_n\to\lambda$ entonces $b(k;n,p_n)\to e^{-\lambda}\lambda^k/k!$.
+\end{teorema}
+
+\begin{proof}
+\emph{Acoplamiento de una coordenada.} Fijamos $p\in[0,1]$ y definimos en $\{0,1\}\times\Z_{\ge0}$
+la ley conjunta
+\[
+\PP(0,0)=1-p,\quad \PP(1,0)=e^{-p}-(1-p),\quad \PP(1,k)=e^{-p}\frac{p^k}{k!}\ (k\ge1),
+\]
+que es no negativa porque $e^{-p}\ge1-p$. Su primera marginal es Bernoulli$(p)$ y la segunda es
+Poisson$(p)$. Además,
+$\PP(X\ne Y)=\PP(1,0)+\PP(Y\ge2)=e^{-p}-1+p+1-e^{-p}-pe^{-p}=p(1-e^{-p})\le p^2$.
+
+\emph{Producto.} Tomamos pares $(X_i,Y_i)$ independientes con este acoplamiento para $p=p_i$.
+Entonces $\sum X_i$ tiene la ley de $S$ y $T=\sum Y_i$ es Poisson$(\lambda)$, porque la convolución
+de Poisson$(a)$ y Poisson$(b)$ es Poisson$(a+b)$ por el binomio:
+$\sum_{j=0}^ke^{-a}\frac{a^j}{j!}e^{-b}\frac{b^{k-j}}{(k-j)!}=e^{-(a+b)}\frac{(a+b)^k}{k!}$.
+Por el Lema~\ref{lem:acoplamiento},
+$\dtv\le\PP(\sum X_i\ne\sum Y_i)\le\sum\PP(X_i\ne Y_i)\le\sum p_i^2$.
+
+\emph{Límite.} $|b(k;n,p_n)-e^{-\lambda}\lambda^k/k!|\le np_n^2+|e^{-np_n}(np_n)^k/k!-e^{-\lambda}\lambda^k/k!|\to0$.
+\end{proof}
+
+\begin{observacion}
+El espacio $\{0,1\}\times\Z_{\ge0}$ es numerable y no finito. En él la aditividad se usa sólo para
+sumas de términos no negativos.
+\end{observacion}
+
+\subsection{Ejercicios resueltos}
+
+\begin{ejercicio}
+Se lanza una moneda equilibrada $10\,000$ veces. Aproxime $\PP(4950\le S_n\le5050)$.
+\end{ejercicio}
+
+\begin{solucion}
+$np=5000$, $\sqrt{npq}=50$. Con la corrección por continuidad,
+$2\Phi(50.5/50)-1=2\Phi(1.01)-1\approx0.6875$. El valor exacto es $0.68750\ldots$; sin la
+corrección se obtendría $2\Phi(1)-1\approx0.6827$.
+\end{solucion}
+
+\begin{ejercicio}[Tamaño de muestra para una media]
+El tiempo de atención de un cajero toma valores en un conjunto finito, con desviación $\sigma=3$ minutos.
+¿Cuántas atenciones hay que observar para estimar la media con error menor que $0.5$ minutos y
+confianza $95\%$?
+\end{ejercicio}
+
+\begin{solucion}
+Por el Corolario~\ref{cor:media}, se necesita $1.96\cdot3/\sqrt n\le0.5$, es decir
+$n\ge(1.96\cdot6)^2\approx138.3$: $139$ observaciones. Chebyshev exigiría $9/(0.25\cdot0.05)=720$.
+\end{solucion}
+
+\begin{ejercicio}
+Un libro de $500$ páginas tiene $300$ erratas distribuidas al azar. Aproxime la probabilidad de que
+una página dada tenga al menos $2$ erratas.
+\end{ejercicio}
+
+\begin{solucion}
+El número de erratas en la página es binomial$(300,1/500)$, cercano a Poisson$(0.6)$ con error
+en variación total $\le300/500^2=0.0012$:
+$1-e^{-0.6}(1+0.6)\approx0.1219$.
+\end{solucion}
+
+\begin{ejercicio}
+Muestre que $\max_kb(k;n,p)\sim1/\sqrt{2\pi npq}$.
+\end{ejercicio}
+
+\begin{solucion}
+El máximo está en $k^*=\lfloor(n+1)p\rfloor$, con $|x_{k^*}|\le1/\sqrt{npq}\to0$; aplique el
+teorema local.
+\end{solucion}
+
+
+%=====================================================================
+\section{Estimación de la probabilidad de éxito}\label{sec:estim}
+%=====================================================================
+
+Ahora $p$ es desconocido. Observamos $\omega\in\{0,1\}^n$ y queremos estimar $p$. Escribimos
+$\PP_p,\E_p$ para indicar la dependencia en el parámetro.
+
+\begin{definicion}
+Un \emph{estimador} es una función $T:\{0,1\}^n\to\R$. Es \emph{insesgado} si $\E_pT=p$ para
+todo $p\in[0,1]$.
+\end{definicion}
+
+El estimador natural es $\hat p_n=S_n/n$, que es insesgado con $\Var_p\hat p_n=pq/n$, y
+\emph{consistente}: $\PP_p(|\hat p_n-p|\ge\eps)\to0$ por la ley de los grandes números.
+
+\begin{teorema}[Cota de Cramér--Rao; eficiencia de $\hat p_n$]\label{teo:cramer-rao}
+Si $T$ es insesgado, $\Var_pT\ge pq/n$ para todo $p\in(0,1)$. Por lo tanto $\hat p_n$ tiene
+varianza mínima entre los estimadores insesgados.
+\end{teorema}
+
+\begin{proof}
+Sea $L_p(\omega)=p^{S_n(\omega)}q^{n-S_n(\omega)}$. La insesgadez dice
+$\sum_\omega T(\omega)L_p(\omega)=p$, una identidad entre polinomios en $p$. Derivando,
+$\sum_\omega T\,\partial_pL_p=1$. Como $\partial_p\ln L_p=\frac{S_n}p-\frac{n-S_n}q
+=\frac{S_n-np}{pq}=:U$, esto dice $\E_p[TU]=1$. Además $\E_pU=0$, así que
+$\Cov_p(T,U)=1$, y $\Var_pU=\frac{npq}{p^2q^2}=\frac n{pq}$. Por Cauchy--Schwarz,
+$1\le\Var_pT\cdot\frac n{pq}$.
+\end{proof}
+
+\begin{observacion}[Suficiencia]
+Dado $S_n=k$, la ley condicional de $\omega$ es uniforme sobre las $\binom nk$ sucesiones con
+$k$ unos, \emph{sin importar $p$}: $\PP_p(\omega\mid S_n=k)=p^kq^{n-k}/(\binom nkp^kq^{n-k})$.
+Toda la información sobre $p$ está en $S_n$ (la esperanza condicional respecto a $S_n$ se estudia en
+\texttt{Caminatas\_y\_Martingalas.pdf}).
+\end{observacion}
+
+\begin{proposicion}[Máxima verosimilitud]
+Para $S_n=k$ observado, $p\mapsto L_p=p^kq^{n-k}$ alcanza su máximo en $p=k/n$. Es decir, $\hat p_n$
+es el estimador de máxima verosimilitud.
+\end{proposicion}
+
+\begin{proof}
+Si $0<k<n$, $\frac{d}{dp}\ln L_p=\frac kp-\frac{n-k}{1-p}$ se anula sólo en $p=k/n$ y pasa de positiva a
+negativa. Si $k=0$ o $k=n$, $L_p$ es monótona y el máximo está en $0$ o en $1$.
+\end{proof}
+
+\subsection{Intervalos de confianza}
+
+\begin{definicion}
+Un intervalo aleatorio $[T_1(\omega),T_2(\omega)]$ es un \emph{intervalo de confianza de nivel}
+$1-\alpha$ si $\PP_p(T_1\le p\le T_2)\ge1-\alpha$ para todo $p$.
+\end{definicion}
+
+\begin{proposicion}\label{prop:IC}
+Sea $z=z_{\alpha/2}$ con $\Phi(z)=1-\alpha/2$.
+\begin{enumerate}[label=(\alph*)]
+\item (Chebyshev) $\hat p_n\pm\frac{1}{2\sqrt{n\alpha}}$ es un intervalo de confianza de nivel
+$1-\alpha$ para todo $n$.
+\item (TCL) $\hat p_n\pm\frac{z}{2\sqrt n}$ tiene nivel que tiende a $\ge1-\alpha$ cuando $n\to\infty$,
+para cada $p\in(0,1)$ fijo.
+\end{enumerate}
+\end{proposicion}
+
+\begin{proof}
+(a) Es el Teorema~\ref{teo:lgn} con $\eps=\frac1{2\sqrt{n\alpha}}$, pues $\frac1{4n\eps^2}=\alpha$.
+(b) $\PP_p(|\hat p_n-p|\le\frac{z}{2\sqrt n})\ge\PP_p(|x_{S_n}|\le z)$ porque
+$\sqrt{pq}\le\frac12$, y esto tiende a $1-\alpha$ por el teorema integral.
+\end{proof}
+
+El intervalo (b) usa la cota $pq\le\frac14$, y la variante usual
+$\hat p\pm z\sqrt{\hat p(1-\hat p)/n}$ (de Wald) se comporta mal cerca de $0$ y de $1$. Una alternativa es
+no estimar $pq$: el evento $|\hat p_n-p|\le z\sqrt{p(1-p)/n}$ tiene probabilidad que tiende a
+$1-\alpha$ por el teorema integral, y equivale a la desigualdad cuadrática en $p$
+\[
+(1+z^2/n)p^2-(2\hat p+z^2/n)p+\hat p^2\le0 .
+\]
+Sus raíces dan el \emph{intervalo de Wilson}:
+\[
+\frac{\hat p+\frac{z^2}{2n}}{1+\frac{z^2}n}\ \pm\ \frac{z}{1+\frac{z^2}n}\sqrt{\frac{\hat p(1-\hat p)}n+\frac{z^2}{4n^2}}.
+\]
+
+\begin{ejemplo}
+Con $n=100$ y $k=10$ ($z=1.96$): Wald da $[0.041,\,0.159]$ y Wilson $[0.055,\,0.174]$. El centro de
+Wilson se desplaza hacia $\frac12$, porque la binomial con $p$ pequeño es asimétrica.
+\end{ejemplo}
+
+\begin{ejemplo}[La regla del tres]
+Si en $n$ ensayos no hay ningún éxito, Wald da el intervalo degenerado $[0,0]$. Pero
+$\PP_p(S_n=0)=(1-p)^n\le e^{-np}$, que es $\le0.05$ en cuanto $p\ge\ln20/n\approx3/n$. Por lo tanto, $[0,3/n]$ es
+un intervalo de confianza de nivel $\approx95\%$: si $300$ pacientes no presentan un efecto adverso, su
+tasa es, con $95\%$ de confianza, menor que $1\%$.
+\end{ejemplo}
+
+\subsection{Ejercicios resueltos}
+
+\begin{ejercicio}[Tamaño de muestra]
+Una encuesta quiere estimar una proporción con error menor que $0.02$ y confianza $95\%$.
+¿Cuántas personas debe entrevistar?
+\end{ejercicio}
+
+\begin{solucion}
+Chebyshev: $\frac1{2\sqrt{0.05n}}\le0.02$, es decir $n\ge12\,500$. TCL: $n\ge(1.96)^2/(4\cdot0.0004)\approx2\,401$.
+La segunda es la que usan las encuestas, pero es asintótica; la primera es una garantía válida para
+cualquier $n$.
+\end{solucion}
+
+\begin{ejercicio}
+Muestre que $T(\omega)=\omega_1$ es insesgado y calcule su eficiencia relativa a $\hat p_n$.
+\end{ejercicio}
+
+\begin{solucion}
+$\E_p\omega_1=p$ y $\Var_p\omega_1=pq$; la razón de varianzas es $(pq/n)/(pq)=1/n$, es decir,
+$T$ desperdicia $n-1$ observaciones.
+\end{solucion}
+
+\begin{ejercicio}[No existe un estimador insesgado de $1/p$]
+Muestre que ninguna $T:\{0,1\}^n\to\R$ cumple $\E_pT=1/p$ para todo $p\in(0,1)$.
+\end{ejercicio}
+
+\begin{solucion}
+$\E_pT=\sum_\omega T(\omega)p^{S_n(\omega)}q^{n-S_n(\omega)}$ es un polinomio en $p$, acotado en
+$(0,1)$, mientras que $1/p\to\infty$ cuando $p\to0$. Con $n$ observaciones de Bernoulli sólo se
+estiman sin sesgo los polinomios de grado $\le n$.
+\end{solucion}
+
+\section*{Referencias}
+\begin{enumerate}[label={[\arabic*]}]
+\item A.~N.~Shiryaev, \emph{Probability-1}, 3.\textsuperscript{a} ed., Graduate Texts in Mathematics 95,
+Springer, 2016. Capítulo~1.
+\item W.~Feller, \emph{An Introduction to Probability Theory and Its Applications}, vol.~I, 3.\textsuperscript{a}
+ed., Wiley, 1968. Capítulos~I--VII, X.
+\item S.~Ross, \emph{A First Course in Probability}, 10.\textsuperscript{a} ed., Pearson, 2019.
+Capítulo~8.
+\item L.~Le~Cam, An approximation theorem for the Poisson binomial distribution,
+\emph{Pacific J. Math.} \textbf{10} (1960), 1181--1197.
+\end{enumerate}
+
+\end{document}

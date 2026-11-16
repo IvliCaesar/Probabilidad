@@ -1,0 +1,615 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-noshorthands,es-nodecimaldot,es-tabla]{babel}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[margin=2.7cm]{geometry}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black}
+
+\theoremstyle{plain}
+\newtheorem{teorema}{Teorema}[section]
+\newtheorem{lema}[teorema]{Lema}
+\newtheorem{proposicion}[teorema]{Proposición}
+\newtheorem{corolario}[teorema]{Corolario}
+\theoremstyle{definition}
+\newtheorem{definicion}[teorema]{Definición}
+\newtheorem{ejemplo}[teorema]{Ejemplo}
+\newtheorem{ejercicio}{Ejercicio}[section]
+\theoremstyle{remark}
+\newtheorem{observacion}[teorema]{Observación}
+\newenvironment{solucion}{\begin{proof}[Solución]}{\end{proof}}
+\renewcommand{\qedsymbol}{$\blacksquare$}
+\setlength{\emergencystretch}{2em}
+
+\newcommand{\PP}{\mathsf{P}}
+\newcommand{\E}{\mathsf{E}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\A}{\mathcal{A}}
+\newcommand{\D}{\mathcal{D}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\1}{\mathbf{1}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\dtv}{d_{\mathrm{TV}}}
+
+\title{Esperanza Condicional, Caminatas Aleatorias y Martingalas\\
+(Espacios Finitos): Notas estilo IHES\\[4pt]
+\large con prerrequisitos, demostraciones completas y ejercicios resueltos}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Estas notas son la continuación de \texttt{Probabilidad\_Elemental.pdf} y cubren la segunda mitad del
+capítulo~I de \emph{Probability} de A.~N.~Shiriáyev: esperanza condicional respecto a una partición,
+la caminata aleatoria (probabilidad de ruina y duración media, principio de reflexión, teorema de la
+votación, ley del arcoseno) y las martingalas en tiempo discreto y espacio finito (paro opcional,
+identidades de Wald, desigualdad maximal de Doob), que permiten resolver de nuevo el problema de la ruina. Todo
+vive en espacios finitos y se demuestra sin teoría de la medida. La Sección~\ref{sec:prelim} reúne,
+con demostración, lo que se usa de las notas anteriores.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+%=====================================================================
+\section{Preliminares}\label{sec:prelim}
+%=====================================================================
+
+Trabajamos en un espacio de probabilidad finito $(\Omega,\A,\PP)$; toda álgebra $\A$ sobre un
+$\Omega$ finito es el álgebra $\alpha(\D)$ de uniones de átomos de una única partición $\D$. Una
+variable aleatoria es una función constante en los átomos, y $\E\xi=\sum_\omega\xi(\omega)\PP(\{\omega\})$
+(o la suma sobre átomos). El \emph{esquema de Bernoulli} es $\Omega=\{0,1\}^n$ con
+$\PP(\{\omega\})=p^{\sum\omega_i}q^{n-\sum\omega_i}$, $q=1-p$; las coordenadas $\xi_i$ son
+independientes y $S_n=\xi_1+\dots+\xi_n$ es binomial$(n,p)$.
+
+\begin{teorema}\label{teo:indep-producto}
+Si $\xi,\eta$ son independientes, $\E\xi\eta=\E\xi\,\E\eta$. Si $\xi_1,\dots,\xi_n$ no están
+correlacionadas dos a dos, $\Var(\xi_1+\dots+\xi_n)=\sum\Var\xi_i$.
+\end{teorema}
+
+\begin{proof}
+$\E\xi\eta=\sum_{x,y}xy\PP(\xi=x)\PP(\eta=y)$ se factoriza. Al desarrollar el cuadrado de
+$\sum(\xi_i-\E\xi_i)$, los términos cruzados son covarianzas nulas.
+\end{proof}
+
+\begin{teorema}[Jensen]\label{teo:jensen}
+Si $g$ es convexa, $g(\E\xi)\le\E g(\xi)$.
+\end{teorema}
+
+\begin{proof}
+Hay una recta de apoyo en $m=\E\xi$: $g(x)\ge g(m)+c(x-m)$. Evalúe en $\xi$ y tome esperanzas.
+\end{proof}
+
+\begin{proposicion}[Mejor predictor lineal]\label{prop:predictor-lineal}
+Si $\Var\eta>0$, $\min_{a,b}\E(\xi-a-b\eta)^2$ se alcanza en $b^*=\Cov(\xi,\eta)/\Var\eta$,
+$a^*=\E\xi-b^*\E\eta$, y vale $\Var\xi\,(1-\rho(\xi,\eta)^2)$.
+\end{proposicion}
+
+\begin{proof}
+Con variables centradas $\tilde\xi,\tilde\eta$ y $a'=a-\E\xi+b\E\eta$, la cantidad es
+$\E(\tilde\xi-b\tilde\eta)^2+a'^2=\Var\xi-2b\Cov(\xi,\eta)+b^2\Var\eta+a'^2$; se minimiza la cuadrática en $b$.
+\end{proof}
+
+\begin{lema}[Fórmula de la cola]\label{lem:cola}
+Si $T$ toma valores en $\{0,1,2,\dots\}\cup\{\infty\}$, $\E T=\sum_{n\ge0}\PP(T>n)$ (posiblemente $\infty$).
+\end{lema}
+
+\begin{proof}
+$T=\sum_{n\ge0}\1_{\{T>n\}}$ punto a punto; las sumas de términos no negativos se intercambian.
+\end{proof}
+
+\begin{teorema}[Stirling]\label{teo:stirling}
+$n!=\sqrt{2\pi n}\,(n/e)^ne^{\theta_n/(12n)}$ con $0<\theta_n<1$.
+\end{teorema}
+
+La demostración (comparación con la serie de $\ln\frac{1+t}{1-t}$ y el producto de Wallis para la
+constante) está en \texttt{Probabilidad\_Elemental.pdf}, Teorema~1.5.
+
+\begin{corolario}\label{cor:central}
+$u_{2k}:=\binom{2k}{k}2^{-2k}\sim\frac{1}{\sqrt{\pi k}}$ cuando $k\to\infty$, y
+$u_{2k}\le1/\sqrt{2k+1}$ para todo $k\ge0$.
+\end{corolario}
+
+\begin{proof}
+La asintótica es Stirling aplicada a $(2k)!$ y $k!$. Para la cota,
+$u_{2k}=\prod_{j=1}^k\frac{2j-1}{2j}$ y $\big(\frac{2j-1}{2j}\big)^2\le\frac{2j-1}{2j}\cdot\frac{2j}{2j+1}$;
+el producto telescópico da $u_{2k}^2\le\frac1{2k+1}$.
+\end{proof}
+
+%=====================================================================
+\section{Probabilidad y esperanza condicionales respecto a una partición}\label{sec:condicional}
+%=====================================================================
+
+\begin{definicion}
+Sea $\D=\{D_1,\dots,D_k\}$ una partición con $\PP(D_i)>0$. La \emph{esperanza condicional} de
+$\xi$ respecto a $\D$ es la variable aleatoria
+\[
+\E(\xi\mid\D)(\omega)=\sum_{i=1}^k\E(\xi\mid D_i)\1_{D_i}(\omega),\qquad
+\E(\xi\mid D_i)=\frac{\E(\xi\1_{D_i})}{\PP(D_i)} .
+\]
+$\PP(A\mid\D)=\E(\1_A\mid\D)$. Si $\eta$ es una variable aleatoria, $\E(\xi\mid\eta):=\E(\xi\mid\D_\eta)$.
+Una variable $\zeta$ es \emph{$\D$-medible} si es constante en cada átomo de $\D$.
+\end{definicion}
+
+$\E(\xi\mid\D)$ es, por lo tanto, una variable aleatoria $\D$-medible que en cada átomo vale el promedio
+de $\xi$ en él.
+
+\begin{teorema}[Propiedades]\label{teo:prop-condicional}
+\begin{enumerate}[label=(\alph*)]
+\item Linealidad, y $\xi\ge0\Rightarrow\E(\xi\mid\D)\ge0$.
+\item $\E\,\E(\xi\mid\D)=\E\xi$. Más generalmente, $\E[\zeta\,\E(\xi\mid\D)]=\E[\zeta\xi]$ para
+toda $\zeta$ $\D$-medible, y esta propiedad caracteriza a $\E(\xi\mid\D)$.
+\item Si $\zeta$ es $\D$-medible, $\E(\zeta\xi\mid\D)=\zeta\,\E(\xi\mid\D)$.
+\item (Torre) Si $\D_1\preceq\D_2$ ($\D_2$ más fina), entonces
+$\E(\E(\xi\mid\D_2)\mid\D_1)=\E(\E(\xi\mid\D_1)\mid\D_2)=\E(\xi\mid\D_1)$.
+\item Si $\xi$ es independiente de $\alpha(\D)$, entonces $\E(\xi\mid\D)=\E\xi$.
+\item (Mejor predictor) $\E(\xi-\E(\xi\mid\D))^2\le\E(\xi-\zeta)^2$ para toda $\zeta$ $\D$-medible.
+\end{enumerate}
+\end{teorema}
+
+\begin{proof}
+(a) es inmediato. (b) Si $\zeta=\sum c_i\1_{D_i}$, entonces $\E[\zeta\E(\xi\mid\D)]=\sum_ic_i\E(\xi\mid D_i)\PP(D_i)
+=\sum_ic_i\E(\xi\1_{D_i})=\E[\zeta\xi]$. La caracterización: si $\zeta'$ es $\D$-medible y cumple
+lo mismo, tomando $\zeta=\1_{D_i}$ se ve que $\zeta'$ y $\E(\xi\mid\D)$ coinciden en $D_i$.
+(c) En $D_i$, $\zeta=c_i$ y $\E(c_i\xi\1_{D_i})/\PP(D_i)=c_i\E(\xi\mid D_i)$.
+(d) $\E(\xi\mid\D_1)$ es $\D_2$-medible, lo que da la segunda igualdad. Para la primera, si $D\in\D_1$
+es la unión de átomos $D'_j\in\D_2$, entonces $\sum_j\E(\xi\mid D'_j)\PP(D'_j)/\PP(D)=\E(\xi\1_D)/\PP(D)$.
+(e) $\E(\xi\1_{D_i})=\E\xi\,\PP(D_i)$ por el Teorema~\ref{teo:indep-producto}.
+(f) Sea $\hat\xi=\E(\xi\mid\D)$. Entonces $\E(\xi-\zeta)^2=\E(\xi-\hat\xi)^2+\E(\hat\xi-\zeta)^2
++2\E[(\hat\xi-\zeta)(\xi-\hat\xi)]$, y el último término es $0$ por (b), pues $\hat\xi-\zeta$ es
+$\D$-medible.
+\end{proof}
+
+\begin{observacion}
+Por (f), $\E(\xi\mid\D)$ es la proyección ortogonal de $\xi$ sobre el subespacio de variables
+$\D$-medibles en $L^2(\PP)$. Comparado con la Proposición~\ref{prop:predictor-lineal}, el mejor
+predictor general de $\xi$ a partir de $\eta$ es $\E(\xi\mid\eta)$, y el lineal sólo coincide con
+él cuando $\E(\xi\mid\eta)$ es afín en $\eta$.
+\end{observacion}
+
+\subsection{Ejercicios resueltos}
+
+\begin{ejercicio}
+En el esquema de Bernoulli, calcule $\E(\xi_1\mid S_n)$ y $\E(S_m\mid S_n)$ para $m\le n$.
+\end{ejercicio}
+
+\begin{solucion}
+Por simetría (intercambiabilidad), $\E(\xi_i\mid S_n)$ no depende de $i$, y la suma sobre $i$ es
+$\E(S_n\mid S_n)=S_n$. Por lo tanto $\E(\xi_1\mid S_n)=S_n/n$ y $\E(S_m\mid S_n)=\frac mnS_n$.
+Directamente: $\PP(\xi_1=1\mid S_n=k)=\binom{n-1}{k-1}/\binom nk=k/n$.
+\end{solucion}
+
+\begin{ejercicio}[Ley de la varianza total]
+Muestre que $\Var\xi=\E\Var(\xi\mid\D)+\Var\E(\xi\mid\D)$, donde
+$\Var(\xi\mid\D)=\E((\xi-\E(\xi\mid\D))^2\mid\D)$.
+\end{ejercicio}
+
+\begin{solucion}
+Escriba $\xi-\E\xi=(\xi-\hat\xi)+(\hat\xi-\E\xi)$ con $\hat\xi=\E(\xi\mid\D)$. El término cruzado
+tiene esperanza $0$ por (b), y $\E(\xi-\hat\xi)^2=\E\Var(\xi\mid\D)$ por la propiedad de torre.
+\end{solucion}
+
+\begin{ejercicio}
+Dos dados. Sea $\eta$ el máximo y $\xi$ el primer dado. Calcule $\E(\xi\mid\eta)$.
+\end{ejercicio}
+
+\begin{solucion}
+Dado $\eta=m$ hay $2m-1$ resultados equiprobables: $(m,j)$ con $j\le m$ ($m$ casos, $\xi=m$) y
+$(i,m)$ con $i<m$ ($m-1$ casos, $\xi=i$). Por lo tanto
+$\E(\xi\mid\eta=m)=\dfrac{m^2+m(m-1)/2}{2m-1}=\dfrac{m(3m-1)}{2(2m-1)}$; por ejemplo, vale $1$ en
+$m=1$ y $51/11\approx4.64$ en $m=6$.
+\end{solucion}
+
+%=====================================================================
+\section{Caminata aleatoria I: probabilidad de ruina y duración media}\label{sec:ruina}
+%=====================================================================
+
+Sean $\xi_1,\xi_2,\dots$ independientes con $\PP(\xi_i=1)=p$, $\PP(\xi_i=-1)=q$, y
+$S^x_k=x+\xi_1+\dots+\xi_k$. Fijamos enteros $A<x<B$ y sea
+$\tau_x=\min\{k\ge0:S^x_k\in\{A,B\}\}$ el tiempo de salida de $(A,B)$.
+
+\begin{observacion}[Horizonte infinito]\label{obs:horizonte}
+Cada evento que usamos, como $\{\tau_x\le n,\ S^x_{\tau_x}=A\}$, depende sólo de las primeras
+$n$ coordenadas y vive en el espacio finito $\{-1,1\}^n$, con probabilidad independiente de $n$
+(compatibilidad). Las cantidades para ``$n=\infty$'' se definen como límites monótonos de estas
+probabilidades. Ésta es la convención de Shiriáyev en su capítulo~I; la construcción de la medida
+en $\{-1,1\}^{\N}$ (Kolmogórov) la hace rigurosa en el capítulo~II.
+\end{observacion}
+
+\begin{lema}[La caminata sale]\label{lem:sale}
+Sea $L=B-A$ y $\rho=\min(p,q)^L>0$. Entonces $\PP(\tau_x>mL)\le(1-\rho)^m$. En particular,
+$\PP(\tau_x<\infty)=1$ y $\E\tau_x<\infty$.
+\end{lema}
+
+\begin{proof}
+Dividimos el tiempo en bloques de longitud $L$. Si en algún bloque todos los pasos son $+1$, la
+caminata sale (si no había salido antes). Los bloques son independientes, y en cada uno este
+evento tiene probabilidad $p^L\ge\rho$. Así que $\PP(\tau_x>mL)\le(1-p^L)^m$. La esperanza es
+finita por la fórmula de la cola, $\E\tau=\sum_n\PP(\tau>n)\le L\sum_m(1-\rho)^m$.
+\end{proof}
+
+\begin{teorema}[Probabilidad de ruina]\label{teo:ruina}
+Sea $\beta(x)=\PP(S^x_{\tau_x}=A)$ y $r=q/p$. Entonces
+\[
+\beta(x)=\begin{cases}\dfrac{r^B-r^x}{r^B-r^A}, & p\ne q,\\[8pt]\dfrac{B-x}{B-A}, & p=q=\frac12.\end{cases}
+\]
+\end{teorema}
+
+\begin{proof}
+\emph{Ecuación en diferencias.} Al condicionar sobre el primer paso (probabilidad total) y usar que
+$(\xi_2,\xi_3,\dots)$ tiene la misma ley que $(\xi_1,\xi_2,\dots)$ y es independiente de $\xi_1$, se obtiene
+$\beta_{n+1}(x)=p\beta_n(x+1)+q\beta_n(x-1)$ para $\beta_n(x)=\PP(\tau_x\le n,S_{\tau_x}=A)$.
+Haciendo $n\to\infty$, $\beta(x)=p\beta(x+1)+q\beta(x-1)$ para $A<x<B$, con $\beta(A)=1$ y
+$\beta(B)=0$.
+
+\emph{Unicidad.} La recurrencia de segundo orden determina $\beta$ a partir de $\beta(A)$ y
+$\beta(A+1)$, así que el espacio de soluciones es de dimensión $2$. Si $p\ne q$, las funciones $1$ y
+$r^x$ son soluciones linealmente independientes, porque $pr^{x+1}+qr^{x-1}=r^x(q+p)$; si $p=q$, lo
+son $1$ y $x$. Las dos condiciones de frontera determinan la combinación lineal, que es la del
+enunciado.
+\end{proof}
+
+\begin{teorema}[Duración media]\label{teo:duracion}
+Sea $m(x)=\E\tau_x$. Entonces
+\[
+m(x)=\begin{cases}\dfrac{x-A}{q-p}-\dfrac{B-A}{q-p}\cdot\dfrac{1-r^{x-A}}{1-r^{B-A}}, & p\ne q,\\[10pt]
+(x-A)(B-x), & p=q.\end{cases}
+\]
+\end{teorema}
+
+\begin{proof}
+Por el primer paso, $m(x)=1+pm(x+1)+qm(x-1)$ en $(A,B)$ y $m(A)=m(B)=0$; la finitud viene del
+Lema~\ref{lem:sale}. Una solución particular es $x/(q-p)$ si $p\ne q$, pues
+$1+\frac{p(x+1)+q(x-1)}{q-p}=\frac{x}{q-p}$, y $-x^2$ si $p=q$. A ella se le suma la solución
+general homogénea y se imponen las condiciones de frontera.
+\end{proof}
+
+\begin{corolario}[Contra un adversario infinitamente rico]
+Si $A=0$ y $B\to\infty$, la probabilidad de ruina desde $x$ tiende a $1$ si $p\le q$ y a
+$(q/p)^x$ si $p>q$. En el caso justo, la ruina es segura, pero la duración media $x(B-x)\to\infty$.
+\end{corolario}
+
+\subsection{Ejercicios resueltos}
+
+\begin{ejercicio}[Ruleta]
+Un jugador con $50$ fichas apuesta una ficha por jugada con $p=0.49$ y se retira al llegar a $100$.
+Calcule su probabilidad de ruina y la duración media del juego.
+\end{ejercicio}
+
+\begin{solucion}
+$A=0$, $B=100$, $x=50$ y $r=51/49$. Por el Teorema~\ref{teo:ruina},
+$\beta(50)=\frac{r^{100}-r^{50}}{r^{100}-1}=\frac{r^{50}}{r^{50}+1}\approx0.8808$. Por el
+Teorema~\ref{teo:duracion}, $m(50)=\frac{50}{0.02}-\frac{100}{0.02}(1-\beta(50))\approx1904$
+jugadas. Con $p=\frac12$ serían $\beta=\frac12$ y $m=2500$: una desventaja del $2\%$ por jugada
+convierte un volado justo en ruina casi segura.
+\end{solucion}
+
+\begin{ejercicio}[Apuestas grandes]
+En la situación anterior, el jugador apuesta $10$ fichas por jugada. ¿Qué pasa?
+\end{ejercicio}
+
+\begin{solucion}
+Cambiando la unidad, es la misma caminata con $x=5$ y $B=10$: $\beta=\frac{r^5}{r^5+1}\approx0.550$.
+En un juego desfavorable conviene apostar fuerte, porque se juegan menos partidas.
+\end{solucion}
+
+%=====================================================================
+\section{Caminata aleatoria II: principio de reflexión y ley del arcoseno}\label{sec:reflexion}
+%=====================================================================
+
+Ahora $p=q=\frac12$, $S_0=0$, y trabajamos en $\{-1,1\}^n$ con el modelo clásico: cada
+\emph{trayectoria} (la poligonal que une $(k,S_k)$) tiene probabilidad $2^{-n}$. Denotamos por
+$N_n(a,b)$ el número de trayectorias de $n$ pasos de altura $a$ a altura $b$:
+$N_n(a,b)=\binom{n}{(n+b-a)/2}$ si $n+b-a$ es par y $|b-a|\le n$, y $0$ en otro caso.
+
+\begin{lema}[Principio de reflexión]\label{lem:reflexion}
+Si $a,b>0$, el número de trayectorias de $(0,a)$ a $(n,b)$ que tocan el eje $0$ es
+$N_n(-a,b)$.
+\end{lema}
+
+\begin{proof}
+A una trayectoria que toca el $0$ por primera vez en el tiempo $k$ se le asocia la que se obtiene
+reflejando el tramo $[0,k]$ respecto al eje. Esto da una biyección con las trayectorias de
+$(0,-a)$ a $(n,b)$, todas las cuales cruzan el eje.
+\end{proof}
+
+\begin{center}
+\begin{tikzpicture}[scale=0.45]
+\draw[->,gray] (0,0) -- (13,0) node[right]{$k$};
+\draw[->,gray] (0,-3.5) -- (0,3.5);
+\draw[thick] (0,2)--(1,1)--(2,2)--(3,1)--(4,0)--(5,1)--(6,0)--(7,1)--(8,2)--(9,1)--(10,2)--(11,3)--(12,2);
+\draw[thick,dashed] (0,-2)--(1,-1)--(2,-2)--(3,-1)--(4,0);
+\node[left] at (0,2) {$a$};
+\node[left] at (0,-2) {$-a$};
+\node[right] at (12,2) {$b$};
+\fill (4,0) circle (3pt);
+\end{tikzpicture}
+\end{center}
+
+\begin{teorema}[Votación, Bertrand 1887]\label{teo:votacion}
+Si $x>0$, el número de trayectorias de $(0,0)$ a $(n,x)$ con $S_k>0$ para $k=1,\dots,n$ es
+$\frac xnN_n(0,x)$.
+\end{teorema}
+
+\begin{proof}
+El primer paso debe ser $+1$. Por reflexión, quedan
+$N_{n-1}(1,x)-N_{n-1}(-1,x)=\binom{n-1}{a-1}-\binom{n-1}{a}$ con $a=\frac{n+x}2$, y esto es
+$\binom na\big(\frac an-\frac{n-a}n\big)=\frac xn\binom na$.
+\end{proof}
+
+\begin{lema}[Lema fundamental]\label{lem:fundamental}
+Sea $u_{2n}=\PP(S_{2n}=0)=\binom{2n}n2^{-2n}$. Entonces
+\[
+\PP(S_1\neq0,\dots,S_{2n}\neq0)=u_{2n},\qquad\PP(S_1>0,\dots,S_{2n}>0)=\tfrac12u_{2n}.
+\]
+\end{lema}
+
+\begin{proof}
+Las trayectorias positivas con $S_{2n}=2r$ ($1\le r\le n$) son, como en la prueba anterior,
+$N_{2n-1}(1,2r)-N_{2n-1}(-1,2r)=N_{2n-1}(0,2r-1)-N_{2n-1}(0,2r+1)$. Al sumar sobre $r$ la suma
+telescopea a $N_{2n-1}(0,1)=\binom{2n-1}{n}=\frac12\binom{2n}n$. Al dividir entre $2^{2n}$ se
+obtiene la segunda igualdad, y por simetría la primera.
+\end{proof}
+
+\begin{corolario}[Primer regreso]\label{cor:primer-regreso}
+$f_{2n}:=\PP(S_1\ne0,\dots,S_{2n-1}\ne0,S_{2n}=0)=u_{2n-2}-u_{2n}=\dfrac{u_{2n}}{2n-1}$.
+Por lo tanto $\sum_nf_{2n}=1$ (la caminata regresa con probabilidad $1$), pero el tiempo de
+regreso tiene esperanza infinita, pues $\sum_n2nf_{2n}=\infty$.
+\end{corolario}
+
+\begin{proof}
+Por paridad, si $S_{2n-2}\ne0$ entonces $S_{2n-1}\ne0$, así que el evento es
+\[
+\{S_1,\dots,S_{2n-2}\ne0\}\setminus\{S_1,\dots,S_{2n}\ne0\}.
+\]
+La segunda expresión se obtiene de
+$u_{2n}/u_{2n-2}=\frac{2n-1}{2n}$. La serie telescopea a $u_0-\lim u_{2n}=1$, y
+$2nf_{2n}=\frac{2n}{2n-1}u_{2n}\sim\frac1{\sqrt{\pi n}}$ no es sumable.
+\end{proof}
+
+\begin{teorema}[Máximo]\label{teo:maximo}
+Sea $M_n=\max_{k\le n}S_k$. Para $r\ge1$,
+$\PP(M_n\ge r)=\PP(S_n\ge r)+\PP(S_n>r)$.
+\end{teorema}
+
+\begin{proof}
+$\PP(M_n\ge r)=\PP(S_n\ge r)+\PP(M_n\ge r,S_n<r)$. Reflejando después del primer tiempo en
+que se alcanza $r$, las trayectorias con $M_n\ge r$ y $S_n=b<r$ quedan en biyección con las que terminan en $2r-b>r$.
+\end{proof}
+
+\subsection{La ley del arcoseno}
+
+\begin{teorema}[Último cero]\label{teo:ultimo-cero}
+Sea $\sigma_{2n}=\max\{k\le2n:S_k=0\}$. Entonces
+$\PP(\sigma_{2n}=2k)=u_{2k}u_{2n-2k}$ para $k=0,\dots,n$.
+\end{teorema}
+
+\begin{proof}
+El evento es $\{S_{2k}=0\}\cap\{S_j-S_{2k}\ne0,\ 2k<j\le2n\}$. Los dos eventos dependen de
+bloques disjuntos de pasos, luego son independientes, y el segundo tiene probabilidad
+$u_{2n-2k}$ por el Lema~\ref{lem:fundamental}.
+\end{proof}
+
+\begin{teorema}[Ley del arcoseno]\label{teo:arcoseno}
+Para $0\le x\le1$,
+\[
+\PP\Big(\frac{\sigma_{2n}}{2n}\le x\Big)\xrightarrow[n\to\infty]{}\frac2\pi\arcsin\sqrt x
+=\int_0^x\frac{dt}{\pi\sqrt{t(1-t)}} .
+\]
+\end{teorema}
+
+\begin{proof}
+Sea $0<\eps<\frac12$. Para $\eps n\le k\le(1-\eps)n$, el Corolario~\ref{cor:central} da,
+uniformemente,
+$u_{2k}u_{2n-2k}=\frac{1+o(1)}{\pi\sqrt{k(n-k)}}=\frac1n\cdot\frac{1+o(1)}{\pi\sqrt{t_k(1-t_k)}}$ con
+$t_k=k/n$; sumando sobre $k$, $\PP(\eps\le\sigma_{2n}/2n\le x)$ es una suma de Riemann que
+converge a $\int_\eps^x$ si $x\le1-\eps$. Para las colas, la cota $u_{2j}\le(2j+1)^{-1/2}$ da
+\[
+\PP\big(\sigma_{2n}<2\eps n\big)=\sum_{k<\eps n}u_{2k}u_{2n-2k}
+\le\frac{1}{\sqrt{2n(1-\eps)}}\Big(1+\sum_{k=1}^{\eps n}\frac1{\sqrt{2k}}\Big)
+\le\sqrt{\frac{\eps}{1-\eps}}+o(1),
+\]
+y lo mismo para $\sigma_{2n}>2(1-\eps)n$ por la simetría $k\leftrightarrow n-k$. Como
+$\eps$ es arbitrario y la densidad límite es integrable, el resultado se obtiene haciendo $\eps\to0$.
+\end{proof}
+
+\begin{observacion}
+La densidad $\frac{1}{\pi\sqrt{t(1-t)}}$ es mínima en $t=\frac12$. Contra la intuición de que ``las
+cosas se emparejan'', lo más probable es que el último empate ocurra muy al principio o muy al
+final: $\PP(\sigma_{2n}\le0.1\cdot2n)\to\frac2\pi\arcsin\sqrt{0.1}\approx0.205$. La misma ley rige
+la fracción de tiempo que la caminata pasa del lado positivo (Chung--Feller; véase
+Feller, vol.~I, cap.~III).
+\end{observacion}
+
+\subsection{Ejercicios resueltos}
+
+\begin{ejercicio}[Votación]
+En una elección, $A$ obtiene $a$ votos y $B$ obtiene $b<a$. Los votos se cuentan en orden aleatorio.
+¿Cuál es la probabilidad de que $A$ vaya estrictamente adelante durante todo el conteo?
+\end{ejercicio}
+
+\begin{solucion}
+Las $\binom{a+b}a$ órdenes son equiprobables y corresponden a trayectorias de $(0,0)$ a
+$(a+b,a-b)$. Por el Teorema~\ref{teo:votacion}, la probabilidad es $\frac{a-b}{a+b}$.
+\end{solucion}
+
+\begin{ejercicio}[Número medio de empates]
+Sea $L_{2n}=\#\{1\le k\le n:S_{2k}=0\}$. Muestre que $\E L_{2n}=(2n+1)u_{2n}-1\sim2\sqrt{n/\pi}$.
+\end{ejercicio}
+
+\begin{solucion}
+$\E L_{2n}=\sum_{k=1}^nu_{2k}$. La identidad $\sum_{k=0}^nu_{2k}=(2n+1)u_{2n}$ se prueba por
+inducción:
+$(2n+3)u_{2n+2}-(2n+1)u_{2n}=u_{2n}\big(\frac{(2n+3)(2n+1)}{2n+2}-(2n+1)\big)=u_{2n}\frac{2n+1}{2n+2}=u_{2n+2}$.
+La asintótica se sigue de $u_{2n}\sim1/\sqrt{\pi n}$. En $10\,000$ volados se esperan apenas unos
+$79$ empates.
+\end{solucion}
+
+\begin{ejercicio}
+Calcule $\PP(M_{2n}=0)$, es decir, la probabilidad de que la caminata nunca sea positiva.
+\end{ejercicio}
+
+\begin{solucion}
+Por el Teorema~\ref{teo:maximo} con $r=1$,
+$\PP(M_{2n}\ge1)=\PP(S_{2n}\ge1)+\PP(S_{2n}>1)=\PP(S_{2n}>0)+\PP(S_{2n}>0)=1-u_{2n}$, pues
+$S_{2n}$ es par. Así que $\PP(M_{2n}=0)=u_{2n}$, el mismo valor que en el
+Lema~\ref{lem:fundamental}.
+\end{solucion}
+
+%=====================================================================
+\section{Martingalas y aplicaciones a la caminata aleatoria}\label{sec:martingalas}
+%=====================================================================
+
+\begin{definicion}
+Una \emph{filtración} es una sucesión creciente de particiones $\D_0\preceq\D_1\preceq\dots\preceq\D_n$
+(la información disponible al tiempo $k$). Una sucesión $X_0,\dots,X_n$ es \emph{adaptada} si
+$X_k$ es $\D_k$-medible, y es una \emph{martingala} si además
+$\E(X_{k+1}\mid\D_k)=X_k$ para $k<n$. Con $\ge$ (resp.\ $\le$) es una \emph{submartingala}
+(resp.\ \emph{supermartingala}). Un \emph{tiempo de paro} es una variable
+$\tau:\Omega\to\{0,\dots,n\}$ con $\{\tau=k\}\in\alpha(\D_k)$ para todo $k$.
+\end{definicion}
+
+\begin{ejemplo}\label{ej:martingalas}
+Sea $S_k=\xi_1+\dots+\xi_k$ con $\xi_i$ independientes, $\E\xi_i=\mu$, $\Var\xi_i=\sigma^2$, y
+$\D_k=\D_{\xi_1,\dots,\xi_k}$. Son martingalas, por el Teorema~\ref{teo:prop-condicional}(c),(e):
+(i) $S_k-k\mu$; (ii) $(S_k-k\mu)^2-k\sigma^2$; (iii) para pasos $\pm1$ con $p\ne q$,
+$(q/p)^{S_k}$, pues $\E(q/p)^{\xi}=p\frac qp+q\frac pq=1$; (iv) para cualquier $\xi$,
+$\E(\xi\mid\D_k)$ (martingala de Doob), por la propiedad de torre.
+\end{ejemplo}
+
+Para (ii): $(S_{k+1}-(k+1)\mu)^2=(S_k-k\mu)^2+2(S_k-k\mu)(\xi_{k+1}-\mu)+(\xi_{k+1}-\mu)^2$, y
+la esperanza condicional del término del medio es $0$ y la del último es $\sigma^2$.
+
+\begin{teorema}[Paro opcional]\label{teo:paro}
+Si $X$ es una martingala y $\tau\le n$ es un tiempo de paro, entonces $\E X_\tau=\E X_0$. Para
+una submartingala, $\E X_0\le\E X_\tau\le\E X_n$.
+\end{teorema}
+
+\begin{proof}
+$X_\tau=X_0+\sum_{k=1}^n\1_{\{\tau\ge k\}}(X_k-X_{k-1})$, y
+$\{\tau\ge k\}=\{\tau\le k-1\}^c\in\alpha(\D_{k-1})$. Por el
+Teorema~\ref{teo:prop-condicional}(b),(c),
+$\E[\1_{\{\tau\ge k\}}(X_k-X_{k-1})]=\E[\1_{\{\tau\ge k\}}(\E(X_k\mid\D_{k-1})-X_{k-1})]$, que es
+$0$ para una martingala y $\ge0$ para una submartingala. Para la cota superior se aplica lo mismo
+a $X_n-X_\tau=\sum_k\1_{\{\tau<k\}}(X_k-X_{k-1})$.
+\end{proof}
+
+\begin{observacion}
+El significado del teorema es que ninguna estrategia de paro que use sólo el pasado convierte un
+juego justo en favorable. La hipótesis de acotamiento es esencial: con la caminata simétrica y
+$\tau=\min\{k:S_k=1\}$, que es finito con probabilidad $1$, se tiene $\E S_\tau=1\ne0$.
+\end{observacion}
+
+\begin{teorema}[Identidades de Wald]\label{teo:wald}
+En el Ejemplo~\ref{ej:martingalas}, si $\tau$ es un tiempo de paro con $\E\tau<\infty$ y
+$|S_{k\wedge\tau}|\le K$ para todo $k$ (por ejemplo, el tiempo de salida de un intervalo), entonces
+$\E S_\tau=\mu\E\tau$ y $\E(S_\tau-\tau\mu)^2=\sigma^2\E\tau$.
+\end{teorema}
+
+\begin{proof}
+Por el paro opcional en $\tau\wedge n$, $\E S_{\tau\wedge n}=\mu\E(\tau\wedge n)$. Cuando
+$n\to\infty$, el lado derecho converge por monotonía y el izquierdo por acotamiento, pues
+$|\E S_{\tau\wedge n}-\E S_\tau|\le2K\PP(\tau>n)\to0$. La segunda identidad se obtiene igual con
+(ii), usando que $(S_{\tau\wedge n}-(\tau\wedge n)\mu)^2\le2K^2+2\mu^2\tau^2$ y, en nuestros
+ejemplos, $\E\tau^2<\infty$ (Lema~\ref{lem:sale}: la cola es geométrica).
+\end{proof}
+
+\begin{teorema}[Desigualdad maximal de Doob]\label{teo:doob}
+Si $X_0,\dots,X_n$ es una submartingala no negativa y $\lambda>0$,
+$\PP(\max_{k\le n}X_k\ge\lambda)\le\E X_n/\lambda$. En particular (Kolmogórov), si $\E\xi_i=0$,
+$\PP(\max_{k\le n}|S_k|\ge\lambda)\le\Var S_n/\lambda^2$.
+\end{teorema}
+
+\begin{proof}
+Sea $\tau=\min\{k:X_k\ge\lambda\}$ ($\tau=n$ si no existe) y $A=\{\max X_k\ge\lambda\}=\{X_\tau\ge\lambda\}$.
+Entonces $\lambda\PP(A)\le\E X_\tau\1_A$. Ahora $\E X_\tau\1_A=\sum_k\E X_k\1_{\{\tau=k\}\cap A}$ y
+$\{\tau=k\}\cap A\in\alpha(\D_k)$, de modo que, por la propiedad de submartingala y torre,
+$\E X_k\1_{\{\tau=k\}\cap A}\le\E X_n\1_{\{\tau=k\}\cap A}$. Sumando, $\lambda\PP(A)\le\E X_n\1_A\le\E X_n$.
+Para Kolmogórov se toma $X_k=S_k^2$, que es una submartingala porque $S_k^2-k\sigma^2$ es martingala
+(o por Jensen condicional).
+\end{proof}
+
+\subsection{Aplicación: la ruina, otra vez}
+
+Retomamos la Sección~\ref{sec:ruina} con $\tau=\tau_x$.
+
+\emph{Probabilidad de ruina, $p\ne q$.} $(q/p)^{S_{\tau\wedge n}}$ es una martingala acotada. Por
+paro opcional, $\E r^{S_{\tau\wedge n}}=r^x$, y haciendo $n\to\infty$ (Lema~\ref{lem:sale}),
+$\beta r^A+(1-\beta)r^B=r^x$, que es el Teorema~\ref{teo:ruina}. Con $p=q$, la martingala $S_k$
+da $\beta A+(1-\beta)B=x$.
+
+\emph{Duración media.} Por Wald, $\E S_\tau-x=(p-q)\E\tau$, y entonces
+$\E\tau=\frac{A\beta+B(1-\beta)-x}{p-q}$, que coincide con el Teorema~\ref{teo:duracion}. Con
+$p=q$, la segunda identidad de Wald da $\E(S_\tau-x)^2=\E\tau$, es decir,
+$\E\tau=(A-x)^2\beta+(B-x)^2(1-\beta)=(x-A)(B-x)$.
+
+Lo que en la Sección~\ref{sec:ruina} exigía resolver ecuaciones en diferencias se reduce ahora
+a encontrar la martingala adecuada.
+
+\subsection{Ejercicios resueltos}
+
+\begin{ejercicio}
+Caminata simétrica desde $0$; sea $\tau$ la salida de $(-a,b)$ con $a,b\in\N$. Calcule
+$\PP(S_\tau=b)$ y $\E\tau$.
+\end{ejercicio}
+
+\begin{solucion}
+$\E S_\tau=0$ da $b\PP(S_\tau=b)-a(1-\PP(S_\tau=b))=0$, es decir, $\PP(S_\tau=b)=\frac a{a+b}$. Con
+$S^2-k$, $\E\tau=\E S_\tau^2=b^2\frac a{a+b}+a^2\frac b{a+b}=ab$.
+\end{solucion}
+
+\begin{ejercicio}[Una estrategia de duplicación]
+Un jugador apuesta $1$ a un volado justo, duplica la apuesta tras cada pérdida y se retira tras
+la primera ganancia o tras $n$ pérdidas. Calcule su ganancia esperada y explique la paradoja de la
+``martingala'' de los casinos.
+\end{ejercicio}
+
+\begin{solucion}
+La fortuna es una martingala (apuestas previsibles sobre un juego justo) y $\tau\le n$, así que la
+ganancia esperada es $0$. En efecto, gana $1$ con probabilidad $1-2^{-n}$ y pierde
+$2^n-1$ con probabilidad $2^{-n}$. La estrategia sólo ``funciona'' sin límite de tiempo y con crédito infinito,
+justamente las hipótesis que el Teorema~\ref{teo:paro} excluye.
+\end{solucion}
+
+\begin{ejercicio}
+Muestre que si $X$ es martingala y $g$ es convexa (con $g(X_k)$ definida), $g(X_k)$ es
+submartingala.
+\end{ejercicio}
+
+\begin{solucion}
+Jensen condicional: en cada átomo $D$ de $\D_k$, $\E(\cdot\mid D)$ es una esperanza respecto a
+la probabilidad $\PP(\cdot\mid D)$, así que el Teorema~\ref{teo:jensen} da
+$\E(g(X_{k+1})\mid D)\ge g(\E(X_{k+1}\mid D))=g(X_k)$ en $D$.
+\end{solucion}
+
+%=====================================================================
+\section{Epílogo: cadenas de Markov}
+%=====================================================================
+
+El capítulo~I de Shiriáyev termina con las cadenas de Markov finitas: matrices de transición,
+ecuación de Chapman--Kolmogórov, el teorema ergódico (si alguna potencia de la matriz tiene todas
+sus entradas positivas, $P^n$ converge a una matriz con filas iguales a la distribución
+estacionaria, a velocidad geométrica) y la propiedad de Markov fuerte. Todo eso, con
+demostraciones completas, está en \texttt{Cadenas\_de\_Markov.pdf}. La caminata con barreras
+absorbentes de la Sección~\ref{sec:ruina} es el primer ejemplo de esas notas: la probabilidad de
+ruina es una función armónica y la duración media es una fila de la matriz fundamental.
+
+\section*{Referencias}
+\begin{enumerate}[label={[\arabic*]}]
+\item A.~N.~Shiryaev, \emph{Probability-1}, 3.\textsuperscript{a} ed., Graduate Texts in Mathematics 95,
+Springer, 2016. Capítulo~1, §§8--12.
+\item W.~Feller, \emph{An Introduction to Probability Theory and Its Applications}, vol.~I, 3.\textsuperscript{a}
+ed., Wiley, 1968. Capítulos~III y XIV.
+\item D.~Williams, \emph{Probability with Martingales}, Cambridge University Press, 1991. Capítulos~9--10.
+\end{enumerate}
+
+\end{document}
