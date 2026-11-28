@@ -1,0 +1,652 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-noshorthands,es-nodecimaldot,es-tabla]{babel}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[margin=2.7cm]{geometry}
+\usepackage{enumitem}
+\usepackage{tikz}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black,citecolor=blue!50!black}
+
+\theoremstyle{plain}
+\newtheorem{teorema}{Teorema}[section]
+\newtheorem{lema}[teorema]{Lema}
+\newtheorem{proposicion}[teorema]{Proposición}
+\newtheorem{corolario}[teorema]{Corolario}
+\theoremstyle{definition}
+\newtheorem{definicion}[teorema]{Definición}
+\newtheorem{ejemplo}[teorema]{Ejemplo}
+\theoremstyle{remark}
+\newtheorem{observacion}[teorema]{Observación}
+\renewcommand{\qedsymbol}{$\blacksquare$}
+\setlength{\emergencystretch}{2em}
+
+\newcommand{\PP}{\mathsf{P}}
+\newcommand{\E}{\mathsf{E}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\1}{\mathbf{1}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\dd}{\,d}
+
+\title{Variables Aleatorias Continuas, Vectores Gaussianos\\ y el Proceso de Poisson\\[4pt]
+\large con demostraciones completas y ejercicios resueltos en el texto}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Estas notas continúan \texttt{Probabilidad\_Elemental.pdf} fuera de los espacios finitos. Tratan las
+variables con densidad y sus transformaciones, los vectores con densidad conjunta y la convolución,
+los estadísticos de orden, la esperanza condicional con densidades (esperanza y varianza totales,
+sumas aleatorias, el modelo beta--binomial), las funciones generadoras de momentos y las funciones
+características, los vectores gaussianos (leyes condicionales, independencia de la media y la
+varianza muestrales), las desigualdades y los dos lemas de Borel--Cantelli, la ley fuerte de los
+grandes números con cuarto momento, el teorema central del límite por funciones generadoras, y el
+proceso de Poisson. El orden y los ejemplos siguen a Ross, \emph{A First Course in Probability},
+capítulos~5 a 8, y la parte teórica a Jacod y Protter, \emph{Probability Essentials}, capítulos~7
+a 23. Los resultados que necesitan la integral de Lebesgue en toda su generalidad (cambio de
+variable general, teoremas de Fubini y de convergencia, unicidad de la ley por la función
+característica) se enuncian con referencia precisa; todo lo demás se demuestra. Los ejercicios no
+están separados: aparecen dentro del texto, planteados y resueltos en el lugar donde se usan.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+%=====================================================================
+\section{Variables aleatorias con densidad}
+%=====================================================================
+
+Una variable aleatoria $X$ en un espacio de probabilidad $(\Omega,\mathcal F,\PP)$ tiene
+\emph{función de distribución} $F(x)=\PP(X\le x)$, que es no decreciente, continua por la derecha,
+con límites $0$ en $-\infty$ y $1$ en $+\infty$ (Jacod--Protter, cap.~7). La variable es
+\emph{absolutamente continua}, o tiene \emph{densidad}, si existe una función $f\ge0$ integrable con
+\[
+F(x)=\int_{-\infty}^x f(u)\dd u\qquad\text{para todo }x\in\R.
+\]
+Entonces $\int_\R f=1$, $\PP(a<X\le b)=\int_a^bf$, cada punto tiene probabilidad
+$\PP(X=a)=F(a)-F(a^-)=0$, y en cada punto de continuidad de $f$ se tiene $F'=f$ por el teorema
+fundamental del cálculo. La densidad no es una probabilidad: $f(x)\,h$ es, para $h$ pequeño, la
+probabilidad de caer en $(x,x+h]$, y $f$ puede tomar valores mayores que $1$.
+
+La \emph{esperanza} de $X$ es $\E X=\int_\R xf(x)\dd x$ cuando $\int|x|f(x)\dd x<\infty$, y para
+toda función medible $g$ con $\int|g|f<\infty$,
+\begin{equation}\label{eq:lotus}
+\E g(X)=\int_\R g(x)f(x)\dd x,
+\end{equation}
+que es el teorema de cambio de variable para la ley imagen (Jacod--Protter, cap.~9).
+
+\begin{proposicion}[Fórmula de la cola]\label{prop:cola}
+Si $X\ge0$ tiene densidad, entonces $\E X=\int_0^\infty\PP(X>x)\dd x$, con ambos lados finitos o
+infinitos a la vez.
+\end{proposicion}
+
+\begin{proof}
+Por el teorema de Tonelli, que permite intercambiar integrales de funciones no negativas,
+\[
+\int_0^\infty\PP(X>x)\dd x=\int_0^\infty\int_x^\infty f(u)\dd u\dd x=\int_0^\infty\Bigl(\int_0^u\dd x\Bigr)f(u)\dd u=\int_0^\infty uf(u)\dd u.\qedhere
+\]
+\end{proof}
+
+\subsection{Las leyes clásicas}
+
+\paragraph{Uniforme.} $X\sim U(a,b)$ si $f=\frac{1}{b-a}\1_{[a,b]}$. Entonces
+$\E X=\frac{a+b}{2}$ y $\E X^2=\frac{1}{b-a}\int_a^bx^2\dd x=\frac{a^2+ab+b^2}{3}$, luego
+$\Var X=\frac{(b-a)^2}{12}$.
+
+\paragraph{Exponencial.} $X\sim\mathrm{Exp}(\lambda)$ si $f(x)=\lambda e^{-\lambda x}$ para $x\ge0$.
+Entonces $\PP(X>x)=e^{-\lambda x}$ y, por la fórmula de la cola, $\E X=\int_0^\infty e^{-\lambda x}\dd x=1/\lambda$;
+integrando por partes, $\E X^2=2/\lambda^2$ y $\Var X=1/\lambda^2$.
+
+\begin{teorema}[Falta de memoria]\label{teo:memoria}
+Una variable $X>0$ satisface $\PP(X>s+t\mid X>s)=\PP(X>t)$ para todos $s,t\ge0$ si y solo si es
+exponencial.
+\end{teorema}
+
+\begin{proof}
+Si $X\sim\mathrm{Exp}(\lambda)$, $\PP(X>s+t)/\PP(X>s)=e^{-\lambda(s+t)}/e^{-\lambda s}=e^{-\lambda t}$.
+Recíprocamente, la condición dice que $G(t)=\PP(X>t)$ satisface $G(s+t)=G(s)G(t)$. Entonces
+$G(1)=G(1/n)^n$ y $G(m/n)=G(1/n)^m=G(1)^{m/n}$ para todos $m,n\in\N$. Si fuera $G(1)=0$, entonces
+$G(1/n)=0$ para todo $n$ y $\PP(X>0)=\lim G(1/n)=0$, contra $X>0$; si fuera $G(1)=1$, entonces $G=1$
+en los racionales y, por monotonía, en todo $[0,\infty)$, contra $G(t)\to0$. Luego
+$G(1)=e^{-\lambda}$ con $\lambda\in(0,\infty)$ y $G(r)=e^{-\lambda r}$ para $r$ racional positivo.
+Como $G$ es no creciente, para $r<t<r'$ racionales $e^{-\lambda r'}\le G(t)\le e^{-\lambda r}$, y
+haciendo $r,r'\to t$ se obtiene $G(t)=e^{-\lambda t}$.
+\end{proof}
+
+La propiedad tiene una lectura en términos de la \emph{tasa de falla}
+$\lambda(t)=f(t)/(1-F(t))$, que es la densidad de fallar en $t$ dado que no se ha fallado antes:
+$\PP(t<X\le t+h\mid X>t)=\lambda(t)h+o(h)$. Integrando
+$\lambda(t)=-\frac{d}{dt}\log(1-F(t))$ se obtiene $1-F(t)=\exp\bigl(-\int_0^t\lambda(s)\dd s\bigr)$:
+la tasa determina la ley. La exponencial es la ley de tasa constante; la de Weibull,
+$1-F(t)=e^{-(t/\eta)^k}$, tiene tasa $\lambda(t)=\frac{k}{\eta}(t/\eta)^{k-1}$, creciente si $k>1$
+(desgaste) y decreciente si $k<1$ (mortalidad infantil).
+
+\paragraph{Gamma.} Con $\Gamma(\alpha)=\int_0^\infty x^{\alpha-1}e^{-x}\dd x$, que satisface
+$\Gamma(\alpha+1)=\alpha\Gamma(\alpha)$ (integración por partes) y $\Gamma(n)=(n-1)!$, la ley
+$\mathrm{Gamma}(\alpha,\lambda)$ tiene densidad $\frac{\lambda^\alpha}{\Gamma(\alpha)}x^{\alpha-1}e^{-\lambda x}$
+para $x>0$. Su media es $\frac{\lambda^\alpha}{\Gamma(\alpha)}\int_0^\infty x^\alpha e^{-\lambda x}\dd x=\frac{\lambda^\alpha}{\Gamma(\alpha)}\frac{\Gamma(\alpha+1)}{\lambda^{\alpha+1}}=\frac\alpha\lambda$,
+y del mismo modo $\E X^2=\frac{\alpha(\alpha+1)}{\lambda^2}$, de donde $\Var X=\alpha/\lambda^2$.
+
+\paragraph{Normal.} La ley $N(\mu,\sigma^2)$ tiene densidad
+$\frac{1}{\sigma\sqrt{2\pi}}e^{-(x-\mu)^2/2\sigma^2}$. Que integra $1$ se reduce a
+$I=\int_\R e^{-x^2/2}\dd x=\sqrt{2\pi}$, y esto se ve en coordenadas polares:
+\[
+I^2=\iint_{\R^2}e^{-(x^2+y^2)/2}\dd x\dd y=\int_0^{2\pi}\!\!\int_0^\infty e^{-r^2/2}r\dd r\dd\theta=2\pi.
+\]
+Si $Z\sim N(0,1)$, $\E Z=0$ por simetría y $\E Z^2=\frac{1}{\sqrt{2\pi}}\int x\cdot xe^{-x^2/2}\dd x=1$
+integrando por partes; $X=\mu+\sigma Z$ tiene ley $N(\mu,\sigma^2)$ (Sección~\ref{sec:transf}).
+Como corolario, $\Gamma(\tfrac12)=\int_0^\infty x^{-1/2}e^{-x}\dd x=\sqrt\pi$, con el cambio $x=u^2/2$.
+
+\paragraph{Beta y Cauchy.} La ley $\mathrm{Beta}(a,b)$ tiene densidad
+$\frac{x^{a-1}(1-x)^{b-1}}{B(a,b)}$ en $(0,1)$, con $B(a,b)=\frac{\Gamma(a)\Gamma(b)}{\Gamma(a+b)}$
+(la identidad se demuestra en la Sección~\ref{sec:conjunta}); su media es $\frac{a}{a+b}$. La ley de
+Cauchy tiene densidad $\frac{1}{\pi(1+x^2)}$ y no tiene media: $\int_0^\infty\frac{x}{1+x^2}\dd x=\infty$.
+
+¿Cuánto vale la mediana de la exponencial, y por qué es menor que la media? Resolviendo
+$1-e^{-\lambda x}=\tfrac12$ se obtiene $x=\log2/\lambda\approx0.693/\lambda$: la cola larga a la
+derecha empuja la media hacia arriba sin mover la mitad de la masa.
+
+%=====================================================================
+\section{Transformaciones de variables}\label{sec:transf}
+%=====================================================================
+
+\begin{teorema}\label{teo:transf}
+Sea $X$ con densidad $f_X$, nula fuera de un intervalo abierto $I$, y sea $g:I\to J$ biyectiva,
+diferenciable, con $g'\ne0$ en $I$. Entonces $Y=g(X)$ tiene densidad
+\[
+f_Y(y)=f_X\bigl(g^{-1}(y)\bigr)\,\Bigl|\frac{d}{dy}g^{-1}(y)\Bigr|,\qquad y\in J,
+\]
+y $f_Y=0$ fuera de $J$.
+\end{teorema}
+
+\begin{proof}
+Como $g'$ no se anula y es una derivada, tiene signo constante (teorema de Darboux); supongamos
+$g$ creciente. Para $y\in J$,
+$F_Y(y)=\PP(g(X)\le y)=\PP(X\le g^{-1}(y))=F_X(g^{-1}(y))$, y derivando con la regla de la cadena,
+$f_Y(y)=f_X(g^{-1}(y))(g^{-1})'(y)$. Si $g$ es decreciente,
+$F_Y(y)=\PP(X\ge g^{-1}(y))=1-F_X(g^{-1}(y))$ y la derivada lleva el signo de $(g^{-1})'<0$, que el
+valor absoluto corrige.
+\end{proof}
+
+Tres consecuencias se usan constantemente. Si $X\sim N(\mu,\sigma^2)$ y $a\ne0$, la variable $aX+b$
+tiene ley $N(a\mu+b,a^2\sigma^2)$: con $g(x)=ax+b$ la fórmula da
+$\frac{1}{|a|\sigma\sqrt{2\pi}}e^{-(y-b-a\mu)^2/2a^2\sigma^2}$. Si $U\sim U(0,1)$, entonces
+$-\frac1\lambda\log U\sim\mathrm{Exp}(\lambda)$: con $g(u)=-\frac1\lambda\log u$, $g^{-1}(y)=e^{-\lambda y}$ y
+$f_Y(y)=\lambda e^{-\lambda y}$. Y si $X\sim N(\mu,\sigma^2)$, la variable $e^X$ es \emph{lognormal},
+con densidad $\frac{1}{y\sigma\sqrt{2\pi}}e^{-(\log y-\mu)^2/2\sigma^2}$ para $y>0$.
+
+Cuando $g$ no es inyectiva se suman las ramas. Para $Z\sim N(0,1)$ e $Y=Z^2$, y $y>0$,
+$F_Y(y)=\PP(-\sqrt y\le Z\le\sqrt y)=2\Phi(\sqrt y)-1$ y
+\[
+f_Y(y)=\frac{1}{\sqrt y}\,\varphi(\sqrt y)=\frac{1}{\sqrt{2\pi y}}e^{-y/2},
+\]
+que es la densidad $\mathrm{Gamma}(\tfrac12,\tfrac12)$, llamada $\chi^2_1$; la constante es correcta
+porque $\Gamma(\tfrac12)=\sqrt\pi$.
+
+\begin{teorema}[Transformación inversa]\label{teo:inversa}
+Sea $F$ una función de distribución y $F^{-1}(u)=\inf\{x:F(x)\ge u\}$ su inversa generalizada. Si
+$U\sim U(0,1)$, la variable $F^{-1}(U)$ tiene función de distribución $F$.
+\end{teorema}
+
+\begin{proof}
+Por la continuidad por la derecha de $F$, el ínfimo se alcanza, y para $u\in(0,1)$ y $x\in\R$ se
+tiene $F^{-1}(u)\le x$ si y solo si $u\le F(x)$: si $u\le F(x)$, $x$ está en el conjunto y el ínfimo
+es $\le x$; si $F^{-1}(u)\le x$, entonces $u\le F(F^{-1}(u))\le F(x)$. Luego
+$\PP(F^{-1}(U)\le x)=\PP(U\le F(x))=F(x)$.
+\end{proof}
+
+El teorema es el método universal de simulación, y vale también para leyes discretas: para
+$\mathrm{Bernoulli}(p)$, $F^{-1}(u)=0$ si $u\le1-p$ y $1$ si no. Es instructivo simular la Cauchy:
+$F(x)=\tfrac12+\tfrac1\pi\arctan x$, así que $F^{-1}(u)=\tan(\pi(u-\tfrac12))$.
+
+%=====================================================================
+\section{Vectores con densidad conjunta}\label{sec:conjunta}
+%=====================================================================
+
+Un vector $(X,Y)$ tiene \emph{densidad conjunta} $f\ge0$ si $\PP((X,Y)\in A)=\iint_Af$ para todo
+boreliano $A\subset\R^2$. Entonces $X$ tiene densidad $f_X(x)=\int_\R f(x,y)\dd y$, por Fubini, y lo
+mismo $Y$. Las variables son independientes si y solo si $f(x,y)=f_X(x)f_Y(y)$ para casi todo $(x,y)$:
+la factorización da $\PP(X\in A,Y\in B)=\PP(X\in A)\PP(Y\in B)$ por Fubini, y recíprocamente la
+independencia hace que $f_Xf_Y$ y $f$ den la misma probabilidad a todos los rectángulos, luego a
+todos los borelianos (Jacod--Protter, cap.~12).
+
+\begin{teorema}[Convolución]\label{teo:conv}
+Si $X$ e $Y$ son independientes con densidades $f_X$ y $f_Y$, entonces $X+Y$ tiene densidad
+\[
+f_{X+Y}(z)=(f_X*f_Y)(z)=\int_\R f_X(z-y)f_Y(y)\dd y.
+\]
+\end{teorema}
+
+\begin{proof}
+Por independencia y Fubini, con el cambio $x=u-y$ en la integral interior,
+\[
+\PP(X+Y\le z)=\int_\R\Bigl(\int_{-\infty}^{z-y}f_X(x)\dd x\Bigr)f_Y(y)\dd y=\int_{-\infty}^z\Bigl(\int_\R f_X(u-y)f_Y(y)\dd y\Bigr)\dd u.\qedhere
+\]
+\end{proof}
+
+La suma de dos exponenciales independientes de parámetro $\lambda$ tiene densidad
+$\int_0^z\lambda e^{-\lambda(z-y)}\lambda e^{-\lambda y}\dd y=\lambda^2ze^{-\lambda z}$, que es
+$\mathrm{Gamma}(2,\lambda)$; por inducción, la suma de $n$ es $\mathrm{Gamma}(n,\lambda)$, de densidad
+$\lambda^nz^{n-1}e^{-\lambda z}/(n-1)!$. Más en general, si $X\sim\mathrm{Gamma}(\alpha,\lambda)$ e
+$Y\sim\mathrm{Gamma}(\beta,\lambda)$ son independientes, para $z>0$ y con $y=zt$,
+\[
+f_{X+Y}(z)=\frac{\lambda^{\alpha+\beta}e^{-\lambda z}}{\Gamma(\alpha)\Gamma(\beta)}\int_0^z(z-y)^{\alpha-1}y^{\beta-1}\dd y
+=\frac{\lambda^{\alpha+\beta}z^{\alpha+\beta-1}e^{-\lambda z}}{\Gamma(\alpha)\Gamma(\beta)}\int_0^1(1-t)^{\alpha-1}t^{\beta-1}\dd t.
+\]
+Como el lado izquierdo es una densidad, la constante debe ser la de $\mathrm{Gamma}(\alpha+\beta,\lambda)$,
+lo cual demuestra a la vez que $X+Y\sim\mathrm{Gamma}(\alpha+\beta,\lambda)$ y que
+$\int_0^1t^{\beta-1}(1-t)^{\alpha-1}\dd t=\frac{\Gamma(\alpha)\Gamma(\beta)}{\Gamma(\alpha+\beta)}$. En
+particular la suma de los cuadrados de $k$ normales estándar independientes es
+$\mathrm{Gamma}(\tfrac k2,\tfrac12)=\chi^2_k$.
+
+\begin{teorema}[Cambio de variables en $\R^2$]\label{teo:jacob}
+Sea $(X,Y)$ con densidad $f$ nula fuera de un abierto $U$, y sea $T:U\to V$ un difeomorfismo con
+inversa $S$. Entonces $(W,Z)=T(X,Y)$ tiene densidad $f(S(w,z))\,|\det DS(w,z)|$ en $V$.
+\end{teorema}
+
+\noindent El teorema es la fórmula de cambio de variables de la integral múltiple
+(Jacod--Protter, cap.~12) aplicada a $\PP(T(X,Y)\in A)=\iint_{S(A)}f$.
+
+Dos aplicaciones clásicas. Si $X,Y$ son normales estándar independientes, en coordenadas polares
+$(R,\Theta)$ la densidad conjunta es $\frac{1}{2\pi}e^{-r^2/2}\cdot r$ en $(0,\infty)\times(0,2\pi)$,
+que se factoriza: $R$ y $\Theta$ son independientes, $\Theta$ es uniforme en $(0,2\pi)$ y $R^2$ es
+$\mathrm{Exp}(\tfrac12)$. Leído al revés, este es el método de \emph{Box--Muller}: con $U_1,U_2$
+uniformes independientes, $\sqrt{-2\log U_1}\cos(2\pi U_2)$ y $\sqrt{-2\log U_1}\sin(2\pi U_2)$ son
+normales estándar independientes. Y el cociente $X/Y$ de dos normales estándar independientes es
+de Cauchy: $X/Y=\cot\Theta$, y para $\Theta$ uniforme en $(0,2\pi)$, $\PP(\cot\Theta\le c)$ es la
+fracción del círculo donde la cotangente es a lo sumo $c$, que vale
+$\tfrac12+\tfrac1\pi\arctan c$.
+
+%=====================================================================
+\section{Estadísticos de orden}
+%=====================================================================
+
+Sean $X_1,\dots,X_n$ independientes con densidad continua $f$ y distribución $F$, y sean
+$X_{(1)}<\dots<X_{(n)}$ los valores ordenados (con probabilidad uno no hay empates).
+
+\begin{teorema}\label{teo:orden}
+$X_{(k)}$ tiene densidad
+\[
+f_{(k)}(x)=\frac{n!}{(k-1)!\,(n-k)!}\,F(x)^{k-1}\bigl(1-F(x)\bigr)^{n-k}f(x).
+\]
+\end{teorema}
+
+\begin{proof}
+$X_{(k)}\le x$ si y solo si al menos $k$ de las $X_i$ son $\le x$, y el número de tales $X_i$ es
+binomial de parámetros $n$ y $F(x)$:
+$F_{(k)}(x)=\sum_{j=k}^n\binom nj F^j(1-F)^{n-j}$. Al derivar, la suma es telescópica:
+\[
+\frac{d}{dx}\binom nj F^j(1-F)^{n-j}=n\Bigl[\tbinom{n-1}{j-1}F^{j-1}(1-F)^{n-j}-\tbinom{n-1}{j}F^j(1-F)^{n-j-1}\Bigr]f,
+\]
+y al sumar de $j=k$ a $n$ solo sobrevive $n\binom{n-1}{k-1}F^{k-1}(1-F)^{n-k}f$, que es la fórmula.
+\end{proof}
+
+Para uniformes en $(0,1)$, $X_{(k)}\sim\mathrm{Beta}(k,n-k+1)$, con media $\frac{k}{n+1}$: los $n$
+puntos dividen el intervalo, en promedio, en $n+1$ partes iguales. ¿Cuánto vale el máximo esperado
+de $n$ uniformes? Es $\frac{n}{n+1}$, y también se obtiene de la fórmula de la cola:
+$\int_0^1(1-x^n)\dd x=1-\frac{1}{n+1}$. Para exponenciales la estructura es aún más rígida: el
+mínimo de $n$ exponenciales de parámetro $\lambda$ es $\mathrm{Exp}(n\lambda)$, porque
+$\PP(\min X_i>t)=e^{-n\lambda t}$, y por la falta de memoria los espaciamientos
+$X_{(k+1)}-X_{(k)}$ son exponenciales independientes de parámetros $(n-k)\lambda$. De ahí
+$\E X_{(n)}=\frac1\lambda\bigl(\frac1n+\frac1{n-1}+\dots+1\bigr)\approx\frac{\log n}{\lambda}$:
+el último de $n$ focos de vida media $1/\lambda$ se funde hacia $\log n/\lambda$.
+
+%=====================================================================
+\section{Esperanza condicional con densidades}
+%=====================================================================
+
+Si $(X,Y)$ tiene densidad $f$ y $f_Y(y)>0$, la \emph{densidad condicional} de $X$ dado $Y=y$ es
+$f_{X\mid Y}(x\mid y)=f(x,y)/f_Y(y)$, y
+\[
+\E(X\mid Y=y)=\int_\R xf_{X\mid Y}(x\mid y)\dd x.
+\]
+La variable $\E(X\mid Y)=h(Y)$, con $h(y)=\E(X\mid Y=y)$, es la esperanza condicional de $X$ dada
+$Y$ en el sentido general de Kolmogórov (Jacod--Protter, Capítulo~23): la única función de $Y$ con
+$\E\bigl[(X-h(Y))\,k(Y)\bigr]=0$ para toda $k$ acotada.
+
+\begin{teorema}[Esperanza y varianza totales]\label{teo:total}
+Si $\E X^2<\infty$,
+\[
+\E X=\E\bigl[\E(X\mid Y)\bigr],\qquad
+\Var X=\E\bigl[\Var(X\mid Y)\bigr]+\Var\bigl[\E(X\mid Y)\bigr].
+\]
+\end{teorema}
+
+\begin{proof}
+La primera identidad es Fubini: $\int f_Y(y)\int xf(x,y)/f_Y(y)\dd x\dd y=\iint xf(x,y)\dd x\dd y$.
+Para la segunda, con $h(Y)=\E(X\mid Y)$, escribimos $X-\E X=(X-h(Y))+(h(Y)-\E X)$. Al elevar al
+cuadrado y tomar esperanza, el término cruzado
+$2\E[(X-h(Y))(h(Y)-\E X)]$ se anula por la propiedad que caracteriza a $h$ (con
+$k=h-\E X$, truncando si no es acotada), y queda
+$\Var X=\E(X-h(Y))^2+\Var h(Y)$. Finalmente $\E(X-h(Y))^2=\E\bigl[\E((X-h(Y))^2\mid Y)\bigr]=\E\Var(X\mid Y)$
+por la primera identidad.
+\end{proof}
+
+\paragraph{Sumas aleatorias.} Sea $S=X_1+\dots+X_N$ con $X_i$ independientes, de media $\mu$ y
+varianza $\sigma^2$, y $N\ge0$ entera independiente de ellas. Dado $N=n$, $S$ tiene media $n\mu$ y
+varianza $n\sigma^2$; el teorema da
+\[
+\E S=\mu\,\E N,\qquad \Var S=\sigma^2\E N+\mu^2\Var N.
+\]
+Si los siniestros de una aseguradora en un mes son Poisson de media $20$ y cada uno cuesta en
+promedio $5$ (miles) con desviación $3$, el total tiene media $100$ y varianza
+$9\cdot20+25\cdot20=680$: la incertidumbre en el número de siniestros pesa más que la de su monto.
+
+\paragraph{El modelo beta--binomial.} Sea $P\sim\mathrm{Beta}(a,b)$ y, dado $P=p$, sea $K$ el
+número de éxitos en $n$ ensayos de Bernoulli$(p)$. La densidad conjunta de $(P,K)$ es
+$\frac{p^{a-1}(1-p)^{b-1}}{B(a,b)}\binom nk p^k(1-p)^{n-k}$, que como función de $p$ es proporcional
+a $p^{a+k-1}(1-p)^{b+n-k-1}$. Por tanto, dado $K=k$,
+\[
+P\mid K=k\ \sim\ \mathrm{Beta}(a+k,\,b+n-k),\qquad \E(P\mid K=k)=\frac{a+k}{a+b+n}.
+\]
+Con $a=b=1$ (ignorancia uniforme) y $k$ éxitos en $n$ ensayos, la estimación es $\frac{k+1}{n+2}$:
+la \emph{regla de sucesión} de Laplace. Si el sol ha salido $n$ días seguidos, la probabilidad de que
+salga mañana, en este modelo, es $\frac{n+1}{n+2}$.
+
+%=====================================================================
+\section{Funciones generadoras de momentos y funciones características}
+%=====================================================================
+
+La \emph{función generadora de momentos} de $X$ es $M(t)=\E e^{tX}$, definida donde la esperanza
+es finita, y su \emph{función característica} es $\varphi(t)=\E e^{itX}=\E\cos tX+i\E\sin tX$,
+definida para todo $t\in\R$ porque $|e^{itX}|=1$.
+
+\begin{proposicion}\label{prop:fgm}
+(i) Si $M$ es finita en $(-\delta,\delta)$, entonces $X$ tiene todos los momentos y
+$M^{(k)}(0)=\E X^k$. (ii) Si $X$ e $Y$ son independientes, $M_{X+Y}=M_XM_Y$ y $\varphi_{X+Y}=\varphi_X\varphi_Y$.
+(iii) $\varphi(0)=1$, $|\varphi(t)|\le1$, $\varphi(-t)=\overline{\varphi(t)}$ y $\varphi$ es uniformemente continua.
+\end{proposicion}
+
+\begin{proof}
+(i) Para $|t|<\delta$, $e^{|tx|}\le e^{tx}+e^{-tx}$, así que $\E e^{|tX|}<\infty$; como
+$\sum_k|tX|^k/k!=e^{|tX|}$, el teorema de convergencia dominada permite intercambiar esperanza y
+serie: $M(t)=\sum_k\E X^k\,t^k/k!$, una serie de potencias convergente, cuyos coeficientes dan las
+derivadas en $0$. (ii) La independencia de $X$ e $Y$ implica la de $e^{tX}$ y $e^{tY}$, y la
+esperanza de un producto de independientes es el producto de las esperanzas. (iii) Las tres
+primeras son inmediatas. Para la continuidad,
+$|\varphi(t+h)-\varphi(t)|\le\E|e^{ihX}-1|$, que no depende de $t$ y tiende a $0$ con $h$ por
+convergencia dominada, porque $|e^{ihX}-1|\le2$ y tiende a $0$ puntualmente.
+\end{proof}
+
+Las funciones generadoras de las leyes clásicas se calculan directamente. Para
+$X\sim\mathrm{Exp}(\lambda)$ y $t<\lambda$, $M(t)=\int_0^\infty\lambda e^{-(\lambda-t)x}\dd x=\frac{\lambda}{\lambda-t}$,
+y por la Proposición~\ref{prop:fgm}(ii) la $\mathrm{Gamma}(n,\lambda)$ tiene
+$M(t)=\bigl(\frac{\lambda}{\lambda-t}\bigr)^n$. Para $Z\sim N(0,1)$, completando el cuadrado,
+$M(t)=\frac{1}{\sqrt{2\pi}}\int e^{tx-x^2/2}\dd x=e^{t^2/2}$. La función característica de la normal
+se obtiene sin variable compleja.
+
+\begin{proposicion}\label{prop:fcnormal}
+Si $Z\sim N(0,1)$, entonces $\varphi_Z(t)=e^{-t^2/2}$, y si $X\sim N(\mu,\sigma^2)$,
+$\varphi_X(t)=e^{i\mu t-\sigma^2t^2/2}$.
+\end{proposicion}
+
+\begin{proof}
+Derivando bajo el signo integral (lícito porque $|xe^{itx}e^{-x^2/2}|\le|x|e^{-x^2/2}$ es integrable)
+e integrando por partes con $xe^{-x^2/2}=-\frac{d}{dx}e^{-x^2/2}$,
+\[
+\varphi'(t)=\frac{i}{\sqrt{2\pi}}\int xe^{itx}e^{-x^2/2}\dd x=\frac{i}{\sqrt{2\pi}}\int it\,e^{itx}e^{-x^2/2}\dd x=-t\varphi(t).
+\]
+Con $\varphi(0)=1$, la única solución es $e^{-t^2/2}$. Para $X=\mu+\sigma Z$,
+$\varphi_X(t)=e^{i\mu t}\varphi_Z(\sigma t)$.
+\end{proof}
+
+Dos teoremas, cuya demostración requiere análisis de Fourier, convierten estas funciones en una
+herramienta. El \emph{teorema de unicidad}: dos variables con la misma función característica tienen la
+misma ley (Jacod--Protter, cap.~14); lo mismo vale para las funciones generadoras de momentos
+finitas en un intervalo alrededor de $0$. El \emph{teorema de continuidad de Lévy}: $X_n$ converge en
+ley a $X$ si y solo si $\varphi_{X_n}(t)\to\varphi_X(t)$ para todo $t$ (Jacod--Protter,
+cap.~19), con la versión correspondiente de Curtiss para funciones generadoras finitas en un
+intervalo común. La fórmula de inversión y la prueba del teorema de unicidad están en
+\texttt{Fonctions\_Caracteristiques.pdf}.
+
+Con ellos, muchas identidades se vuelven cálculos de una línea. La suma de normales independientes
+$N(\mu_1,\sigma_1^2)$ y $N(\mu_2,\sigma_2^2)$ tiene función característica
+$e^{i(\mu_1+\mu_2)t-(\sigma_1^2+\sigma_2^2)t^2/2}$, luego es $N(\mu_1+\mu_2,\sigma_1^2+\sigma_2^2)$. La
+suma de Poisson independientes de medias $\lambda_1,\lambda_2$ tiene $\E s^{X+Y}=e^{(\lambda_1+\lambda_2)(s-1)}$,
+luego es Poisson de media $\lambda_1+\lambda_2$. Y la Cauchy, con $\varphi(t)=e^{-|t|}$, muestra que la
+media de $n$ variables de Cauchy independientes tiene función característica
+$(e^{-|t|/n})^n=e^{-|t|}$: es otra vez Cauchy, y promediar no reduce en nada la dispersión, porque no
+hay media que la ley de los grandes números pueda alcanzar.
+
+%=====================================================================
+\section{Vectores gaussianos}
+%=====================================================================
+
+\begin{definicion}
+Un vector $X=(X_1,\dots,X_d)$ es \emph{gaussiano} si toda combinación lineal $\langle a,X\rangle$ es
+normal (incluyendo las constantes como normales de varianza $0$).
+\end{definicion}
+
+\begin{teorema}\label{teo:gauss}
+Sea $X$ gaussiano con media $\mu$ y covarianza $\Sigma$. Entonces
+(i) $\varphi_X(t)=\E e^{i\langle t,X\rangle}=\exp\bigl(i\langle t,\mu\rangle-\tfrac12t^\top\Sigma t\bigr)$,
+de modo que la ley queda determinada por $\mu$ y $\Sigma$;
+(ii) para toda matriz $\Sigma$ simétrica semidefinida positiva existe un vector gaussiano con
+covarianza $\Sigma$, a saber $\mu+AZ$ con $AA^\top=\Sigma$ y $Z$ de componentes normales estándar
+independientes;
+(iii) si $\Sigma$ es invertible, $X$ tiene densidad
+$\frac{1}{(2\pi)^{d/2}\sqrt{\det\Sigma}}\exp\bigl(-\tfrac12(x-\mu)^\top\Sigma^{-1}(x-\mu)\bigr)$;
+(iv) las componentes de $X$ son independientes si y solo si son no correlacionadas.
+\end{teorema}
+
+\begin{proof}
+(i) $\langle t,X\rangle$ es normal de media $\langle t,\mu\rangle$ y varianza $t^\top\Sigma t$; basta
+evaluar su función característica en $1$ con la Proposición~\ref{prop:fcnormal}. La ley de un
+vector queda determinada por su función característica (Jacod--Protter, cap.~14).
+(ii) $\langle a,\mu+AZ\rangle=\langle a,\mu\rangle+\langle A^\top a,Z\rangle$ es una constante más una
+combinación lineal de normales independientes, que es normal por la sección anterior, y su
+covarianza es $A\,\mathrm{Id}\,A^\top=\Sigma$.
+(iii) Con $A=\Sigma^{1/2}$ invertible, $Z$ tiene densidad $(2\pi)^{-d/2}e^{-|z|^2/2}$ y la fórmula de
+cambio de variables (Teorema~\ref{teo:jacob} en dimensión $d$) con $z=A^{-1}(x-\mu)$,
+$|\det A^{-1}|=(\det\Sigma)^{-1/2}$ y $|z|^2=(x-\mu)^\top\Sigma^{-1}(x-\mu)$ da la fórmula.
+(iv) Si $\Sigma$ es diagonal, la función característica de (i) es el producto de las funciones
+características de las componentes, que es la función característica de un vector con componentes
+independientes con esas leyes; por unicidad, las componentes son independientes. El recíproco vale
+siempre.
+\end{proof}
+
+La hipótesis de (iv) es que el \emph{vector} sea gaussiano, no solo sus componentes. Si $Z\sim N(0,1)$
+y $\varepsilon=\pm1$ con probabilidad $\tfrac12$ independiente de $Z$, la variable $\varepsilon Z$
+es normal estándar y $\Cov(Z,\varepsilon Z)=\E\varepsilon\,\E Z^2=0$, pero $|\varepsilon Z|=|Z|$: no
+son independientes, y en efecto $Z+\varepsilon Z$ vale $0$ con probabilidad $\tfrac12$, así que
+$(Z,\varepsilon Z)$ no es gaussiano.
+
+\begin{teorema}[Leyes condicionales]\label{teo:condgauss}
+Sea $(X_1,X_2)$ gaussiano, con bloques de media $\mu_1,\mu_2$ y covarianza
+$\begin{psmallmatrix}\Sigma_{11}&\Sigma_{12}\\\Sigma_{21}&\Sigma_{22}\end{psmallmatrix}$, y
+$\Sigma_{11}$ invertible. Dado $X_1=x_1$, el vector $X_2$ es gaussiano con media
+$\mu_2+\Sigma_{21}\Sigma_{11}^{-1}(x_1-\mu_1)$ y covarianza $\Sigma_{22}-\Sigma_{21}\Sigma_{11}^{-1}\Sigma_{12}$.
+\end{teorema}
+
+\begin{proof}
+Sea $R=X_2-\mu_2-\Sigma_{21}\Sigma_{11}^{-1}(X_1-\mu_1)$. El vector $(X_1,R)$ es gaussiano (es una
+transformación lineal de $(X_1,X_2)$) y
+$\Cov(R,X_1)=\Sigma_{21}-\Sigma_{21}\Sigma_{11}^{-1}\Sigma_{11}=0$, así que por el
+Teorema~\ref{teo:gauss}(iv) aplicado a bloques, $R$ es independiente de $X_1$, con media $0$ y
+covarianza $\Sigma_{22}-\Sigma_{21}\Sigma_{11}^{-1}\Sigma_{12}$. Como
+$X_2=\mu_2+\Sigma_{21}\Sigma_{11}^{-1}(X_1-\mu_1)+R$, dado $X_1=x_1$ la variable $X_2$ es esa
+constante más $R$.
+\end{proof}
+
+Para una normal bivariada estándar con correlación $\rho$, dado $X=x$ la variable $Y$ es
+$N(\rho x,1-\rho^2)$: la recta de regresión $y=\rho x$ es la media condicional, y la varianza residual
+$1-\rho^2$ no depende de $x$. Si la estatura de padres e hijos, estandarizada, tiene $\rho=0.5$, el
+hijo de un padre dos desviaciones por encima de la media está en promedio solo una desviación por
+encima: la \emph{regresión a la media} que dio nombre a la regresión.
+
+\begin{teorema}[Media y varianza muestrales]\label{teo:cochran}
+Si $X_1,\dots,X_n$ son independientes $N(\mu,\sigma^2)$, entonces $\bar X$ y
+$S^2=\frac1{n-1}\sum(X_i-\bar X)^2$ son independientes, $\bar X\sim N(\mu,\sigma^2/n)$ y
+$(n-1)S^2/\sigma^2\sim\chi^2_{n-1}$.
+\end{teorema}
+
+\begin{proof}
+Podemos suponer $\mu=0$, $\sigma=1$. Sea $Q$ una matriz ortogonal cuya primera fila es
+$(1/\sqrt n,\dots,1/\sqrt n)$ (se completa con Gram--Schmidt). El vector $Y=QX$ es gaussiano con
+covarianza $QQ^\top=\mathrm{Id}$, así que sus componentes son normales estándar independientes. Su
+primera componente es $Y_1=\sqrt n\bar X$, y como $Q$ conserva la norma,
+$\sum_{i\ge2}Y_i^2=\sum X_i^2-n\bar X^2=\sum(X_i-\bar X)^2=(n-1)S^2$. Luego $\bar X$ depende solo de
+$Y_1$, $S^2$ solo de $Y_2,\dots,Y_n$, y $(n-1)S^2$ es una suma de $n-1$ cuadrados de normales
+estándar independientes, $\chi^2_{n-1}$ por la Sección~\ref{sec:conjunta}.
+\end{proof}
+
+De aquí sale la $t$ de Student, que es el fundamento de \texttt{Estadistica\_Inferencial.pdf}:
+$\frac{\bar X-\mu}{S/\sqrt n}=\frac{\sqrt n(\bar X-\mu)/\sigma}{\sqrt{S^2/\sigma^2}}$ es el cociente de
+una normal estándar y de la raíz de una $\chi^2_{n-1}$ dividida por sus grados de libertad,
+independientes entre sí.
+
+%=====================================================================
+\section{Desigualdades, Borel--Cantelli y la ley fuerte}
+%=====================================================================
+
+Las desigualdades de Markov ($\PP(|X|\ge a)\le\E|X|/a$) y de Chebyshev
+($\PP(|X-\E X|\ge a)\le\Var X/a^2$) se demuestran exactamente como en espacios finitos, integrando
+la desigualdad $a\1_{\{|X|\ge a\}}\le|X|$. La de Jensen requiere una idea.
+
+\begin{proposicion}[Jensen]
+Si $g$ es convexa y $X$ y $g(X)$ son integrables, $g(\E X)\le\E g(X)$.
+\end{proposicion}
+
+\begin{proof}
+Una función convexa tiene en cada punto $m$ una recta de apoyo: existe $c$ con
+$g(x)\ge g(m)+c(x-m)$ para todo $x$ (se toma $c$ entre las derivadas laterales en $m$). Con
+$m=\E X$, $x=X$ y tomando esperanza, $\E g(X)\ge g(\E X)+c\cdot0$.
+\end{proof}
+
+\begin{teorema}[Borel--Cantelli]\label{teo:bc}
+Sean $A_1,A_2,\dots$ eventos y $\{A_n\text{ i.o.}\}=\bigcap_N\bigcup_{n\ge N}A_n$ el evento de que
+ocurran infinitos de ellos. (i) Si $\sum\PP(A_n)<\infty$, entonces $\PP(A_n\text{ i.o.})=0$.
+(ii) Si los $A_n$ son independientes y $\sum\PP(A_n)=\infty$, entonces $\PP(A_n\text{ i.o.})=1$.
+\end{teorema}
+
+\begin{proof}
+(i) Para todo $N$, $\PP(A_n\text{ i.o.})\le\PP(\bigcup_{n\ge N}A_n)\le\sum_{n\ge N}\PP(A_n)$, que tiende
+a $0$. (ii) Basta ver que $\PP(\bigcap_{n\ge N}A_n^c)=0$ para todo $N$. Por independencia y por la
+desigualdad $1-x\le e^{-x}$, para $M\ge N$,
+\[
+\PP\Bigl(\bigcap_{n=N}^MA_n^c\Bigr)=\prod_{n=N}^M\bigl(1-\PP(A_n)\bigr)\le\exp\Bigl(-\sum_{n=N}^M\PP(A_n)\Bigr)\xrightarrow[M\to\infty]{}0.\qedhere
+\]
+\end{proof}
+
+La primera mitad basta para muchas cosas. En una sucesión de volados justos, sea $A_n$ el evento de
+que los $\lceil2\log_2n\rceil$ volados que empiezan en el $n$-ésimo sean todos águilas; entonces
+$\PP(A_n)\le2^{-2\log_2n}=1/n^2$, la serie converge, y con probabilidad uno solo un número finito de
+esas rachas ocurre. Que las rachas de longitud $\log_2n$ sí aparezcan infinitas veces es más
+delicado, porque los eventos se traslapan y la segunda mitad no se aplica directamente; Erdős y
+Rényi demostraron que la racha más larga en $n$ volados es asintóticamente $\log_2n$.
+
+\begin{teorema}[Ley fuerte con cuarto momento]\label{teo:lfgn}
+Sean $X_1,X_2,\dots$ independientes, idénticamente distribuidas, con $\E X_1^4<\infty$, y
+$S_n=X_1+\dots+X_n$. Entonces $S_n/n\to\E X_1$ casi seguramente.
+\end{teorema}
+
+\begin{proof}
+Podemos suponer $\E X_1=0$. Al desarrollar $S_n^4=\sum X_iX_jX_kX_l$ y tomar esperanza, todo término
+con un índice que aparece una sola vez se anula por independencia y media cero. Sobreviven los $n$
+términos $X_i^4$ y los términos $X_i^2X_j^2$ con $i\ne j$: hay $\binom n2$ pares $\{i,j\}$ y, para
+cada uno, $\binom42=6$ maneras de repartir las cuatro posiciones, en total $3n(n-1)$. Así
+\[
+\E S_n^4=n\E X_1^4+3n(n-1)\sigma^4\le Kn^2.
+\]
+Entonces $\E\sum_n(S_n/n)^4=\sum_n\E S_n^4/n^4\le K\sum_n1/n^2<\infty$, y una serie de términos no
+negativos con esperanza finita es finita casi seguramente; en particular su término general
+$(S_n/n)^4$ tiende a $0$ casi seguramente.
+\end{proof}
+
+La hipótesis de cuarto momento es solo un atajo: Kolmogórov demostró la ley fuerte con
+$\E|X_1|<\infty$, y Etemadi dio en 1981 una demostración elemental por truncamiento
+(Jacod--Protter, cap.~20). Sin media no hay ley: el ejemplo de Cauchy de la sección anterior
+muestra que $S_n/n$ tiene siempre la misma ley.
+
+\begin{teorema}[Teorema central del límite]\label{teo:tcl}
+Sean $X_1,X_2,\dots$ independientes, idénticamente distribuidas, de media $\mu$ y varianza
+$\sigma^2\in(0,\infty)$, con función generadora finita cerca de $0$. Entonces
+$\frac{S_n-n\mu}{\sigma\sqrt n}$ converge en ley a $N(0,1)$.
+\end{teorema}
+
+\begin{proof}
+Sea $Y_i=(X_i-\mu)/\sigma$, de media $0$ y varianza $1$, y $M$ su función generadora. Por la
+Proposición~\ref{prop:fgm}, $\log M(u)=\tfrac12u^2+o(u^2)$ cuando $u\to0$ (la serie de $M$ empieza
+$1+\tfrac12u^2+\dots$). La función generadora de $\sum Y_i/\sqrt n$ es $M(t/\sqrt n)^n$, y
+\[
+n\log M(t/\sqrt n)=n\Bigl(\frac{t^2}{2n}+o\bigl(\tfrac1n\bigr)\Bigr)\longrightarrow\frac{t^2}{2},
+\]
+que es el logaritmo de la función generadora de $N(0,1)$. El teorema de continuidad de Curtiss
+concluye. La misma cuenta con funciones características, que siempre existen, quita la hipótesis
+sobre $M$: es la demostración de Lévy (Jacod--Protter, cap.~21).
+\end{proof}
+
+%=====================================================================
+\section{El proceso de Poisson}
+%=====================================================================
+
+\begin{definicion}
+Un proceso de conteo $(N(t))_{t\ge0}$, con $N(0)=0$, es un \emph{proceso de Poisson} de intensidad
+$\lambda>0$ si tiene incrementos independientes y estacionarios (la ley de $N(t+s)-N(s)$ no depende
+de $s$) y $\PP(N(h)=1)=\lambda h+o(h)$, $\PP(N(h)\ge2)=o(h)$ cuando $h\to0$.
+\end{definicion}
+
+\begin{teorema}\label{teo:poisson}
+(i) $N(t)$ tiene ley de Poisson de media $\lambda t$. (ii) Los tiempos entre llegadas
+$T_1,T_2,\dots$ son independientes y $\mathrm{Exp}(\lambda)$. (iii) Dado $N(t)=n$, los tiempos de
+llegada son los estadísticos de orden de $n$ uniformes independientes en $(0,t)$.
+\end{teorema}
+
+\begin{proof}
+(i) Sea $G(s,t)=\E s^{N(t)}$ para $s\in[0,1]$. Por la independencia y estacionariedad de los
+incrementos, $G(s,t+h)=G(s,t)\,\E s^{N(h)}$, y por la hipótesis infinitesimal
+$\E s^{N(h)}=1-\lambda h+\lambda hs+o(h)$. Luego
+$\frac{\partial G}{\partial t}=\lambda(s-1)G$ con $G(s,0)=1$, de donde $G(s,t)=e^{\lambda t(s-1)}$,
+que es la función generadora de la Poisson de media $\lambda t$.
+(ii) $\PP(T_1>t)=\PP(N(t)=0)=e^{-\lambda t}$. Dado el instante $s$ de la primera llegada, el proceso
+$N(s+\cdot)-N(s)$ es independiente del pasado y tiene la misma ley que $N$ (esto usa la propiedad
+de Markov fuerte del proceso, Ross, §9.1), así que $T_2$ es independiente de $T_1$ y tiene la misma
+ley, y así sucesivamente.
+(iii) Para $0<s_1<\dots<s_n<t$ y $h$ pequeño, la probabilidad de que haya exactamente una llegada en
+cada $(s_i,s_i+h]$ y ninguna otra en $(0,t]$ es, por (i) y la independencia,
+$(\lambda h)^ne^{-\lambda t}+o(h^n)$; dividiendo por $\PP(N(t)=n)=e^{-\lambda t}(\lambda t)^n/n!$ y
+por $h^n$, la densidad condicional de los tiempos de llegada es $n!/t^n$ en
+$\{s_1<\dots<s_n\}$, que es la de los estadísticos de orden de $n$ uniformes en $(0,t)$ por el
+Teorema~\ref{teo:orden} generalizado a la ley conjunta.
+\end{proof}
+
+El proceso de Poisson es el límite de muchos eventos raros e independientes, y por eso modela
+llegadas a una cola, siniestros, decaimientos radiactivos. Dos operaciones lo preservan. Si cada
+llegada se marca, independientemente, como tipo~1 con probabilidad $p$, los dos subprocesos son de
+Poisson de intensidades $\lambda p$ y $\lambda(1-p)$ e independientes (\emph{adelgazamiento}): dado
+$N(t)=n$ el número de tipo~1 es binomial, y
+$\PP(N_1(t)=j,N_2(t)=k)=e^{-\lambda t}\frac{(\lambda t)^{j+k}}{(j+k)!}\binom{j+k}{j}p^j(1-p)^k$, que se
+factoriza en dos Poisson. Y la superposición de dos procesos de Poisson independientes es de Poisson
+con la suma de las intensidades, por (i) y la suma de Poisson independientes.
+
+La \emph{paradoja de la inspección} es un buen ejercicio de estas ideas. Los autobuses pasan según un
+proceso de Poisson de intensidad $\lambda$, con tiempo medio $1/\lambda$ entre autobuses. Un pasajero
+llega en un instante $t$ grande. ¿Cuánto mide en promedio el intervalo entre autobuses que contiene a
+$t$? El tiempo hasta el siguiente autobús es $\mathrm{Exp}(\lambda)$ por la falta de memoria, y el
+tiempo desde el anterior es $\min(\mathrm{Exp}(\lambda),t)$ por el mismo argumento hacia atrás; su suma
+tiene media $\frac1\lambda+\frac1\lambda(1-e^{-\lambda t})\to\frac2\lambda$. El intervalo que contiene al
+pasajero es el doble de largo que un intervalo típico: los intervalos largos tienen más probabilidad
+de contener un instante dado.
+
+\begin{thebibliography}{9}
+\bibitem{ross} S.~Ross, \emph{A First Course in Probability}, 10.\textsuperscript{a} ed., Pearson, 2019.
+Capítulos~5--8 y §9.1.
+\bibitem{jp} J.~Jacod y P.~Protter, \emph{Probability Essentials}, 2.\textsuperscript{a} ed., Springer, 2004.
+Capítulos~7--23.
+\bibitem{feller2} W.~Feller, \emph{An Introduction to Probability Theory and Its Applications}, vol.~II,
+2.\textsuperscript{a} ed., Wiley, 1971. Capítulos~I--III.
+\bibitem{williams2} D.~Williams, \emph{Probability with Martingales}, Cambridge University Press, 1991.
+\bibitem{erdosrenyi} P.~Erdős y A.~Rényi, On a new law of large numbers, \emph{J. Analyse Math.}
+\textbf{23} (1970), 103--111.
+\bibitem{etemadi} N.~Etemadi, An elementary proof of the strong law of large numbers,
+\emph{Z. Wahrsch. Verw. Gebiete} \textbf{55} (1981), 119--122.
+\end{thebibliography}
+
+\end{document}

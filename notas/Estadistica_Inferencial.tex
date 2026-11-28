@@ -1622,6 +1622,133 @@ así que bastan $n=43$ botellas.
 \noindent\textit{Explicación de la figura.} La curva azul es la ley del estadístico si $H_0$ es cierta; la verde, si $\mu=498$. La región de rechazo es la misma para las dos (fronteras $\pm1.96$). Bajo $H_0$ tiene probabilidad $0.05$ (zonas rojas); bajo $\mu=498$ tiene probabilidad $0.705$ (zona verde), que es la potencia.
 
 %================================================
+\section{Suficiencia, Rao--Blackwell y la cota de Cramér--Rao}\label{sec:suficiencia}
+%================================================
+
+Las secciones anteriores comparan estimadores por su error cuadrático medio. Esta sección responde
+dos preguntas previas: qué parte de la muestra contiene la información sobre $\theta$, y cuánto puede
+bajar la varianza de un estimador insesgado.
+
+\subsection{Estadísticos suficientes}
+
+\begin{definition}[Suficiencia]
+Un estadístico $T=T(X_1,\dots,X_n)$ es \emph{suficiente} para $\theta$ si la ley condicional de la
+muestra dado $T$ no depende de $\theta$.
+\end{definition}
+
+Si $T$ es suficiente, quien conoce $T$ puede fabricar, sin conocer $\theta$, una muestra con la
+misma ley que la original: el resto de los datos es ruido sin información sobre el parámetro.
+
+\begin{theorem}[Factorización de Fisher--Neyman]\label{thm:factorizacion}
+Sea $p_\theta(x)$ la función de masa (o la densidad) conjunta de la muestra. $T$ es suficiente si y
+solo si existen funciones $g_\theta$ y $h$ con $p_\theta(x)=g_\theta(T(x))\,h(x)$ para todo $x$ y todo
+$\theta$.
+\end{theorem}
+
+\begin{proof}
+Damos la prueba en el caso discreto; el caso con densidad es análogo, con densidades condicionales.
+Si $p_\theta=g_\theta(T)h$, para $x$ con $T(x)=t$,
+\[
+\Pbb_\theta(X=x\mid T=t)=\frac{p_\theta(x)}{\sum_{y:T(y)=t}p_\theta(y)}=\frac{g_\theta(t)h(x)}{g_\theta(t)\sum_{T(y)=t}h(y)}=\frac{h(x)}{\sum_{T(y)=t}h(y)},
+\]
+que no depende de $\theta$. Recíprocamente, si $T$ es suficiente, sea
+$h(x)=\Pbb(X=x\mid T=T(x))$, que no depende de $\theta$, y $g_\theta(t)=\Pbb_\theta(T=t)$; entonces
+$p_\theta(x)=\Pbb_\theta(T=T(x))\,\Pbb(X=x\mid T=T(x))=g_\theta(T(x))h(x)$.
+\end{proof}
+
+Para una muestra Bernoulli$(p)$, $p_\theta(x)=p^{\sum x_i}(1-p)^{n-\sum x_i}$ depende de $x$ solo a
+través de $T=\sum x_i$, con $h=1$: el número de éxitos es suficiente, y dado $T=t$ la muestra es
+una permutación uniforme de $t$ unos y $n-t$ ceros. Para una muestra Poisson$(\lambda)$,
+$p_\lambda(x)=e^{-n\lambda}\lambda^{\sum x_i}\big/\prod x_i!$, y $T=\sum x_i$ es suficiente con
+$h(x)=1/\prod x_i!$. Para una muestra $N(\mu,\sigma^2)$, usando
+$\sum(x_i-\mu)^2=\sum(x_i-\xbar)^2+n(\xbar-\mu)^2$,
+\[
+p_{\mu,\sigma}(x)=(2\pi\sigma^2)^{-n/2}\exp\Bigl(-\frac{(n-1)s^2+n(\xbar-\mu)^2}{2\sigma^2}\Bigr),
+\]
+de modo que $(\Xbar,S^2)$ es suficiente para $(\mu,\sigma^2)$: los $n$ datos se resumen sin pérdida
+en dos números.
+
+\subsection{El teorema de Rao--Blackwell}
+
+\begin{theorem}[Rao--Blackwell]\label{thm:raoblackwell}
+Sea $T$ suficiente y $\hat\theta$ un estimador de $\theta$ con varianza finita. Entonces
+$\tilde\theta=\E(\hat\theta\mid T)$ es un estimador (no depende de $\theta$), tiene el mismo sesgo que
+$\hat\theta$ y $\Var_\theta\tilde\theta\le\Var_\theta\hat\theta$ para todo $\theta$, con igualdad solo
+si $\hat\theta$ ya es función de $T$.
+\end{theorem}
+
+\begin{proof}
+Por la suficiencia, la ley condicional de la muestra dado $T$ no depende de $\theta$, luego
+$\E(\hat\theta\mid T)$ tampoco: es una función de los datos. Por la esperanza total,
+$\E_\theta\tilde\theta=\E_\theta\hat\theta$, y por la descomposición de la varianza,
+$\Var_\theta\hat\theta=\Var_\theta\tilde\theta+\E_\theta\Var(\hat\theta\mid T)\ge\Var_\theta\tilde\theta$,
+con igualdad si y solo si $\Var(\hat\theta\mid T)=0$, es decir, si $\hat\theta$ es función de $T$.
+\end{proof}
+
+El teorema es constructivo. Con una muestra Poisson$(\lambda)$, la probabilidad de cero eventos,
+$e^{-\lambda}=\Pbb(X=0)$, tiene un estimador insesgado tosco: $\1\{X_1=0\}$, que solo mira el primer
+dato. Dado $T=\sum X_i=t$, la variable $X_1$ es binomial de parámetros $t$ y $1/n$ (dada la suma de $n$ variables de Poisson independientes de la misma media, cada uno de los $t$
+eventos cae en la primera observación con probabilidad $1/n$, independientemente de los demás), así que
+\[
+\E\bigl(\1\{X_1=0\}\mid T=t\bigr)=\Bigl(1-\frac1n\Bigr)^t,
+\qquad \tilde\theta=\Bigl(1-\frac1n\Bigr)^{\sum X_i}.
+\]
+Este estimador es insesgado para $e^{-\lambda}$, mejor que el tosco, y para $n$ grande es casi
+$e^{-\Xbar}$, el estimador de máxima verosimilitud.
+
+\subsection{Información de Fisher y la cota de Cramér--Rao}
+
+Supongamos que las observaciones tienen densidad (o masa) $f(x;\theta)$ con soporte que no depende
+de $\theta$, derivable en $\theta$, y que se puede derivar bajo el signo integral. La
+\emph{puntuación} es $\ell'(\theta;X)=\partial_\theta\log f(X;\theta)$, y la \emph{información de Fisher}
+de una observación es $I(\theta)=\E_\theta\bigl[\ell'(\theta;X)^2\bigr]$.
+
+\begin{lemma}\label{lem:score}
+$\E_\theta\,\ell'(\theta;X)=0$, y si además se puede derivar dos veces bajo el signo integral,
+$I(\theta)=-\E_\theta\,\partial^2_\theta\log f(X;\theta)$.
+\end{lemma}
+
+\begin{proof}
+Derivando $\int f(x;\theta)\dd x=1$ se obtiene
+$0=\int\partial_\theta f=\int(\partial_\theta\log f)f=\E_\theta\ell'$. Derivando otra vez
+$\int(\partial_\theta\log f)f\dd x=0$ se obtiene
+$\int(\partial_\theta^2\log f)f+\int(\partial_\theta\log f)^2f=0$.
+\end{proof}
+
+\begin{theorem}[Cramér--Rao]\label{thm:cramerrao}
+Sea $T$ un estimador de la muestra $X_1,\dots,X_n$ con $\E_\theta T=\psi(\theta)$ derivable. Entonces
+\[
+\Var_\theta T\ge\frac{\psi'(\theta)^2}{n\,I(\theta)}.
+\]
+En particular, todo estimador insesgado de $\theta$ tiene varianza al menos $1/(nI(\theta))$.
+\end{theorem}
+
+\begin{proof}
+Sea $U=\sum_{i=1}^n\ell'(\theta;X_i)$, la puntuación de la muestra. Por el lema y la independencia,
+$\E_\theta U=0$ y $\Var_\theta U=nI(\theta)$. Derivando
+$\psi(\theta)=\int T(x)\prod f(x_i;\theta)\dd x$ bajo el signo integral,
+$\psi'(\theta)=\int T(x)U(x)\prod f(x_i;\theta)\dd x=\E_\theta[TU]=\Cov_\theta(T,U)$, porque
+$\E_\theta U=0$. La desigualdad de Cauchy--Schwarz,
+$\Cov(T,U)^2\le\Var T\,\Var U$, es exactamente el enunciado.
+\end{proof}
+
+La cota se alcanza en los modelos de estas notas. Para Bernoulli$(p)$,
+$\ell'=\frac{x}{p}-\frac{1-x}{1-p}$ y $I(p)=\frac{1}{p(1-p)}$, así que todo estimador insesgado tiene
+varianza al menos $\frac{p(1-p)}{n}$, que es la varianza de $\hat p=\Xbar$: la proporción muestral es
+óptima. Para $N(\mu,\sigma^2)$ con $\sigma$ conocida, $I(\mu)=1/\sigma^2$ y $\Xbar$, de varianza
+$\sigma^2/n$, también la alcanza. La hipótesis sobre el soporte no es un tecnicismo: para la uniforme
+en $(0,\theta)$ el estimador $\frac{n+1}{n}\max X_i$ es insesgado y tiene varianza
+$\frac{\theta^2}{n(n+2)}$, del orden de $1/n^2$, muy por debajo de cualquier cota de orden $1/n$; el
+soporte se mueve con $\theta$ y el Lema~\ref{lem:score} falla.
+
+La cota explica también por qué la máxima verosimilitud es el método de referencia: bajo condiciones
+de regularidad, $\sqrt n(\hat\theta_{\mathrm{MV}}-\theta)$ converge en ley a $N(0,1/I(\theta))$, de modo
+que el estimador de máxima verosimilitud alcanza la cota de Cramér--Rao asintóticamente; los
+intervalos $\hat\theta\pm z_{\alpha/2}/\sqrt{nI(\hat\theta)}$ de la Sección de intervalos son la
+consecuencia práctica. La demostración, que combina la ley de los grandes números para la puntuación
+con un desarrollo de Taylor de la ecuación $U(\hat\theta)=0$, está en Casella y Berger, §10.1.
+
+%================================================
 \section{Regresión lineal: mínimos cuadrados, propiedades, inferencia}
 %================================================
 

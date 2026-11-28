@@ -39,8 +39,8 @@
 \newcommand{\eps}{\varepsilon}
 \newcommand{\dtv}{d_{\mathrm{TV}}}
 
-\title{Esperanza Condicional, Caminatas Aleatorias y Martingalas\\
-(Espacios Finitos): Notas estilo IHES\\[4pt]
+\title{Esperanza Condicional, Caminatas Aleatorias, Martingalas\\
+y Procesos de Ramificación (Espacios Finitos)\\[4pt]
 \large con prerrequisitos, demostraciones completas y ejercicios resueltos}
 \date{}
 
@@ -52,7 +52,10 @@ Estas notas son la continuación de \texttt{Probabilidad\_Elemental.pdf} y cubre
 capítulo~I de \emph{Probability} de A.~N.~Shiriáyev: esperanza condicional respecto a una partición,
 la caminata aleatoria (probabilidad de ruina y duración media, principio de reflexión, teorema de la
 votación, ley del arcoseno) y las martingalas en tiempo discreto y espacio finito (paro opcional,
-identidades de Wald, desigualdad maximal de Doob), que permiten resolver de nuevo el problema de la ruina. Todo
+identidades de Wald, desigualdad maximal de Doob), que permiten resolver de nuevo el problema de la ruina. Las dos últimas secciones
+tratan los procesos de ramificación de Galton--Watson (función generadora, probabilidad de extinción, las
+martingalas $Z_n/m^n$ y $q^{Z_n}$, el caso crítico) y la caminata aleatoria ramificada (fórmula de muchos a uno,
+martingala aditiva y velocidad de la partícula más a la izquierda), siguiendo el curso de Saint-Flour de Zhan Shi. Todo
 vive en espacios finitos y se demuestra sin teoría de la medida. La Sección~\ref{sec:prelim} reúne,
 con demostración, lo que se usa de las notas anteriores.
 \end{abstract}
@@ -592,6 +595,257 @@ $\E(g(X_{k+1})\mid D)\ge g(\E(X_{k+1}\mid D))=g(X_k)$ en $D$.
 \end{solucion}
 
 %=====================================================================
+\section{Procesos de ramificación de Galton--Watson}\label{sec:gw}
+%=====================================================================
+
+Francis Galton preguntó en 1873 con qué probabilidad se extingue un apellido. Si cada portador tiene
+$k$ hijos varones con probabilidad $p_k$, independientemente de los demás, el número $Z_n$ de
+portadores en la generación $n$ es una cadena con una estructura muy particular: cada individuo se
+reproduce por su cuenta. Todo lo que sigue vive en un espacio finito mientras fijemos un número finito
+de generaciones y una ley de reproducción con soporte finito, y el único paso al límite es el de
+una sucesión de números.
+
+\begin{definicion}
+Sea $(p_k)_{0\le k\le K}$ una ley de probabilidad en $\{0,1,\dots,K\}$ y sean $\xi_{n,i}$,
+$n\ge0$, $i\ge1$, variables independientes con esa ley. El \emph{proceso de Galton--Watson} es
+\[
+Z_0=1,\qquad Z_{n+1}=\sum_{i=1}^{Z_n}\xi_{n,i}\quad(n\ge0),
+\]
+con la convención de que la suma vacía vale $0$. Escribimos $m=\sum_k kp_k$ para la media,
+$\sigma^2=\sum_k k^2p_k-m^2$ para la varianza y
+\[
+f(s)=\sum_{k=0}^K p_ks^k,\qquad 0\le s\le1,
+\]
+para la función generadora de la ley de reproducción.
+\end{definicion}
+
+Para $n$ fijo, $(Z_0,\dots,Z_n)$ depende solo de las $\xi_{j,i}$ con $j<n$ e $i\le K^j$, un número
+finito de variables con valores en un conjunto finito: estamos en el marco de estas notas.
+
+\begin{teorema}\label{teo:gw-generadora}
+La función generadora $f_n(s)=\E s^{Z_n}$ es la iterada $n$-ésima de $f$:
+$f_0(s)=s$ y $f_{n+1}=f_n\circ f=f\circ f_n$.
+\end{teorema}
+
+\begin{proof}
+Condicionamos respecto a la partición $\{Z_n=j\}$, $0\le j\le K^n$. En $\{Z_n=j\}$ la variable
+$Z_{n+1}$ es la suma de las $j$ variables $\xi_{n,1},\dots,\xi_{n,j}$, independientes entre sí y de
+$Z_n$ (que solo depende de las generaciones anteriores), luego
+$\E(s^{Z_{n+1}}\mid Z_n=j)=\prod_{i=1}^j\E s^{\xi_{n,i}}=f(s)^j$. Por la fórmula de la
+probabilidad total,
+\[
+f_{n+1}(s)=\sum_j\PP(Z_n=j)f(s)^j=f_n(f(s)).
+\]
+Por inducción $f_n=f\circ\cdots\circ f$ ($n$ veces), y la composición es asociativa, así que también
+$f_{n+1}=f\circ f_n$.
+\end{proof}
+
+\begin{proposicion}\label{prop:gw-momentos}
+$\E Z_n=m^n$, y
+\[
+\Var Z_n=\begin{cases}\sigma^2m^{n-1}\dfrac{m^n-1}{m-1},& m\ne1,\\[2mm] n\sigma^2,& m=1.\end{cases}
+\]
+\end{proposicion}
+
+\begin{proof}
+Condicionando de nuevo respecto a $\{Z_n=j\}$: $\E(Z_{n+1}\mid Z_n=j)=jm$ y
+$\Var(Z_{n+1}\mid Z_n=j)=j\sigma^2$. La fórmula de la esperanza total da $\E Z_{n+1}=m\E Z_n$, de
+donde $\E Z_n=m^n$. La descomposición de la varianza,
+$\Var Z_{n+1}=\E\Var(Z_{n+1}\mid Z_n)+\Var\E(Z_{n+1}\mid Z_n)$, que se demuestra igual que en la
+Sección~\ref{sec:condicional} desarrollando $\E(Z_{n+1}-\E Z_{n+1})^2$ sobre la partición, da
+\[
+V_{n+1}=\sigma^2m^n+m^2V_n,\qquad V_0=0,
+\]
+para $V_n=\Var Z_n$. Si $m=1$ esto es $V_{n+1}=V_n+\sigma^2$. Si $m\ne1$, la fórmula del enunciado
+vale para $n=1$ y, si vale para $n$,
+\[
+V_{n+1}=\sigma^2m^n\Bigl(1+\frac{m(m^n-1)}{m-1}\Bigr)=\sigma^2m^n\,\frac{m^{n+1}-1}{m-1}.
+\qedhere
+\]
+\end{proof}
+
+La media dice poco sobre el destino de una familia. Con $p_0=\tfrac14$, $p_2=\tfrac34$ la media es
+$\tfrac32$ y crece geométricamente, pero con probabilidad al menos $\tfrac14$ la familia muere en la
+primera generación. La pregunta de Galton tiene una respuesta exacta.
+
+\begin{teorema}[Probabilidad de extinción]\label{teo:extincion}
+Sea $q_n=\PP(Z_n=0)$. La sucesión $(q_n)$ es creciente y converge a la menor solución $q$ de la
+ecuación $f(s)=s$ en $[0,1]$. Si $p_1<1$, entonces $q=1$ si y solo si $m\le1$; si $m>1$, $q<1$.
+\end{teorema}
+
+\begin{proof}
+Por el Teorema~\ref{teo:gw-generadora}, $q_n=f_n(0)$ y $q_{n+1}=f(q_n)$, con $q_0=0$. Como
+$\{Z_n=0\}\subset\{Z_{n+1}=0\}$, la sucesión es creciente; está acotada por $1$, así que converge
+a un número $q$, y por continuidad de $f$, $f(q)=q$. Si $r\in[0,1]$ es otra solución, entonces
+$q_0=0\le r$ y, como $f$ es creciente, $q_n\le r$ implica $q_{n+1}=f(q_n)\le f(r)=r$; luego
+$q\le r$, y $q$ es la menor solución.
+
+Sea $g(s)=f(s)-s$, con $g(1)=0$ y $g'(1)=m-1$. Si existe $k\ge2$ con $p_k>0$, la segunda derivada
+$f''(s)=\sum_{k\ge2}k(k-1)p_ks^{k-2}$ es positiva en $(0,1]$ y $g'$ es estrictamente creciente. Si
+$m\le1$, entonces $g'(s)<g'(1)\le0$ para $s<1$, de modo que $g$ es estrictamente decreciente en
+$[0,1]$ y $g(s)>g(1)=0$ para $s<1$: la única solución es $s=1$ y $q=1$. Si no existe tal $k$,
+entonces $f(s)=p_0+p_1s$ con $p_1<1$, $g(s)=p_0(1-s)$ y de nuevo $q=1$ (aquí $m=p_1\le1$).
+Si $m>1$, $g'(1)>0$ y $g$ es negativa en algún $s_0<1$; si $p_0=0$, entonces $f(0)=0$ y $q=0$;
+si $p_0>0$, entonces $g(0)=p_0>0$, y por el teorema del valor intermedio $g$ se anula en $(0,s_0)$,
+de modo que $q<1$.
+\end{proof}
+
+La demostración es también un algoritmo: iterar $f$ desde $0$. Con $p_0=0.2$, $p_1=0.3$,
+$p_2=0.5$ (media $m=1.3$), las primeras iteraciones dan $q_1=f(0)=0.2$, $q_2=f(0.2)=0.28$ y
+$q_3=f(0.28)=0.3232$: la probabilidad de que el apellido haya desaparecido en la tercera generación es
+casi un tercio. El límite resuelve $0.5s^2-0.7s+0.2=0$, cuyas raíces son $s=1$ y $s=0.4$; luego
+$q=0.4$, y la familia sobrevive para siempre con probabilidad $0.6$ aunque cada portador deje en
+promedio $1.3$ hijos. Para la reproducción binaria $p_0=1-p$, $p_2=p$, la ecuación
+$ps^2-s+1-p=0$ tiene raíces $1$ y $(1-p)/p$, así que $q=\min\{1,(1-p)/p\}$: con $p=\tfrac34$ la
+familia se extingue con probabilidad $\tfrac13$, y se comprueba que $f(\tfrac13)=\tfrac14+\tfrac34\cdot\tfrac19=\tfrac13$.
+
+\subsection{Dos martingalas}
+
+Sea $\D_n$ la partición generada por $(Z_0,\dots,Z_n)$. En cada átomo $D$ de $\D_n$ el valor de
+$Z_n$ está fijo y la generación siguiente se forma con variables independientes de $D$, así que,
+como en la demostración del Teorema~\ref{teo:gw-generadora},
+\[
+\E(Z_{n+1}\mid\D_n)=mZ_n,\qquad \E\bigl(s^{Z_{n+1}}\mid\D_n\bigr)=f(s)^{Z_n}.
+\]
+Se siguen dos martingalas respecto a $(\D_n)$. Si $m>0$, $W_n=Z_n/m^n$ es una martingala de media
+$1$; y $q^{Z_n}$ es una martingala porque $f(q)=q$. La segunda explica el número $q$: por la
+propiedad de martingala $\E q^{Z_n}=q^{Z_0}=q$ para todo $n$, y como $q^{Z_n}$ vale $1$ en
+$\{Z_n=0\}$ y es a lo sumo $q^{\,j}$ en $\{Z_n\ge j\}$, el número $q$ es exactamente la probabilidad
+de que el proceso termine en $0$ en lugar de crecer sin límite. Del mismo modo, si la familia
+empieza con $Z_0=j$ individuos, $\E q^{Z_n}=q^{\,j}$, que es la probabilidad de extinción de $j$
+familias independientes.
+
+Por la Proposición~\ref{prop:gw-momentos}, si $m>1$,
+\[
+\E W_n^2=\frac{\Var Z_n+m^{2n}}{m^{2n}}=1+\frac{\sigma^2(1-m^{-n})}{m(m-1)}\le1+\frac{\sigma^2}{m(m-1)},
+\]
+de modo que la martingala $W_n$ está acotada en $L^2$. El teorema de convergencia de martingalas,
+que ya pertenece a la teoría general (Williams~\cite{williams}, cap.~11), da entonces un límite
+$W=\lim W_n$ con $\E W=1$ y $\Var W=\sigma^2/(m(m-1))$: en caso de supervivencia la población crece
+como $Wm^n$. Que $W>0$ casi seguramente en el evento de supervivencia es el teorema de
+Kesten--Stigum, que exige $\E\,\xi\log\xi<\infty$ y que se cumple siempre con soporte finito.
+
+\subsection{El caso crítico y la progenie total}
+
+Si $m<1$, la progenie total $T=\sum_{n\ge0}Z_n$ tiene media $\sum_n m^n=1/(1-m)$: con
+reproducción binaria y $p=\tfrac13$ una familia tiene en promedio $3$ miembros. Si $m=1$ la familia
+se extingue con probabilidad $1$ y, sin embargo, $\E Z_n=1$ para todo $n$: la masa se concentra en
+pocas familias muy grandes. Kolmogórov demostró que, si $\sigma^2<\infty$,
+\[
+\PP(Z_n>0)\sim\frac{2}{n\sigma^2}\qquad(n\to\infty),
+\]
+y en consecuencia $\E(Z_n\mid Z_n>0)=1/\PP(Z_n>0)\sim n\sigma^2/2$. Para la reproducción binaria con
+$p=\tfrac12$ se tiene $\sigma^2=1$, y la recurrencia $q_{n+1}=\tfrac12+\tfrac12q_n^2$ se puede
+iterar a mano: $n\,\PP(Z_n>0)$ vale $1.39$ en $n=10$, $1.88$ en $n=100$ y $1.98$ en $n=1000$,
+acercándose a $2$. La demostración, que compara $1/(1-f_n(0))$ con una suma telescópica usando el
+desarrollo de Taylor de $f$ en $1$, está en Athreya y Ney~\cite{athreyaney}, §I.9.
+
+%=====================================================================
+\section{La caminata aleatoria ramificada}\label{sec:brw}
+%=====================================================================
+
+Demos ahora una posición a cada individuo. Cada partícula del proceso de Galton--Watson nace
+desplazada respecto a su madre por un paso aleatorio $X$, independiente de todo lo demás. Las
+posiciones de la generación $n$ forman una nube que se mueve y se reproduce; la pregunta central de
+la teoría, expuesta en el curso de Saint-Flour de Zhan Shi~\cite{shi}, es dónde está la partícula
+más a la izquierda.
+
+\begin{definicion}
+Sea $(Z_n)$ un proceso de Galton--Watson y sea $X$ una variable con valores en un conjunto finito
+de $\R$. Etiquetamos a los individuos con palabras $u$ (el individuo $u i$ es el $i$-ésimo hijo de
+$u$, y $|u|$ es la generación de $u$), y asignamos a cada individuo $u\ne\varnothing$ un paso
+$X_u$, con todas las $X_u$ independientes, con la ley de $X$ e independientes de la reproducción.
+La posición de $u$ es $V(u)=\sum_{\varnothing\ne v\preceq u}X_v$, la suma de los pasos a lo largo de
+su línea de ascendencia. La \emph{caminata aleatoria ramificada} es la nube $\{V(u):|u|=n\}$, y su
+\emph{mínimo} en la generación $n$ es $M_n=\min_{|u|=n}V(u)$ (con $M_n=+\infty$ si $Z_n=0$).
+\end{definicion}
+
+\begin{lema}[Muchos a uno]\label{lem:muchosauno}
+Sea $S_n=X_1+\dots+X_n$ una caminata aleatoria con pasos independientes con la ley de $X$. Para toda
+función $g$,
+\[
+\E\sum_{|u|=n}g(V(u))=m^n\,\E g(S_n).
+\]
+\end{lema}
+
+\begin{proof}
+Por inducción en $n$; para $n=0$ ambos lados valen $g(0)$. Condicionamos respecto a la partición
+generada por la generación $n$: la reproducción y las posiciones hasta la generación $n$. En cada
+átomo, cada individuo $u$ con $|u|=n$ tiene $\xi_u$ hijos y cada hijo está en $V(u)+X_{ui}$, con
+$\xi_u$ y los $X_{ui}$ independientes del átomo y entre sí. Luego
+\[
+\E\Bigl(\sum_{|v|=n+1}g(V(v))\Bigm|\text{generación }n\Bigr)=\sum_{|u|=n}m\,h(V(u)),\qquad
+h(x)=\E g(x+X).
+\]
+Tomando esperanza y aplicando la hipótesis de inducción a $h$,
+$\E\sum_{|v|=n+1}g(V(v))=m\cdot m^n\E h(S_n)=m^{n+1}\E g(S_n+X_{n+1})=m^{n+1}\E g(S_{n+1})$.
+\end{proof}
+
+El lema dice que, en promedio, la nube se comporta como $m^n$ caminatas aleatorias independientes,
+aunque las partículas estén muy correlacionadas por sus ancestros comunes. Con
+$g(x)=e^{-\theta x}$ se obtiene la \emph{función log-Laplace}
+\[
+\psi(\theta)=\log\E\sum_{|u|=1}e^{-\theta V(u)}=\log m+\log\E e^{-\theta X},
+\qquad
+\E\sum_{|u|=n}e^{-\theta V(u)}=e^{n\psi(\theta)}.
+\]
+
+\begin{proposicion}[Martingala aditiva]
+Para cada $\theta\in\R$, $W_n(\theta)=\sum_{|u|=n}e^{-\theta V(u)-n\psi(\theta)}$ es una martingala de
+media $1$ respecto a la filtración de las generaciones.
+\end{proposicion}
+
+\begin{proof}
+En cada átomo de la partición de la generación $n$, como en la demostración del
+Lema~\ref{lem:muchosauno},
+$\E\bigl(\sum_{|v|=n+1}e^{-\theta V(v)}\mid\text{generación }n\bigr)=\sum_{|u|=n}e^{-\theta V(u)}\,m\,\E e^{-\theta X}=e^{\psi(\theta)}\sum_{|u|=n}e^{-\theta V(u)}$.
+Dividiendo por $e^{(n+1)\psi(\theta)}$ queda la propiedad de martingala.
+\end{proof}
+
+Con $\theta=0$ es la martingala $Z_n/m^n$ de la sección anterior. La cota de primer momento para el
+mínimo es inmediata y, sorprendentemente, exacta.
+
+\begin{teorema}[Cota de primer momento]\label{teo:brw-cota}
+Sea $\gamma=-\inf_{\theta>0}\psi(\theta)/\theta$. Para todo $a<\gamma$ existe $c>0$ con
+$\PP(M_n\le an)\le e^{-cn}$; en particular $\liminf_n M_n/n\ge\gamma$ casi seguramente.
+\end{teorema}
+
+\begin{proof}
+Si $a<\gamma$ existe $\theta>0$ con $a<-\psi(\theta)/\theta$, es decir, con
+$c:=-(\theta a+\psi(\theta))>0$. El evento $\{M_n\le an\}$ es el evento de que alguna partícula de
+la generación $n$ esté en $(-\infty,an]$, y en él $\sum_{|u|=n}e^{-\theta V(u)}\ge e^{-\theta an}$.
+Por la desigualdad de Markov y el lema,
+\[
+\PP(M_n\le an)\le\PP\Bigl(\sum_{|u|=n}e^{-\theta V(u)}\ge e^{-\theta an}\Bigr)\le e^{\theta an}e^{n\psi(\theta)}=e^{-cn}.
+\]
+Como $\sum_ne^{-cn}<\infty$, el lema de Borel--Cantelli (que es el paso, ahora sí, a un espacio
+infinito) da $M_n>an$ para todo $n$ grande, casi seguramente.
+\end{proof}
+
+Biggins~\cite{biggins} demostró en 1977 (con Hammersley y Kingman para el caso de tiempos de vida
+continuos) que la cota es la verdad: en el evento de supervivencia, $M_n/n\to\gamma$ casi
+seguramente. La corrección de segundo orden es uno de los resultados centrales del libro de Shi:
+en el caso frontera, normalizado para que $\psi(1)=\psi'(1)=0$, Hu y Shi~\cite{hushi} y
+Addario-Berry y Reed~\cite{addarioreed} demostraron que $M_n=\tfrac32\log n+O_{\PP}(1)$, y
+Aïdékon~\cite{aidekon} que $M_n-\tfrac32\log n$ converge en ley a una variable de Gumbel desplazada
+por el logaritmo de un límite de martingala: la misma ley de Gumbel que gobierna los máximos de
+variables independientes aparece, con un factor $\tfrac32$ en lugar de $\tfrac12$, en una nube
+fuertemente correlacionada.
+
+Un ejemplo hace concreto el número $\gamma$. Sea la reproducción binaria ($\xi=2$) y sea
+$X\in\{0,1\}$ con $\PP(X=0)=\tfrac14$. Entonces
+$\psi(\theta)=\log2+\log\bigl(\tfrac14+\tfrac34e^{-\theta}\bigr)=\log\bigl(\tfrac12+\tfrac32e^{-\theta}\bigr)$,
+que es negativa para $\theta>\log3$. La función $-\psi(\theta)/\theta$ alcanza su máximo en
+$\theta^*\approx2.553$, y $\gamma\approx0.189$: aunque hay $2^n$ partículas, la más a la izquierda
+avanza a velocidad $0.189$. La razón de que $\gamma>0$ se ve sin cálculo: la partícula está en $0$
+en la generación $n$ solo si existe una línea de ascendencia con todos los pasos iguales a $0$, y
+el número de tales líneas es un proceso de Galton--Watson con reproducción binomial de parámetros
+$2$ y $\tfrac14$, de media $\tfrac12<1$; por la Proposición~\ref{prop:gw-momentos} y la desigualdad de
+Markov, $\PP(M_n=0)\le2^{-n}$. Si en cambio $\PP(X=0)=\tfrac12$, ese proceso es crítico, sobrevive
+$n$ generaciones con probabilidad del orden de $4/n$ (aquí $\sigma^2=\tfrac12$), y $\gamma=0$: en efecto,
+$\psi(\theta)=\log(1+e^{-\theta})>0$ para todo $\theta$ y $\inf_{\theta>0}\psi(\theta)/\theta=0$.
+
+%=====================================================================
 \section{Epílogo: cadenas de Markov}
 %=====================================================================
 
@@ -603,13 +857,25 @@ demostraciones completas, está en \texttt{Cadenas\_de\_Markov.pdf}. La caminata
 absorbentes de la Sección~\ref{sec:ruina} es el primer ejemplo de esas notas: la probabilidad de
 ruina es una función armónica y la duración media es una fila de la matriz fundamental.
 
-\section*{Referencias}
-\begin{enumerate}[label={[\arabic*]}]
-\item A.~N.~Shiryaev, \emph{Probability-1}, 3.\textsuperscript{a} ed., Graduate Texts in Mathematics 95,
+\begin{thebibliography}{99}
+\bibitem{shiryaev} A.~N.~Shiryaev, \emph{Probability-1}, 3.\textsuperscript{a} ed., Graduate Texts in Mathematics 95,
 Springer, 2016. Capítulo~1, §§8--12.
-\item W.~Feller, \emph{An Introduction to Probability Theory and Its Applications}, vol.~I, 3.\textsuperscript{a}
-ed., Wiley, 1968. Capítulos~III y XIV.
-\item D.~Williams, \emph{Probability with Martingales}, Cambridge University Press, 1991. Capítulos~9--10.
-\end{enumerate}
+\bibitem{feller} W.~Feller, \emph{An Introduction to Probability Theory and Its Applications}, vol.~I, 3.\textsuperscript{a}
+ed., Wiley, 1968. Capítulos~III, XII y XIV.
+\bibitem{williams} D.~Williams, \emph{Probability with Martingales}, Cambridge University Press, 1991. Capítulos~0, 9--11.
+\bibitem{athreyaney} K.~B.~Athreya y P.~E.~Ney, \emph{Branching Processes}, Springer, 1972. Capítulo~I.
+\bibitem{shi} Z.~Shi, \emph{Branching Random Walks}, École d'Été de Probabilités de Saint-Flour XLII (2012),
+Lecture Notes in Mathematics 2151, Springer, 2015.
+\bibitem{biggins} J.~D.~Biggins, Chernoff's theorem in the branching random walk, \emph{J. Appl. Probab.}
+\textbf{14} (1977), 630--636.
+\bibitem{hushi} Y.~Hu y Z.~Shi, Minimal position and critical martingale convergence in branching random walks,
+and directed polymers on disordered trees, \emph{Ann. Probab.} \textbf{37} (2009), 742--789.
+\bibitem{addarioreed} L.~Addario-Berry y B.~Reed, Minima in branching random walks, \emph{Ann. Probab.}
+\textbf{37} (2009), 1044--1079.
+\bibitem{aidekon} E.~Aïdékon, Convergence in law of the minimum of a branching random walk, \emph{Ann. Probab.}
+\textbf{41} (2013), 1362--1426.
+\bibitem{lyonsperes} R.~Lyons y Y.~Peres, \emph{Probability on Trees and Networks}, Cambridge University Press, 2016.
+Capítulos~5 y 12.
+\end{thebibliography}
 
 \end{document}
