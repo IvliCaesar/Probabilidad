@@ -8,7 +8,8 @@
 \usepackage{enumitem}
 \usepackage{booktabs}
 \usepackage{tikz}
-\usetikzlibrary{arrows.meta,positioning}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\usepackage[most]{tcolorbox}
 \usepackage{pgfplots}
 \pgfplotsset{compat=1.18}
 \usepgfplotslibrary{fillbetween}
@@ -48,6 +49,12 @@
 \newcommand{\B}{\mathcal{B}}
 \newcommand{\dd}{\,d}
 
+% Recuadros biográficos
+\newtcolorbox{personaje}[1]{enhanced, breakable, colback=ocre!5, colframe=ocre!75!black,
+  boxrule=0.5pt, arc=2pt, left=6pt, right=6pt, top=4pt, bottom=4pt,
+  fonttitle=\bfseries\small, coltitle=white, colbacktitle=ocre!75!black, title={#1},
+  fontupper=\small, before skip=10pt, after skip=10pt}
+
 % Paleta y estilo de las figuras
 \definecolor{azul}{RGB}{31,78,140}
 \definecolor{rojo}{RGB}{178,46,46}
@@ -84,14 +91,20 @@ generadora, momentos de las leyes clásicas). Después salimos de los espacios f
 distribución en general, su caracterización y la transformada inversa, la clasificación de las leyes
 en discretas, absolutamente continuas y singulares (la escalera de Cantor), las variables absolutamente
 continuas y sus leyes clásicas, transformaciones, densidades conjuntas y convolución, y las funciones
-características con la caracterización y el teorema de continuidad de Lévy. Terminamos con la ley de
+características con la caracterización y el teorema de continuidad de Lévy. Reunimos después los problemas
+clásicos de variables aleatorias (Newton y Pepys, el encuentro, la vara rota, la paradoja de Bertrand,
+la paradoja de la inspección, la secretaria, las patadas de caballo de Bortkiewicz). Siguen la ley de
 los grandes números (Bernoulli, Chebyshev, Markov, Glivenko--Cantelli), el teorema central del límite
 (De Moivre--Laplace demostrado con Stirling, el caso general con funciones características), el
-teorema de Poisson con la cota de Le Cam y la estimación de $p$. La palabra \emph{elemental} se refiere
+teorema de Poisson con la cota de Le Cam y la estimación de $p$. Terminamos en la puerta de la
+estadística inferencial: las leyes ji cuadrada y $t$ de Student, el teorema de Fisher sobre la media y la
+varianza muestrales, los intervalos y pruebas exactos para muestras normales y la prueba ji cuadrada de
+Pearson. Los recuadros recuerdan a quienes crearon estas ideas. La palabra \emph{elemental} se refiere
 a los métodos y no a la dificultad. Enunciamos sin demostración los resultados que requieren la teoría
 de la medida (la existencia de la medida de longitud, la unicidad de una ley dada su función de
-distribución, la descomposición de Lebesgue y la derivación bajo el signo integral) y los dos teoremas
-de Lévy; todo lo demás se demuestra.
+distribución, la descomposición de Lebesgue, la derivación bajo el signo integral, la convergencia dominada y el
+cambio de variable en $\R^n$), los dos teoremas de Lévy y el teorema límite general de Pearson; todo lo
+demás se demuestra.
 \end{abstract}
 
 \tableofcontents
@@ -101,9 +114,23 @@ de Lévy; todo lo demás se demuestra.
 \section{Conteo y la fórmula de Stirling}
 %=====================================================================
 
-En un espacio finito con resultados equiprobables, calcular probabilidades es contar. Reunimos
-aquí las herramientas combinatorias y la estimación analítica fina que usaremos en el teorema
-local de De Moivre--Laplace: la fórmula de Stirling.
+La probabilidad empezó como el arte de contar casos en los juegos de azar. Si los resultados de un
+experimento son equiprobables, la probabilidad de un evento es el cociente entre los casos favorables y
+los posibles, y calcularla es contar. Contar bien es difícil: los errores típicos consisten en contar
+dos veces el mismo caso o en suponer equiprobables casos que no lo son. Reunimos aquí las herramientas
+combinatorias y la estimación analítica que permite pasar de los conteos exactos a sus aproximaciones
+cuando los números son grandes: la fórmula de Stirling, que está detrás del teorema de De Moivre--Laplace
+y, por lo tanto, de la aparición de la campana de Gauss.
+
+\begin{personaje}{Abraham de Moivre (1667--1754) y James Stirling (1692--1770)}
+De Moivre, hugonote francés, emigró a Londres tras la revocación del Edicto de Nantes (1685) y vivió de
+dar clases particulares y de resolver problemas de juego en los cafés. Amigo de Newton, publicó
+\emph{The Doctrine of Chances} (1718), el primer gran tratado de probabilidad en inglés. Al estudiar la
+binomial con $n$ grande encontró que $n!$ es aproximadamente $C\sqrt n\,(n/e)^n$; Stirling, matemático
+escocés, mostró en su \emph{Methodus Differentialis} (1730) que $C=\sqrt{2\pi}$. Con esta fórmula De
+Moivre obtuvo en 1733 la aproximación normal de la binomial, la primera versión del teorema central del
+límite.
+\end{personaje}
 
 \subsection{Principios de conteo}
 
@@ -257,6 +284,23 @@ mujeres); $\sum_k\binom nk^2=\binom{2n}n$ (Vandermonde con $m=n=r$); $k\binom nk
 %=====================================================================
 \section{El modelo probabilístico de un experimento con un número finito de resultados}
 %=====================================================================
+
+Para razonar con certeza sobre lo incierto necesitamos un modelo: una lista de los resultados posibles
+del experimento, una familia de eventos de los que tiene sentido preguntar si ocurrieron, y una
+asignación de probabilidades que respete las reglas de las frecuencias (no negativas, total $1$,
+aditivas para eventos incompatibles). En esta sección construimos ese modelo cuando los resultados son
+finitos. La estructura de los eventos resulta equivalente a una partición del espacio, y esa
+equivalencia es la que, más adelante, da sentido a ``la información contenida en una variable
+aleatoria''. La regla de inclusión--exclusión resuelve los problemas en que los eventos se traslapan.
+
+\begin{personaje}{Blaise Pascal (1623--1662) y Pierre de Fermat (1601--1665)}
+En 1654 el caballero de Méré, jugador y hombre de mundo, planteó a Pascal el \emph{problema de los
+puntos}: cómo repartir justamente lo apostado si un juego se interrumpe antes de terminar. En una
+correspondencia de ese verano, Pascal y Fermat lo resolvieron por dos caminos, Pascal con el triángulo
+aritmético y Fermat enumerando los casos posibles. Es el acta de nacimiento de la teoría de la
+probabilidad. Christiaan Huygens, que supo del intercambio en París, escribió el primer tratado impreso,
+\emph{De ratiociniis in ludo aleae} (1657).
+\end{personaje}
 
 \subsection{Espacio muestral, álgebras y particiones}
 
@@ -447,6 +491,22 @@ $r-2\binom r2+3\binom r3$, que vale $0,1,0,0$ para $r=0,1,2,3$.
 \section{Algunos modelos y distribuciones clásicos}
 %=====================================================================
 
+Unos pocos modelos explican una variedad sorprendente de fenómenos: lanzar una moneda $n$ veces (la
+binomial), extraer bolas de una urna con o sin reemplazo (la multinomial y la hipergeométrica), repartir
+partículas en celdas (las estadísticas de la física), esperar el primer éxito (la geométrica). Una
+encuesta es una urna, un control de calidad es una urna, un gas de fotones es un reparto en celdas. En
+esta sección calculamos sus leyes y sus relaciones; los momentos vendrán en la
+Sección~\ref{sec:momentos-clasicos}.
+
+\begin{personaje}{Satyendra Nath Bose (1894--1974)}
+En 1924 Bose, profesor en Daca, envió a Einstein una derivación de la ley de radiación de Planck que
+contaba los fotones como partículas \emph{indistinguibles}, es decir, con el modelo de ocupación de la
+Subsección~\ref{sec:ocupacion}. Einstein la tradujo al alemán, la publicó y la extendió a los átomos;
+así nació la estadística de Bose--Einstein. En 1926 Fermi y Dirac añadieron la restricción de a lo más
+una partícula por celda. La elección del modelo equiprobable correcto resultó ser una ley de la
+naturaleza.
+\end{personaje}
+
 \subsection{Distribución binomial}
 Se lanza $n$ veces una moneda con probabilidad $p$ de águila. El espacio es
 $\Omega=\{0,1\}^n$ y $p(\omega)=p^{\sum\omega_i}q^{n-\sum\omega_i}$, con $q=1-p$. Esta es
@@ -509,7 +569,7 @@ $h=\binom nk\dfrac{(M_1)_k\,(M-M_1)_{n-k}}{(M)_n}$, y cada uno de los $n$ factor
 numerador dividido entre el correspondiente del denominador tiende a $p$ o a $q$.
 \end{proof}
 
-\subsection{Estadísticas de ocupación}
+\subsection{Estadísticas de ocupación}\label{sec:ocupacion}
 Se colocan $n$ partículas en $M$ celdas. Hay tres modelos clásicos de la física, que corresponden
 a los esquemas de la Proposición~\ref{prop:esquemas}:
 \begin{center}
@@ -618,6 +678,24 @@ Poisson que se obtiene con Maxwell--Boltzmann.
 %=====================================================================
 \section{Probabilidad condicional e independencia}
 %=====================================================================
+
+La información cambia las probabilidades. Un resultado positivo en una prueba médica, una puerta abierta
+por el conductor de un concurso o un águila en el primer volado obligan a revisar lo que creíamos. La
+probabilidad condicional es la regla para hacerlo, y la fórmula de Bayes la regla para invertir el sentido
+de la inferencia: de la probabilidad de los datos dada una hipótesis a la probabilidad de la hipótesis dados
+los datos. La independencia es el caso en que la información no cambia nada; es la hipótesis que hace
+posible repetir un experimento, y con ella construimos los espacios producto. Los ejemplos de esta sección
+(Simpson, Monty Hall, la prueba diagnóstica) muestran que la intuición falla con frecuencia, y que el
+cálculo cuidadoso es la única defensa.
+
+\begin{personaje}{Thomas Bayes (c.\ 1701--1761) y Pierre-Simon Laplace (1749--1827)}
+Bayes, ministro presbiteriano de Tunbridge Wells, dejó entre sus papeles un ensayo sobre cómo inferir la
+probabilidad de un evento a partir de sus frecuencias observadas; su amigo Richard Price lo presentó en
+la Royal Society en 1763. Laplace, sin conocerlo, formuló en 1774 el principio general de la probabilidad
+de las causas y lo aplicó a la astronomía, la demografía y los juicios. Su \emph{Théorie analytique des
+probabilités} (1812) reunió la teoría de su tiempo, y en el \emph{Essai philosophique} (1814) escribió que
+la teoría de la probabilidad no es en el fondo sino el sentido común reducido al cálculo.
+\end{personaje}
 
 \subsection{Probabilidad condicional}
 
@@ -889,6 +967,11 @@ geométrica $\sum_{j\ge0}(1-p_k-p_7)^jp_k$.)
 
 \subsection{El problema de Monty Hall}\label{sec:monty}
 
+El problema toma su nombre del conductor del concurso televisivo \emph{Let's Make a Deal}. Steve Selvin lo
+planteó en 1975 en \emph{The American Statistician}, y se volvió célebre en 1990, cuando Marilyn vos Savant
+publicó en su columna de la revista \emph{Parade} que convenía cambiar de puerta; miles de lectores, muchos
+con doctorado, le escribieron para decirle que se equivocaba.
+
 Un premio está detrás de una de tres puertas, elegida al azar. El concursante elige la puerta $1$. El
 conductor, que sabe dónde está el premio, abre una de las otras dos puertas que no lo tenga; si ambas
 están vacías, elige al azar entre ellas. Supongamos que abre la puerta $3$. ¿Le conviene al concursante
@@ -1079,6 +1162,23 @@ Ambas desigualdades equivalen a $\PP(A\cap B)>\PP(A)\PP(B)$.
 %=====================================================================
 \section{Variables aleatorias y sus propiedades}
 %=====================================================================
+
+Casi nunca interesa el resultado completo de un experimento, sino un número que depende de él: la
+ganancia de un jugador, el número de águilas, el número de urnas vacías, el tiempo de espera. Una variable
+aleatoria es ese número, y su ley resume todo lo que importa de ella. Dos números describen una ley de
+manera gruesa pero muy útil: la esperanza, su centro de masa, y la varianza, su dispersión. La linealidad
+de la esperanza resuelve problemas de conteo que parecen intratables, y las desigualdades de Markov y
+Chebyshev convierten la varianza en cotas de probabilidad. Con ellas demostraremos la ley de los grandes
+números.
+
+\begin{personaje}{Pafnuti Lvóvich Chebyshev (1821--1894)}
+Profesor en San Petersburgo, Chebyshev fundó la escuela rusa de probabilidad, de la que salieron Markov y
+Lyapunov. En 1867 publicó la desigualdad que lleva su nombre (encontrada antes por Bienaymé, en 1853) y la
+usó para demostrar la ley de los grandes números para variables independientes con varianzas acotadas, con
+una demostración de unas cuantas líneas. Insistió en que los teoremas límite debían demostrarse con
+desigualdades exactas y no sólo con aproximaciones, un estándar que su escuela impuso al resto de la
+disciplina.
+\end{personaje}
 
 \subsection{Variables aleatorias y el álgebra que generan}
 
@@ -1420,7 +1520,7 @@ producto de polinomios: la Proposición~\ref{prop:convolucion} es la regla para 
 coeficientes.
 \end{ejemplo}
 
-\subsection{Media y varianza de las leyes clásicas}
+\subsection{Media y varianza de las leyes clásicas}\label{sec:momentos-clasicos}
 
 Calculamos los momentos de las leyes de la Sección~3 con los tres métodos de esta sección: la
 definición, las indicadoras y la función generadora. Las dos últimas leyes toman una infinidad numerable
@@ -1640,6 +1740,16 @@ aditividad finita por la numerable. La función de distribución, que en los esp
 escalera, se vuelve el objeto central: determina la ley de cualquier variable, se caracteriza por tres
 propiedades elementales y permite clasificar las leyes en discretas, absolutamente continuas y
 singulares.
+
+\begin{personaje}{Andréi Nikoláyevich Kolmogórov (1903--1987)}
+Durante dos siglos la probabilidad careció de fundamentos precisos: Hilbert la incluyó en 1900 en su
+sexto problema, el de axiomatizar la física. Kolmogórov los dio en 1933 en \emph{Grundbegriffe der
+Wahrscheinlichkeitsrechnung}: un espacio de probabilidad es un espacio de medida de masa total $1$, los
+eventos forman una $\sigma$-álgebra, las variables aleatorias son funciones medibles y la esperanza es la
+integral de Lebesgue. Con ello la probabilidad se volvió una rama de las matemáticas. Kolmogórov hizo
+además contribuciones fundamentales a la turbulencia, los sistemas dinámicos, la teoría de la
+información y la complejidad algorítmica.
+\end{personaje}
 
 \subsection{Espacios de probabilidad generales}
 
@@ -1907,6 +2017,14 @@ La parte discreta es fácil de aislar: $a\,F_d(x)$ es la suma de los saltos de $
 requiere la teoría de la medida. La ley del semáforo es mixta, con $a=b=\frac12$, $c=0$. El ejemplo
 estándar de ley singular es el siguiente.
 
+\begin{personaje}{Georg Cantor (1845--1918) y Henri Lebesgue (1875--1941)}
+Cantor, creador de la teoría de conjuntos, describió en 1883 el conjunto que lleva su nombre: no numerable,
+de longitud cero, sin intervalos. Lebesgue construyó en su tesis (1902) la medida y la integral que permiten
+asignar longitud a conjuntos así y separar, en una función de distribución, la parte con densidad de la parte
+singular. Sin la integral de Lebesgue no habría teorema de convergencia dominada, ni espacio de
+probabilidad general.
+\end{personaje}
+
 \begin{ejemplo}[La escalera de Cantor]\label{ej:cantor}
 Sean $\eps_1,\eps_2,\dots$ los dígitos binarios de una uniforme (Ejemplo~\ref{ej:digitos}) y
 \[
@@ -2121,6 +2239,14 @@ horas es $e^{-1.5}\approx0.223$. Si ya lleva $500$ horas encendido, la probabili
 $1\,000$ es $e^{-1}\approx0.368$, la misma que para un foco nuevo. Un foco usado que sigue funcionando
 vale lo mismo que uno nuevo; para piezas que se desgastan el modelo exponencial es inadecuado.
 \end{ejemplo}
+
+\begin{personaje}{Carl Friedrich Gauss (1777--1855)}
+En 1801 el asteroide Ceres se perdió tras el Sol después de unas pocas semanas de observación. Gauss, con
+veinticuatro años, calculó su órbita con un método nuevo, y Ceres reapareció donde había predicho. En la
+\emph{Theoria motus corporum coelestium} (1809) justificó ese método, los mínimos cuadrados, suponiendo que
+los errores de observación siguen la ley $e^{-h^2x^2}$, que desde entonces lleva su nombre. Laplace dio poco
+después la otra justificación: la ley normal aparece como límite de sumas de muchos errores pequeños.
+\end{personaje}
 
 \begin{proposicion}[Normal]\label{prop:normal}
 La función $\varphi(x)=\frac1{\sqrt{2\pi}}e^{-x^2/2}$ es una densidad. La variable $Z$ con densidad
@@ -2521,7 +2647,18 @@ cualquiera que sea $F$.
 La función generadora $G_\xi(s)=\E s^\xi$ sólo sirve para variables con valores enteros no negativos, y la
 función generadora de momentos $\E e^{t\xi}$ puede ser infinita para todo $t\ne0$ (la ley de Cauchy, la de
 Pareto). La función característica reemplaza $e^{t\xi}$ por $e^{it\xi}$, que tiene módulo $1$, y existe
-siempre.
+siempre. Transforma la convolución de leyes en el producto de funciones, y la convergencia de leyes en la
+convergencia puntual de funciones. Con ella, el teorema central del límite y la ley de Poisson se reducen a
+calcular un límite de la forma $(1+z/n)^n$.
+
+\begin{personaje}{Paul Lévy (1886--1971)}
+Profesor de la École Polytechnique desde 1920, Lévy llegó a la probabilidad casi por accidente, al
+preparar unas conferencias sobre el cálculo de errores. En su \emph{Calcul des probabilités} (1925) hizo de
+la función característica la herramienta central de la teoría: demostró que determina la ley y que su
+convergencia equivale a la convergencia en distribución. Después estudió las leyes estables, los procesos
+con incrementos independientes y el movimiento browniano, con una intuición geométrica que sus
+contemporáneos tardaron décadas en formalizar.
+\end{personaje}
 
 \begin{definicion}
 La \emph{función característica} de $\xi$ es $\phi_\xi(t)=\E e^{it\xi}=\E\cos(t\xi)+i\,\E\sin(t\xi)$,
@@ -2775,13 +2912,223 @@ independientes. En cambio, $|\psi(1)|=2>1$, lo cual contradice la Proposición~\
 \end{solucion}
 
 %=====================================================================
+\section{Problemas clásicos de variables aleatorias}\label{sec:problemas}
+%=====================================================================
+
+Buena parte de la teoría de la probabilidad nació de problemas concretos, planteados por jugadores,
+naturalistas o lectores de revistas, cuyas respuestas contradecían la intuición. Reunimos aquí algunos
+de los más célebres. Cada uno se resuelve con las herramientas de las secciones anteriores, y cada
+uno deja una lección que reaparece en la estadística: la probabilidad de un evento depende del
+mecanismo aleatorio que lo produce, y ese mecanismo hay que especificarlo antes de calcular.
+
+\begin{personaje}{Georges-Louis Leclerc, conde de Buffon (1707--1788) y Joseph Bertrand (1822--1900)}
+Buffon, naturalista y director del Jardín del Rey en París, presentó en 1733 el problema de la aguja
+(Ejemplo~\ref{ej:buffon}) y lo publicó en 1777 en su \emph{Essai d'arithmétique morale}: es el primer
+problema de probabilidad geométrica, el primero en que la ley de una variable continua se escribe como
+una integral. Un siglo después, Bertrand, secretario perpetuo de la Academia de Ciencias, mostró en su
+\emph{Calcul des probabilités} (1889) que la expresión ``una cuerda al azar'' admite varias respuestas
+correctas e incompatibles. Su paradoja fue uno de los motivos para buscar una axiomatización de la
+probabilidad, que Kolmogorov dio en 1933.
+\end{personaje}
+
+\subsection{El problema de Newton y Pepys}
+
+En 1693 el cronista Samuel Pepys le preguntó a Isaac Newton cuál de tres apuestas era más favorable:
+al menos un seis al lanzar $6$ dados, al menos dos seises con $12$ dados, o al menos tres con $18$.
+Pepys sospechaba que la tercera. Con $S_k\sim$ binomial$(6k,\frac16)$, las probabilidades son
+\[
+\PP(S_1\ge1)=1-\Big(\frac56\Big)^6\approx0.665,\qquad
+\PP(S_2\ge2)\approx0.619,\qquad
+\PP(S_3\ge3)\approx0.597,
+\]
+y Newton le contestó que la primera. La sucesión $\PP(S_k\ge k)$ decrece hacia $\frac12$: la media de
+$S_k$ es exactamente $k$, y por el teorema central del límite $\PP(S_k\ge k)=\PP\big((S_k-k)/\sqrt{5k/6}\ge0\big)\to\frac12$.
+El exceso sobre $\frac12$ es del orden del átomo $\PP(S_k=k)$, que decrece como $1/\sqrt k$ por el
+teorema local.
+
+\subsection{El problema del encuentro}
+
+Dos amigos quedan de verse entre las $12{:}00$ y la $13{:}00$; cada uno llega en un instante uniforme,
+independiente del otro, espera $15$ minutos y se va. Con $X,Y$ uniformes en $(0,60)$, el par $(X,Y)$ es
+uniforme en el cuadrado, por la Proposición~\ref{prop:indep-densidad}, y se encuentran si y sólo si
+$|X-Y|\le15$. El complemento son dos triángulos de catetos $45$ (Figura~\ref{fig:encuentro}), así que
+\[
+\PP(\text{se encuentran})=1-\frac{45^2}{60^2}=\frac7{16}\approx0.44 .
+\]
+Para que se encuentren con probabilidad $\frac12$ cada uno debe esperar $t$ minutos con
+$(1-\frac t{60})^2=\frac12$, es decir, $t=60(1-1/\sqrt2)\approx17.6$ minutos.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=0.055]
+\fill[azul!18] (0,0) -- (15,0) -- (60,45) -- (60,60) -- (45,60) -- (0,15) -- cycle;
+\draw[gris, line width=0.6pt] (0,0) rectangle (60,60);
+\draw[azul, line width=1pt] (15,0) -- (60,45) (0,15) -- (45,60);
+\draw[gris, dashed, line width=0.5pt] (0,0) -- (60,60);
+\foreach \x in {0,15,30,45,60} {\node[below, font=\footnotesize] at (\x,0) {$\x$}; \node[left, font=\footnotesize] at (0,\x) {$\x$};}
+\node[font=\small] at (30,-9) {$X$};
+\node[font=\small] at (-11,30) {$Y$};
+\node[font=\small, azul!70!black] at (36,26) {$|X-Y|\le15$};
+\end{tikzpicture}
+\caption{El problema del encuentro. La franja sombreada tiene área $60^2-45^2$; los dos triángulos
+blancos corresponden a llegadas separadas por más de $15$ minutos.}
+\label{fig:encuentro}
+\end{figure}
+
+\subsection{La vara rota}
+
+Una vara de longitud $1$ se rompe en dos puntos $X,Y$ uniformes e independientes. ¿Con qué probabilidad
+los tres pedazos forman un triángulo? Tres longitudes que suman $1$ forman un triángulo si y sólo si
+cada una es menor que $\frac12$ (desigualdad del triángulo). En el evento $\{X<Y\}$, de probabilidad
+$\frac12$, los pedazos son $X$, $Y-X$ y $1-Y$, y las condiciones $X<\frac12$, $Y-X<\frac12$, $Y>\frac12$
+definen el triángulo de vértices $(0,\frac12)$, $(\frac12,\frac12)$, $(\frac12,1)$, de área $\frac18$. Por
+simetría, lo mismo vale en $\{Y<X\}$, y la probabilidad es $\frac14$.
+
+Si en cambio se rompe primero la vara en un punto uniforme y luego el pedazo \emph{más largo} en un
+punto uniforme, la probabilidad cambia: con el primer corte en $u<\frac12$, el pedazo largo mide $1-u$ y
+los pedazos son $u$, $Y-u$ y $1-Y$, con el segundo corte $Y$ uniforme en $(u,1)$; forman un triángulo si y
+sólo si $Y\in(\frac12,u+\frac12)$, lo que ocurre con probabilidad $\frac{u}{1-u}$. Así,
+$\PP=2\int_0^{1/2}\frac u{1-u}\dd u=2\ln2-1\approx0.386$. Dos procedimientos razonables para ``romper la
+vara al azar'' dan respuestas distintas.
+
+\subsection{La paradoja de Bertrand}
+
+Se traza ``una cuerda al azar'' en un círculo de radio $1$. ¿Con qué probabilidad es más larga que el lado
+$\sqrt3$ del triángulo equilátero inscrito? Una cuerda a distancia $d$ del centro mide $2\sqrt{1-d^2}$,
+y es más larga que $\sqrt3$ si y sólo si $d<\frac12$. Bertrand dio tres respuestas.
+\begin{enumerate}[label=(\alph*)]
+\item \emph{Extremos uniformes.} Fijamos un extremo y elegimos el otro uniforme en la circunferencia. La
+cuerda es larga si el segundo extremo cae en el arco opuesto de $120^\circ$: probabilidad $\frac13$.
+\item \emph{Radio y distancia uniformes.} Elegimos una dirección y, sobre ese radio, la distancia $d$
+uniforme en $(0,1)$: probabilidad $\PP(d<\frac12)=\frac12$.
+\item \emph{Punto medio uniforme en el disco.} La cuerda queda determinada por su punto medio; si éste es
+uniforme en el disco, $d<\frac12$ ocurre con probabilidad igual a la razón de áreas, $\frac14$.
+\end{enumerate}
+Las tres respuestas son correctas para tres leyes distintas de la variable $d$: en (a), $d=\cos(\Theta/2)$
+con $\Theta$ uniforme en $(0,\pi)$; en (b), $d$ es uniforme; en (c), $\PP(d\le r)=r^2$. ``Al azar'' no es
+una ley de probabilidad. La elección de la ley es parte del modelo, como en el problema de Monty Hall,
+donde la respuesta dependía del comportamiento del conductor.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=1.6]
+\draw[gris, line width=0.8pt] (0,0) circle (1);
+\draw[gris!70, line width=0.6pt] (90:1) -- (210:1) -- (330:1) -- cycle;
+\draw[gris, dashed, line width=0.5pt] (0,0) circle (0.5);
+\fill[azul] (0,0) circle (0.9pt);
+\draw[azul, line width=1.1pt] (100:1) -- (-25:1);
+\coordinate (M) at ($ (100:1)!0.5!(-25:1) $);
+\draw[rojo, line width=0.8pt] (0,0) -- (M);
+\fill[rojo] (M) circle (1pt);
+\node[font=\footnotesize, rojo] at ($ (0,0)!0.5!(M) + (-0.05,-0.13) $) {$d$};
+\node[font=\footnotesize, gris] at (0.5,-0.15) {$\tfrac12$};
+\end{tikzpicture}
+\caption{Una cuerda a distancia $d$ del centro es más larga que el lado del triángulo inscrito si y sólo
+si su punto medio está en el disco de radio $\frac12$. Las tres respuestas de Bertrand corresponden a
+tres leyes distintas de $d$.}
+\label{fig:bertrand}
+\end{figure}
+
+\subsection{Cuántas uniformes hacen falta para pasar de $1$}
+
+Se suman uniformes independientes en $(0,1)$ hasta que la suma pasa de $1$. Sea $N$ el número de sumandos.
+Mostramos que $\E N=e$.
+
+Sea $S_n=U_1+\dots+U_n$. Por inducción, $\PP(S_n\le t)=\frac{t^n}{n!}$ para $0\le t\le1$: para $n=1$ es la
+uniforme, y si vale para $n-1$, la convolución da
+$\PP(S_n\le t)=\int_0^t\PP(S_{n-1}\le t-x)\dd x=\int_0^t\frac{(t-x)^{n-1}}{(n-1)!}\dd x=\frac{t^n}{n!}$. Como
+$\{N>n\}=\{S_n\le1\}$, la fórmula de la cola da
+\[
+\E N=\sum_{n\ge0}\PP(N>n)=\sum_{n\ge0}\frac1{n!}=e\approx2.718 .
+\]
+Una simulación de este experimento es, entonces, un método de Monte Carlo para calcular $e$.
+
+\subsection{La distancia entre dos puntos al azar}
+
+Si $U,V$ son uniformes independientes en $(0,1)$,
+$\E|U-V|=2\int_0^1\int_0^x(x-y)\dd y\dd x=2\int_0^1\frac{x^2}2\dd x=\frac13$. La ley de $|U-V|$ es la del
+problema del encuentro: $\PP(|U-V|>t)=(1-t)^2$, y la fórmula de la cola da otra vez
+$\int_0^1(1-t)^2\dd t=\frac13$. Dos puntos al azar en un segmento están, en promedio, a un tercio de su
+longitud.
+
+\subsection{La paradoja de la inspección}
+
+Los autobuses de una ruta pasan, en promedio, cada $10$ minutos. ¿Cuánto espera en promedio un pasajero
+que llega a la parada en un instante al azar? Si los autobuses pasan exactamente cada $10$ minutos,
+$5$ minutos. Pero supongamos que los intervalos entre autobuses valen $5$ o $15$ minutos, con
+probabilidad $\frac12$ cada uno, independientemente. La media de los intervalos sigue siendo $10$. Sin
+embargo, a lo largo de un día, los intervalos largos ocupan $\frac{15}{5+15}=\frac34$ del tiempo, de modo que
+un pasajero que llega al azar cae en un intervalo largo con probabilidad $\frac34$, y dentro de él espera
+en promedio la mitad. Su espera media es
+\[
+\tfrac14\cdot2.5+\tfrac34\cdot7.5=6.25\ \text{minutos}.
+\]
+En general, si los intervalos tienen media $m=\E X$ y segundo momento $\E X^2$, un instante al azar cae en
+un intervalo de longitud media $\E X^2/\E X$, mayor que $m$ en $\Var X/m$, y la espera media es
+$\E X^2/(2\E X)$. Los intervalos largos se muestrean con más frecuencia porque son largos (muestreo
+\emph{sesgado por longitud}). Con intervalos exponenciales de media $10$, $\E X^2=200$ y la espera media
+es $10$ minutos, igual a la media de los intervalos: es la falta de memoria de la exponencial. La misma
+paradoja explica por qué el tamaño promedio del grupo al que pertenece un estudiante es mayor que el
+tamaño promedio de los grupos.
+
+\subsection{El problema de la secretaria}
+
+Se entrevista a $n$ candidatos en orden aleatorio (las $n!$ permutaciones de sus calidades son
+equiprobables). Tras cada entrevista se decide de inmediato contratar o rechazar, sin vuelta atrás, y
+sólo se conoce el orden relativo de los candidatos vistos. Se quiere contratar al mejor de todos.
+Consideramos la estrategia: rechazar a los primeros $r-1$ candidatos y después contratar al primero que
+sea mejor que todos los anteriores.
+
+\begin{proposicion}
+Con esta estrategia, la probabilidad de contratar al mejor es
+$p_n(r)=\frac{r-1}n\sum_{k=r}^n\frac1{k-1}$ para $2\le r\le n$. Si $r/n\to x\in(0,1)$, entonces
+$p_n(r)\to x\ln\frac1x$, cuyo máximo es $\frac1e\approx0.368$, en $x=\frac1e$.
+\end{proposicion}
+
+\begin{proof}
+El mejor está en la posición $k$ con probabilidad $\frac1n$. Si $k<r$, se pierde. Si $k\ge r$, la estrategia
+lo contrata si y sólo si ningún candidato entre las posiciones $r$ y $k-1$ supera a todos los anteriores,
+es decir, si el mejor de los primeros $k-1$ está entre los primeros $r-1$. Por simetría, esto ocurre con
+probabilidad $\frac{r-1}{k-1}$. Sumando sobre $k$ se obtiene $p_n(r)$. Si $r/n\to x$,
+$\sum_{k=r}^n\frac1{k-1}\to\ln\frac1x$ por comparación con $\int_x^1\frac{dt}t$.
+\end{proof}
+
+Con $n=10$ el óptimo es $r=4$ (rechazar a tres), con probabilidad $0.399$. Aunque $n$ sea enorme, la
+probabilidad de elegir al mejor no tiende a $0$: con un millón de candidatos sigue siendo cercana a
+$37\%$. Se puede demostrar que ninguna otra estrategia lo hace mejor. El problema se popularizó en la
+columna de Martin Gardner en \emph{Scientific American} en 1960.
+
+\subsection{La ley de los accidentes raros}
+
+\begin{ejemplo}[Las patadas de caballo de Bortkiewicz]\label{ej:bortkiewicz}
+En 1898 Ladislaus Bortkiewicz contó las muertes por patada de caballo en $10$ cuerpos del ejército
+prusiano durante $20$ años: $200$ observaciones de ``un cuerpo en un año''. Hubo $109$ con $0$ muertes, $65$
+con $1$, $22$ con $2$, $3$ con $3$ y $1$ con $4$; en total $122$ muertes, una media de $0.61$. La ley de
+Poisson$(0.61)$ predice $200\,e^{-0.61}0.61^k/k!$ observaciones con $k$ muertes: $108.7$, $66.3$, $20.2$, $4.1$ y
+$0.6$. Cada soldado tiene una probabilidad minúscula de morir así, y hay muchos soldados: es el régimen
+del teorema de Poisson (Teorema~\ref{teo:poisson}). Bortkiewicz llamó a este fenómeno la \emph{ley de los
+números pequeños}. En la Sección~\ref{sec:inferencia} medimos el ajuste con la prueba ji cuadrada.
+\end{ejemplo}
+
+%=====================================================================
 \section{La ley de los grandes números}\label{sec:bern1}
 %=====================================================================
 
 En el esquema de Bernoulli, $\xi_1,\dots,\xi_n$ son independientes con $\PP(\xi_i=1)=p$,
 $\PP(\xi_i=0)=q=1-p$, y $S_n=\xi_1+\dots+\xi_n$. La frecuencia relativa $S_n/n$ es una variable
-aleatoria; la ley de los grandes números dice que se concentra alrededor de $p$. La única herramienta
-será la desigualdad de Chebyshev.
+aleatoria; la ley de los grandes números dice que se concentra alrededor de $p$. Es el teorema que
+conecta el modelo con la experiencia: la probabilidad de un evento, que en el modelo es un número
+asignado, se manifiesta como la frecuencia con que ocurre en repeticiones independientes. Sobre él
+descansan los seguros, las encuestas, la simulación y la estadística. La única herramienta será la
+desigualdad de Chebyshev.
+
+\begin{personaje}{Jacob Bernoulli (1655--1705)}
+Bernoulli, profesor en Basilea y el primero de una dinastía de matemáticos, dedicó unos veinte años a la
+pregunta de si la frecuencia observada de un evento permite conocer su probabilidad. Su respuesta, el
+\emph{teorema áureo}, apareció en el \emph{Ars Conjectandi}, publicado en 1713 por su sobrino Nicolaus, ocho
+años después de su muerte. Su demostración era una cota explícita, y le permitió calcular cuántas
+observaciones bastan para conocer una probabilidad con una precisión dada.
+\end{personaje}
 
 \subsection{La ley de Bernoulli}
 
@@ -3069,6 +3416,17 @@ con normalización $\ln n$ en lugar de $n$.
 
 La ley de los grandes números dice que $S_n-n\mu$ es pequeño frente a $n$. El teorema central del
 límite dice de qué tamaño es: del orden de $\sqrt n$, y con una forma universal, la campana de Gauss.
+La universalidad es lo notable: lanzar monedas, sumar errores de redondeo o acumular reclamos de seguros
+produce, en la escala correcta, la misma ley. Por eso la normal aparece en las mediciones físicas, en las
+estaturas y en los errores de las encuestas, y por eso los intervalos de confianza se calculan con $1.96$.
+
+\begin{personaje}{De Moivre, Laplace, Lyapunov, Lindeberg y Pólya}
+De Moivre obtuvo en 1733 la aproximación normal de la binomial con $p=\frac12$, y Laplace la extendió en 1812 a
+todo $p$ y a sumas de errores. La primera demostración rigurosa para sumas independientes generales se debe
+a Aleksandr Lyapunov (1901), alumno de Chebyshev, con funciones características. Jarl Lindeberg dio en 1922
+la condición casi óptima que lleva su nombre, y George Pólya acuñó en 1920 la expresión \emph{teorema central
+del límite} (\emph{zentraler Grenzwertsatz}), por el papel central que tiene en la teoría.
+\end{personaje}
 Como en la Sección~\ref{sec:continuas}, $Z$ es una variable normal estándar, con densidad
 $\varphi(x)=\frac1{\sqrt{2\pi}}e^{-x^2/2}$ y función de distribución $\Phi(x)=\int_{-\infty}^x\varphi$; recordemos
 que $\E Z=0$ y $\E Z^2=1$.
@@ -3396,7 +3754,17 @@ como $\sqrt n$.
 \subsection{Teorema de Poisson}\label{sec:poisson}
 
 Si $p=p_n\to0$ con $np_n\to\lambda$, la aproximación normal falla (pues $npq$ permanece acotado)
-y aparece otra ley límite.
+y aparece otra ley límite. Es la ley de los eventos raros: muchos individuos, cada uno con una probabilidad
+pequeña, como las erratas de un libro, los accidentes en una carretera o las patadas de caballo del
+Ejemplo~\ref{ej:bortkiewicz}.
+
+\begin{personaje}{Siméon Denis Poisson (1781--1840)}
+Alumno de Laplace y Lagrange en la École Polytechnique, Poisson trabajó en mecánica, electricidad y teoría
+del calor. La ley que lleva su nombre aparece en sus \emph{Recherches sur la probabilité des jugements en
+matière criminelle et en matière civile} (1837), como límite de la binomial, en un estudio sobre la
+frecuencia de los errores de los jurados. Pasó casi inadvertida hasta que Bortkiewicz mostró en 1898 cuán
+bien describía los datos de eventos raros.
+\end{personaje}
 
 \begin{definicion}
 La distancia de variación total entre dos leyes sobre $\Z_{\ge0}$ es
@@ -3494,8 +3862,12 @@ teorema local.
 \section{Estimación de la probabilidad de éxito}\label{sec:estim}
 %=====================================================================
 
-Ahora $p$ es desconocido. Observamos $\omega\in\{0,1\}^n$ y queremos estimar $p$. Escribimos
-$\PP_p,\E_p$ para indicar la dependencia en el parámetro.
+Hasta aquí la ley era conocida y calculábamos probabilidades de los datos. La estadística invierte la
+pregunta: los datos son conocidos y la ley no. ¿Qué proporción de votantes apoya a un candidato? ¿Con qué
+frecuencia produce efectos adversos un medicamento? Ahora $p$ es desconocido. Observamos
+$\omega\in\{0,1\}^n$ y queremos estimar $p$, con una medida de la precisión. Escribimos $\PP_p,\E_p$ para
+indicar la dependencia en el parámetro. La ley de los grandes números garantiza que la frecuencia se acerca
+a $p$, y el teorema central del límite dice cuánto.
 
 \begin{definicion}
 Un \emph{estimador} es una función $T:\{0,1\}^n\to\R$. Es \emph{insesgado} si $\E_pT=p$ para
@@ -3614,6 +3986,377 @@ $(0,1)$, mientras que $1/p\to\infty$ cuando $p\to0$. Con $n$ observaciones de Be
 estiman sin sesgo los polinomios de grado $\le n$.
 \end{solucion}
 
+%=====================================================================
+\section{Hacia la estadística inferencial: ji cuadrada y $t$ de Student}\label{sec:inferencia}
+%=====================================================================
+
+En la sección anterior el parámetro desconocido era una sola probabilidad $p$, y la varianza $pq$ quedaba
+acotada por $\frac14$. En la mayoría de los problemas prácticos se mide una cantidad continua (un
+rendimiento, una dosis, una longitud) cuya media $\mu$ y cuya varianza $\sigma^2$ son ambas desconocidas,
+y la muestra es pequeña. Si se reemplaza $\sigma$ por la desviación muestral $S$ en el intervalo
+$\bar X\pm1.96\,\sigma/\sqrt n$, el nivel real queda por debajo del $95\%$ anunciado, porque $S$ también
+fluctúa. Gosset encontró en 1908 la ley exacta del cociente $\sqrt n(\bar X-\mu)/S$ para muestras
+normales; Pearson había encontrado en 1900 la ley límite de la estadística que mide la discrepancia entre
+frecuencias observadas y esperadas. Ambas leyes, la $t$ de Student y la ji cuadrada, se construyen con
+la normal, la Gamma y las funciones de distribución de la Sección~\ref{sec:continuas}, y son la base de
+la estadística inferencial clásica.
+
+\begin{personaje}{William Sealy Gosset, ``Student'' (1876--1937)}
+Químico de formación, Gosset entró en 1899 a la cervecería Guinness de Dublín, que buscaba métodos
+científicos para elegir variedades de cebada y controlar la levadura. Sus experimentos tenían muestras de
+cuatro o diez observaciones, demasiado pequeñas para la teoría de muestras grandes de la época. En 1908
+publicó en \emph{Biometrika} ``The probable error of a mean'' con el seudónimo \emph{Student}, porque
+Guinness no permitía a sus empleados publicar con su nombre. Ahí obtuvo la ley de $t$, la verificó con
+simulaciones hechas a mano con datos de estaturas de criminales y la aplicó a los datos de Cushny y
+Peebles sobre somníferos (Ejemplo~\ref{ej:sueno}).
+\end{personaje}
+
+\subsection{La muestra normal}
+
+Sean $X_1,\dots,X_n$ independientes con la misma ley, media $\mu$ y varianza $\sigma^2$. La \emph{media
+muestral} y la \emph{varianza muestral} son
+\[
+\bar X=\frac1n\sum_{i=1}^nX_i,\qquad S^2=\frac1{n-1}\sum_{i=1}^n(X_i-\bar X)^2 .
+\]
+
+\begin{proposicion}\label{prop:insesgado-S2}
+$\E\bar X=\mu$, $\Var\bar X=\sigma^2/n$ y $\E S^2=\sigma^2$.
+\end{proposicion}
+
+\begin{proof}
+Lo primero es la linealidad y el Teorema~\ref{teo:indep-producto}. Para lo segundo,
+$\sum_i(X_i-\bar X)^2=\sum_i(X_i-\mu)^2-n(\bar X-\mu)^2$, cuya esperanza es $n\sigma^2-n\cdot\frac{\sigma^2}n=(n-1)\sigma^2$.
+\end{proof}
+
+El divisor $n-1$ corrige que las desviaciones se midan respecto a $\bar X$, que está más cerca de los
+datos que $\mu$: el mínimo de $a\mapsto\sum(X_i-a)^2$ se alcanza en $a=\bar X$.
+
+\subsection{La ley ji cuadrada}
+
+\begin{lema}[Suma de Gammas y la función beta]\label{lem:beta}
+Si $\xi\sim\mathrm{Gamma}(a,\lambda)$ y $\eta\sim\mathrm{Gamma}(b,\lambda)$ son independientes, entonces
+$\xi+\eta\sim\mathrm{Gamma}(a+b,\lambda)$. Además,
+\[
+B(a,b):=\int_0^1x^{a-1}(1-x)^{b-1}\dd x=\frac{\Gamma(a)\Gamma(b)}{\Gamma(a+b)}.
+\]
+\end{lema}
+
+\begin{proof}
+Sea $f_a(x)=\lambda^ax^{a-1}e^{-\lambda x}/\Gamma(a)$ para $x>0$. Por la
+Proposición~\ref{prop:convolucion-densidades}, para $z>0$ la densidad de $\xi+\eta$ es
+\[
+(f_a*f_b)(z)=\frac{\lambda^{a+b}e^{-\lambda z}}{\Gamma(a)\Gamma(b)}\int_0^zx^{a-1}(z-x)^{b-1}\dd x
+=\frac{\lambda^{a+b}B(a,b)}{\Gamma(a)\Gamma(b)}\,z^{a+b-1}e^{-\lambda z},
+\]
+con el cambio $x=zy$. Es una constante por la densidad $\mathrm{Gamma}(a+b,\lambda)$ sin normalizar. Como
+ambas son densidades, la constante es la correcta, y comparando,
+$\frac{\lambda^{a+b}B(a,b)}{\Gamma(a)\Gamma(b)}=\frac{\lambda^{a+b}}{\Gamma(a+b)}$.
+\end{proof}
+
+\begin{definicion}
+Si $Z_1,\dots,Z_k$ son normales estándar independientes, la ley de $Z_1^2+\dots+Z_k^2$ es la \emph{ji
+cuadrada con $k$ grados de libertad}, $\chi^2_k$.
+\end{definicion}
+
+\begin{proposicion}\label{prop:chi2}
+$\chi^2_k=\mathrm{Gamma}(\frac k2,\frac12)$, con densidad
+\[
+f_k(v)=\frac{1}{2^{k/2}\Gamma(k/2)}\,v^{k/2-1}e^{-v/2},\qquad v>0,
+\]
+media $k$ y varianza $2k$. Si $V\sim\chi^2_k$ y $k>2$, entonces $\E\frac1V=\frac1{k-2}$.
+\end{proposicion}
+
+\begin{proof}
+$Z_i^2\sim\mathrm{Gamma}(\frac12,\frac12)$ por el Ejemplo~\ref{ej:chi1}; los $Z_i^2$ son independientes, y el
+Lema~\ref{lem:beta}, por inducción, da la primera afirmación. La media y la varianza son las de la
+Proposición~\ref{prop:gamma}: $\frac{k/2}{1/2}=k$ y $\frac{k/2}{1/4}=2k$. Finalmente,
+$\E\frac1V=\int_0^\infty\frac1vf_k(v)\dd v=\frac{2^{k/2-1}\Gamma(k/2-1)}{2^{k/2}\Gamma(k/2)}=\frac{1}{2(k/2-1)}=\frac1{k-2}$.
+\end{proof}
+
+Con $k=2$, la $\chi^2_2$ es la exponencial de media $2$. Si $k$ es grande, $\chi^2_k$ es una suma de $k$
+variables independientes con media $1$ y varianza $2$, y por el Teorema~\ref{teo:tcl-general}
+$(\chi^2_k-k)/\sqrt{2k}$ es aproximadamente normal estándar (Figura~\ref{fig:chi2-t}). Por ejemplo,
+$\PP(\chi^2_{100}>130)\approx1-\Phi(2.12)\approx0.017$, contra el valor exacto $0.024$: la cola derecha de la ji
+cuadrada es más pesada que la normal.
+
+\subsection{El teorema de Fisher}
+
+\begin{teorema}[Helmert, Fisher]\label{teo:fisher}
+Si $X_1,\dots,X_n$ son independientes con ley $N(\mu,\sigma^2)$, entonces
+\begin{enumerate}[label=(\alph*)]
+\item $\bar X\sim N(\mu,\sigma^2/n)$;
+\item $(n-1)S^2/\sigma^2\sim\chi^2_{n-1}$;
+\item $\bar X$ y $S^2$ son independientes.
+\end{enumerate}
+\end{teorema}
+
+\begin{proof}
+Sea $Z_i=(X_i-\mu)/\sigma$, de modo que $Z=(Z_1,\dots,Z_n)$ tiene densidad
+$(2\pi)^{-n/2}e^{-|z|^2/2}$, con $|z|^2=z_1^2+\dots+z_n^2$. Sea $Q$ una matriz ortogonal de $n\times n$ cuya
+primera fila es $(\frac1{\sqrt n},\dots,\frac1{\sqrt n})$; existe, pues todo vector unitario se completa a
+una base ortonormal (Gram--Schmidt). Por la fórmula de cambio de variable en $\R^n$, con $|\det Q|=1$ y
+$|Q^{-1}y|=|y|$, el vector $Y=QZ$ tiene densidad $(2\pi)^{-n/2}e^{-|y|^2/2}=\prod_i\varphi(y_i)$: sus
+coordenadas son normales estándar independientes. Ahora,
+\[
+Y_1=\frac{Z_1+\dots+Z_n}{\sqrt n}=\sqrt n\,\bar Z,\qquad
+\sum_{i=2}^nY_i^2=|Y|^2-Y_1^2=|Z|^2-n\bar Z^2=\sum_{i=1}^n(Z_i-\bar Z)^2 .
+\]
+Así, $\bar Z=Y_1/\sqrt n\sim N(0,\frac1n)$, $\sum(Z_i-\bar Z)^2=Y_2^2+\dots+Y_n^2\sim\chi^2_{n-1}$, y ambas
+son funciones de bloques disjuntos de coordenadas independientes, luego independientes. Como
+$\bar X=\mu+\sigma\bar Z$ y $(n-1)S^2/\sigma^2=\sum(Z_i-\bar Z)^2$, se obtienen (a), (b) y (c).
+\end{proof}
+
+La demostración explica los grados de libertad: $(Z_i-\bar Z)_i$ es la proyección ortogonal de $Z$ sobre el
+hiperplano $\sum z_i=0$, de dimensión $n-1$, y la ley de $Z$ es invariante bajo rotaciones. Se pierde un
+grado de libertad por estimar $\mu$. La independencia de $\bar X$ y $S^2$ caracteriza, de hecho, a la ley
+normal (teorema de Geary), y es falsa para cualquier otra ley: con volados, por ejemplo, $\bar X\in\{0,1\}$
+fuerza $S^2=0$.
+
+\begin{personaje}{Karl Pearson (1857--1936) y Ronald A.\ Fisher (1890--1962)}
+Pearson, profesor del University College de Londres, fundó con Weldon y Galton la revista
+\emph{Biometrika} (1901) y, con ella, la estadística matemática como disciplina. En 1900 propuso la prueba
+ji cuadrada de bondad de ajuste. Fisher, genetista y estadístico, demostró con el argumento geométrico de
+rotaciones que Gosset no había podido completar la ley exacta de $t$, introdujo los grados de libertad,
+corrigió a Pearson en el caso de parámetros estimados y escribió \emph{Statistical Methods for Research
+Workers} (1925), que difundió la prueba $t$, el análisis de varianza y el valor $p$ en las ciencias
+experimentales. Pearson y Fisher sostuvieron una polémica que duró décadas.
+\end{personaje}
+
+\subsection{La ley $t$ de Student}
+
+\begin{definicion}
+Si $Z\sim N(0,1)$ y $V\sim\chi^2_k$ son independientes, la ley de $T=Z/\sqrt{V/k}$ es la \emph{$t$ de Student
+con $k$ grados de libertad}, $t_k$.
+\end{definicion}
+
+\begin{teorema}\label{teo:t-densidad}
+La ley $t_k$ tiene densidad
+\[
+g_k(t)=\frac{\Gamma\big(\frac{k+1}2\big)}{\sqrt{k\pi}\,\Gamma\big(\frac k2\big)}\Big(1+\frac{t^2}k\Big)^{-\frac{k+1}2},\qquad t\in\R .
+\]
+Es simétrica; $\E|T|^r<\infty$ si y sólo si $r<k$; $\Var T=\frac k{k-2}$ si $k>2$; con $k=1$ es la ley de Cauchy; y
+$T$ converge en distribución a la normal estándar cuando $k\to\infty$.
+\end{teorema}
+
+\begin{proof}
+Por la independencia, condicionando en $V=v$,
+\[
+\PP(T\le t)=\int_0^\infty\Phi\big(t\sqrt{v/k}\big)f_k(v)\dd v .
+\] Derivando bajo el signo integral, lo cual se
+justifica porque la derivada del integrando está acotada por $\sqrt{v/k}\,f_k(v)/\sqrt{2\pi}$, que es
+integrable,
+\[
+g_k(t)=\int_0^\infty\sqrt{\frac vk}\,\varphi\Big(t\sqrt{\frac vk}\Big)f_k(v)\dd v
+=\frac{1}{\sqrt{2\pi k}\,2^{k/2}\Gamma(k/2)}\int_0^\infty v^{\frac{k+1}2-1}e^{-cv}\dd v,\qquad c=\frac12\Big(1+\frac{t^2}k\Big).
+\]
+La última integral es $\Gamma(\frac{k+1}2)c^{-(k+1)/2}$, y al simplificar las potencias de $2$ resulta la fórmula.
+Con $k=1$, $\Gamma(1)/(\sqrt\pi\,\Gamma(\frac12))=\frac1\pi$ y $g_1(t)=\frac1{\pi(1+t^2)}$. La densidad se comporta
+como $|t|^{-(k+1)}$ en infinito, de donde la condición sobre los momentos. Para $k>2$, por la independencia y la
+Proposición~\ref{prop:chi2}, $\E T^2=k\,\E Z^2\,\E\frac1V=\frac k{k-2}$.
+
+Para el límite, la desigualdad de Bernoulli da $(1+\frac{t^2}k)^{(k+1)/2}\ge1+\frac{k+1}{2k}t^2\ge1+\frac{t^2}2$, así que
+las funciones $h_k(t)=(1+\frac{t^2}k)^{-(k+1)/2}$ están acotadas por la función integrable
+$(1+\frac{t^2}2)^{-1}$, y $h_k(t)\to e^{-t^2/2}$ para cada $t$. Por convergencia dominada,
+$\int h_k\to\sqrt{2\pi}$; como $g_k=h_k/\int h_k$, se tiene $g_k\to\varphi$ puntualmente y, otra vez por convergencia
+dominada, $\int_{-\infty}^xg_k\to\Phi(x)$ para todo $x$.
+\end{proof}
+
+\begin{corolario}[Student]\label{cor:student}
+Si $X_1,\dots,X_n$ son independientes con ley $N(\mu,\sigma^2)$, entonces
+\[
+\frac{\sqrt n\,(\bar X-\mu)}{S}\sim t_{n-1}.
+\]
+\end{corolario}
+
+\begin{proof}
+Con $Z=\sqrt n(\bar X-\mu)/\sigma$ y $V=(n-1)S^2/\sigma^2$, independientes por el Teorema~\ref{teo:fisher},
+$Z/\sqrt{V/(n-1)}=\sqrt n(\bar X-\mu)/S$, y $\sigma$ se cancela.
+\end{proof}
+
+El cociente no depende de $\sigma$: es una \emph{cantidad pivotal}, cuya ley se conoce aunque los
+parámetros no. Ésta es la idea que permite construir intervalos y pruebas exactos.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[mitad, title={\small densidades $t_k$ y la normal}, xmin=-4.5, xmax=4.5, ymin=0, ymax=0.43,
+  xtick={-4,-2,0,2,4}, ytick={0,0.1,0.2,0.3,0.4}, yticklabel style={/pgf/number format/fixed}]
+\addplot[ocre, domain=-4.5:4.5, samples=160] {1/(pi*(1+x^2))};
+\addlegendentry{$k=1$}
+\addplot[verde, domain=-4.5:4.5, samples=160] {0.36755*(1+x^2/3)^(-2)};
+\addlegendentry{$k=3$}
+\addplot[azul, domain=-4.5:4.5, samples=160] {0.38911*(1+x^2/10)^(-5.5)};
+\addlegendentry{$k=10$}
+\addplot[rojo, dashed, domain=-4.5:4.5, samples=160] {exp(-x^2/2)/sqrt(2*pi)};
+\addlegendentry{$N(0,1)$}
+\end{axis}
+\end{tikzpicture}\hfill
+\begin{tikzpicture}
+\begin{axis}[mitad, title={\small densidades $\chi^2_k$}, xmin=0, xmax=16, ymin=0, ymax=0.52,
+  xtick={0,4,8,12,16}, ytick={0,0.1,...,0.5}, yticklabel style={/pgf/number format/fixed}]
+\addplot[ocre, domain=0.05:16, samples=200] {exp(-x/2)/sqrt(2*pi*x)};
+\addlegendentry{$k=1$}
+\addplot[verde, domain=0:16, samples=160] {exp(-x/2)/2};
+\addlegendentry{$k=2$}
+\addplot[azul, domain=0:16, samples=160] {x*exp(-x/2)/4};
+\addlegendentry{$k=4$}
+\addplot[rojo, domain=0:16, samples=160] {x^3*exp(-x/2)/96};
+\addlegendentry{$k=8$}
+\end{axis}
+\end{tikzpicture}
+\caption{A la izquierda, la $t$ de Student tiene colas más pesadas que la normal y se acerca a ella cuando
+crecen los grados de libertad; con $k=1$ es la ley de Cauchy. A la derecha, la ji cuadrada tiene media
+$k$ y se vuelve más simétrica al crecer $k$.}
+\label{fig:chi2-t}
+\end{figure}
+
+\subsection{Intervalos de confianza y pruebas}
+
+Escribimos $t_k(\alpha)$ para el número con $\PP(T>t_k(\alpha))=\alpha$, $T\sim t_k$, y $\chi^2_k(\alpha)$ para el
+número con $\PP(V>\chi^2_k(\alpha))=\alpha$, $V\sim\chi^2_k$. Algunos valores: $t_9(0.025)=2.262$,
+$t_{30}(0.025)=2.042$, $t_{100}(0.025)=1.984$, que se acercan a $1.960$; y $\chi^2_9(0.975)=2.700$,
+$\chi^2_9(0.025)=19.02$.
+
+\begin{proposicion}\label{prop:ic-normal}
+Sea $X_1,\dots,X_n$ una muestra $N(\mu,\sigma^2)$, con $\mu$ y $\sigma$ desconocidos, y $0<\alpha<1$. Sean $c=t_{n-1}(\frac\alpha2)$,
+$a=\chi^2_{n-1}(1-\frac\alpha2)$ y $b=\chi^2_{n-1}(\frac\alpha2)$. Entonces, para todo $n\ge2$ y todos $\mu,\sigma$,
+\[
+\PP\Big(\bar X-\frac{cS}{\sqrt n}\le\mu\le\bar X+\frac{cS}{\sqrt n}\Big)=1-\alpha,
+\qquad
+\PP\Big(\frac{(n-1)S^2}{b}\le\sigma^2\le\frac{(n-1)S^2}{a}\Big)=1-\alpha .
+\]
+\end{proposicion}
+
+\begin{proof}
+El primer evento es $\{|\sqrt n(\bar X-\mu)/S|\le c\}$, de probabilidad $1-\alpha$ por el
+Corolario~\ref{cor:student} y la simetría de $t_{n-1}$. El segundo es
+$\{a\le(n-1)S^2/\sigma^2\le b\}$, y se aplica el
+Teorema~\ref{teo:fisher}(b).
+\end{proof}
+
+A diferencia de los intervalos para $p$ de la Proposición~\ref{prop:IC}, estos niveles son exactos para
+toda $n$, no sólo asintóticos. La hipótesis de normalidad es la que lo permite; para muestras grandes el
+Teorema~\ref{teo:tcl-general} hace que el intervalo $t$ sea aproximadamente válido para otras leyes.
+
+Una \emph{prueba de hipótesis} decide, a partir de los datos, si rechazar una hipótesis $H_0$ sobre el
+parámetro. La prueba $t$ de $H_0:\mu=\mu_0$ calcula $t_{\mathrm{obs}}=\sqrt n(\bar X-\mu_0)/S$ y rechaza al nivel $\alpha$ si
+$|t_{\mathrm{obs}}|>t_{n-1}(\frac\alpha2)$; bajo $H_0$, esto ocurre con probabilidad exactamente $\alpha$. El
+\emph{valor $p$} es $\PP(|T|\ge|t_{\mathrm{obs}}|)$ con $T\sim t_{n-1}$: la probabilidad, si $H_0$ fuera cierta,
+de una discrepancia al menos tan grande como la observada. Rechazar $H_0$ al nivel $\alpha$ equivale a
+$p\le\alpha$, y también a que $\mu_0$ quede fuera del intervalo de confianza de nivel $1-\alpha$.
+
+\begin{ejemplo}[Los datos de Student]\label{ej:sueno}
+Cushny y Peebles midieron en 1904 las horas de sueño adicionales que producían dos somníferos en los mismos
+diez pacientes. Las diferencias entre ambos fármacos, paciente por paciente, fueron
+\[
+1.2,\ 2.4,\ 1.3,\ 1.3,\ 0.0,\ 1.0,\ 1.8,\ 0.8,\ 4.6,\ 1.4 .
+\]
+Así, $\bar X=1.58$, $S=1.23$ y $S/\sqrt{10}=0.389$. Suponiendo diferencias normales, el intervalo de
+confianza de $95\%$ para la diferencia media $\mu$ es $1.58\pm2.262\cdot0.389=[0.70,\,2.46]$ horas. Con $1.96$
+en lugar de $2.262$ se obtendría $[0.82,\,2.34]$, un intervalo $13\%$ más corto, cuyo nivel real es menor
+que $95\%$. Para $H_0:\mu=0$ (los fármacos son igual de eficaces), $t_{\mathrm{obs}}=1.58/0.389=4.06$ con $9$
+grados de libertad, y el valor $p$ es $0.0028$: la evidencia en contra de $H_0$ es fuerte. El intervalo
+de $95\%$ para la varianza es $[9S^2/19.02,\,9S^2/2.700]=[0.72,\,5.04]$: con diez datos la varianza queda mal
+determinada, y su intervalo abarca un factor de siete.
+\end{ejemplo}
+
+\subsection{La prueba ji cuadrada de Pearson}
+
+Un experimento tiene $r$ resultados posibles con probabilidades $p_1,\dots,p_r$ bajo una hipótesis $H_0$. En
+$n$ repeticiones independientes se observan las frecuencias $N_1,\dots,N_r$, con ley multinomial. Pearson
+propuso medir la discrepancia con
+\[
+X^2=\sum_{j=1}^r\frac{(N_j-np_j)^2}{np_j}.
+\]
+
+\begin{proposicion}\label{prop:pearson}
+Bajo $H_0$, $\E X^2=r-1$. Si $r=2$, $X^2$ converge en distribución a $\chi^2_1$.
+\end{proposicion}
+
+\begin{proof}
+Cada $N_j$ es binomial$(n,p_j)$, así que $\E(N_j-np_j)^2=np_j(1-p_j)$ y $\E X^2=\sum_j(1-p_j)=r-1$. Si $r=2$,
+$N_2-np_2=-(N_1-np_1)$ y
+\[
+X^2=(N_1-np_1)^2\Big(\frac1{np_1}+\frac1{np_2}\Big)=\Big(\frac{N_1-np_1}{\sqrt{np_1p_2}}\Big)^2 .
+\]
+Por el teorema integral de De Moivre--Laplace, $\PP(X^2\le c)\to\PP(|Z|\le\sqrt c)=\PP(Z^2\le c)$.
+\end{proof}
+
+\begin{teorema}[Pearson, sin demostración]\label{teo:pearson}
+Bajo $H_0$, $X^2$ converge en distribución a $\chi^2_{r-1}$ cuando $n\to\infty$. Si las $p_j$ dependen de $s$
+parámetros estimados por máxima verosimilitud a partir de los mismos datos, el límite es
+$\chi^2_{r-1-s}$ (Fisher).
+\end{teorema}
+
+La demostración general sigue la de la Proposición~\ref{prop:pearson}: por el teorema central del límite
+multivariado, el vector $\big((N_j-np_j)/\sqrt{np_j}\big)_j$ es aproximadamente gaussiano, concentrado en un
+hiperplano de dimensión $r-1$ (pues $\sum_j(N_j-np_j)=0$), y su norma al cuadrado es una ji cuadrada con
+$r-1$ grados de libertad, como en el Teorema~\ref{teo:fisher}. La prueba rechaza $H_0$ al nivel $\alpha$ si
+$X^2>\chi^2_{r-1}(\alpha)$. La regla práctica pide $np_j\ge5$ en cada casilla.
+
+\begin{ejemplo}[Un dado]
+En $600$ tiros de un dado se observan las frecuencias $88$, $109$, $107$, $94$, $105$ y $97$. Con $np_j=100$,
+$X^2=\frac{144+81+49+36+25+9}{100}=3.44$, con $5$ grados de libertad. Como $\chi^2_5(0.05)=11.07$, no hay
+evidencia contra la hipótesis de que el dado es justo; el valor $p$ es $0.63$.
+\end{ejemplo}
+
+\begin{ejemplo}[Los chícharos de Mendel]
+En su experimento con dos caracteres, Gregor Mendel (1866) obtuvo $556$ chícharos: $315$ redondos y amarillos,
+$108$ redondos y verdes, $101$ rugosos y amarillos y $32$ rugosos y verdes. Su teoría predice las proporciones
+$9:3:3:1$, es decir, $312.75$, $104.25$, $104.25$ y $34.75$. Entonces
+\[
+X^2=\frac{2.25^2}{312.75}+\frac{3.75^2}{104.25}+\frac{3.25^2}{104.25}+\frac{2.75^2}{34.75}\approx0.47,
+\]
+con $3$ grados de libertad; $\chi^2_3(0.05)=7.81$ y el valor $p$ es $0.93$. El ajuste es excelente. En 1936
+Fisher reunió todos los experimentos de Mendel y obtuvo $X^2\approx41.6$ con $84$ grados de libertad: bajo la ley
+$\chi^2_{84}$, un ajuste tan bueno o mejor tiene probabilidad del orden de $10^{-5}$. Los datos se ajustan a la teoría
+\emph{demasiado} bien, y la prueba ji cuadrada sirvió también para detectarlo.
+\end{ejemplo}
+
+\begin{ejemplo}[Bortkiewicz, otra vez]
+Para las patadas de caballo del Ejemplo~\ref{ej:bortkiewicz}, agrupamos $\{2,3,4,\dots\}$ en una casilla
+para tener frecuencias esperadas razonables: observadas $109$, $65$, $26$; esperadas bajo
+Poisson$(0.61)$, $108.7$, $66.3$, $25.0$. Así $X^2\approx0.001+0.025+0.037=0.06$. Hay $3$ casillas y un parámetro
+estimado, $\lambda=0.61$, de modo que el Teorema~\ref{teo:pearson} da $3-1-1=1$ grado de libertad; el valor
+$p$ es $0.80$. La ley de Poisson describe muy bien estos datos.
+\end{ejemplo}
+
+\subsection{Ejercicios resueltos}
+
+\begin{ejercicio}
+Muestre que para una muestra $N(\mu,\sigma^2)$, $\Var S^2=\frac{2\sigma^4}{n-1}$, y que $S^2\to\sigma^2$ en probabilidad.
+\end{ejercicio}
+
+\begin{solucion}
+Por el Teorema~\ref{teo:fisher}, $(n-1)S^2/\sigma^2$ tiene varianza $2(n-1)$, así que
+$\Var S^2=\frac{\sigma^4}{(n-1)^2}\cdot2(n-1)=\frac{2\sigma^4}{n-1}$. Como $\E S^2=\sigma^2$, la desigualdad de
+Chebyshev da $\PP(|S^2-\sigma^2|\ge\eps)\le\frac{2\sigma^4}{(n-1)\eps^2}\to0$. Con $n=10$, la desviación de $S^2$ es
+$0.47\sigma^2$: casi la mitad del valor que estima.
+\end{solucion}
+
+\begin{ejercicio}
+Compare $\PP(|T|>3)$ para $T\sim t_3$ con $\PP(|Z|>3)$.
+\end{ejercicio}
+
+\begin{solucion}
+Con la densidad del Teorema~\ref{teo:t-densidad}, $\PP(|T|>3)\approx0.058$, contra $\PP(|Z|>3)\approx0.0027$:
+veinte veces más. Con tres grados de libertad, $S$ es a menudo mucho menor que $\sigma$, y el cociente $t$
+toma valores grandes con frecuencia. Por eso, con muestras pequeñas, el multiplicador $1.96$ es
+insuficiente.
+\end{solucion}
+
+\begin{ejercicio}
+¿Cuántas observaciones normales hacen falta para que la longitud del intervalo $t$ de $95\%$ sea a lo más
+$\frac12\sigma$ en promedio? Use $\E S\approx\sigma$.
+\end{ejercicio}
+
+\begin{solucion}
+La longitud es $2t_{n-1}(0.025)S/\sqrt n$, con media aproximada $2t_{n-1}(0.025)\sigma/\sqrt n$. Se necesita
+$t_{n-1}(0.025)/\sqrt n\le\frac14$. Con $t\approx1.96$ esto da $n\ge61.5$; para $n=62$, $t_{61}(0.025)\approx2.000$ y
+$2.000/\sqrt{62}=0.254$, y para $n=64$, $t_{63}(0.025)\approx1.998$ y $1.998/8=0.2498$. Hacen falta $64$
+observaciones.
+\end{solucion}
+
 \section*{Referencias}
 \begin{enumerate}[label={[\arabic*]}]
 \item A.~N.~Shiryaev, \emph{Probability-1}, 3.\textsuperscript{a} ed., Graduate Texts in Mathematics 95,
@@ -3624,6 +4367,15 @@ ed., Wiley, 1968. Capítulos~I--VII, X.
 Capítulo~8.
 \item L.~Le~Cam, An approximation theorem for the Poisson binomial distribution,
 \emph{Pacific J. Math.} \textbf{10} (1960), 1181--1197.
+\item A.~N.~Kolmogorov, \emph{Grundbegriffe der Wahrscheinlichkeitsrechnung}, Springer, 1933.
+\item P.~Lévy, \emph{Calcul des probabilités}, Gauthier-Villars, 1925.
+\item K.~Pearson, On the criterion that a given system of deviations from the probable in the case of a
+correlated system of variables is such that it can be reasonably supposed to have arisen from random
+sampling, \emph{Philosophical Magazine} (5) \textbf{50} (1900), 157--175.
+\item Student, The probable error of a mean, \emph{Biometrika} \textbf{6} (1908), 1--25.
+\item R.~A.~Fisher, \emph{Statistical Methods for Research Workers}, Oliver and Boyd, 1925.
+\item R.~A.~Fisher, Has Mendel's work been rediscovered?, \emph{Annals of Science} \textbf{1} (1936), 115--137.
+\item L.~von Bortkiewicz, \emph{Das Gesetz der kleinen Zahlen}, Teubner, 1898.
 \end{enumerate}
 
 \end{document}
