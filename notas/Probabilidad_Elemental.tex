@@ -9,6 +9,7 @@
 \usepackage{booktabs}
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta,positioning,calc}
+\usepackage{graphicx}
 \usepackage[most]{tcolorbox}
 \usepackage{pgfplots}
 \pgfplotsset{compat=1.18}
@@ -50,10 +51,18 @@
 \newcommand{\dd}{\,d}
 
 % Recuadros biográficos
-\newtcolorbox{personaje}[1]{enhanced, breakable, colback=ocre!5, colframe=ocre!75!black,
+\newtcolorbox{personaje}[3]{enhanced, breakable, colback=ocre!5, colframe=ocre!75!black,
   boxrule=0.5pt, arc=2pt, left=6pt, right=6pt, top=4pt, bottom=4pt,
-  fonttitle=\bfseries\small, coltitle=white, colbacktitle=ocre!75!black, title={#1},
-  fontupper=\small, before skip=10pt, after skip=10pt}
+  fonttitle=\bfseries\small, coltitle=white, colbacktitle=ocre!75!black, title={#3},
+  fontupper=\small, fontlower=\small, before skip=10pt, after skip=10pt,
+  sidebyside, sidebyside align=top seam, sidebyside gap=8pt, lefthand width=#1,
+  segmentation hidden, before upper={#2}}
+% \retrato{archivo} y \retratonota{archivo}{nota al pie}
+\newcommand{\retrato}[1]{\begin{minipage}[t]{1.7cm}\centering
+  \includegraphics[width=1.7cm]{retratos/#1}\end{minipage}}
+\newcommand{\retratonota}[2]{\begin{minipage}[t]{1.7cm}\centering
+  \includegraphics[width=1.7cm]{retratos/#1}\par\vspace{1pt}
+  {\fontsize{5}{6}\selectfont #2\par}\end{minipage}}
 
 % Paleta y estilo de las figuras
 \definecolor{azul}{RGB}{31,78,140}
@@ -122,7 +131,8 @@ combinatorias y la estimación analítica que permite pasar de los conteos exact
 cuando los números son grandes: la fórmula de Stirling, que está detrás del teorema de De Moivre--Laplace
 y, por lo tanto, de la aparición de la campana de Gauss.
 
-\begin{personaje}{Abraham de Moivre (1667--1754) y James Stirling (1692--1770)}
+\begin{personaje}{1.7cm}{\retrato{demoivre}}{Abraham de Moivre (1667--1754) y James Stirling (1692--1770)}
+\tcblower
 De Moivre, hugonote francés, emigró a Londres tras la revocación del Edicto de Nantes (1685) y vivió de
 dar clases particulares y de resolver problemas de juego en los cafés. Amigo de Newton, publicó
 \emph{The Doctrine of Chances} (1718), el primer gran tratado de probabilidad en inglés. Al estudiar la
@@ -293,7 +303,8 @@ finitos. La estructura de los eventos resulta equivalente a una partición del e
 equivalencia es la que, más adelante, da sentido a ``la información contenida en una variable
 aleatoria''. La regla de inclusión--exclusión resuelve los problemas en que los eventos se traslapan.
 
-\begin{personaje}{Blaise Pascal (1623--1662) y Pierre de Fermat (1601--1665)}
+\begin{personaje}{3.55cm}{\retrato{pascal}\hspace{0pt}\retrato{fermat}}{Blaise Pascal (1623--1662) y Pierre de Fermat (1601--1665)}
+\tcblower
 En 1654 el caballero de Méré, jugador y hombre de mundo, planteó a Pascal el \emph{problema de los
 puntos}: cómo repartir justamente lo apostado si un juego se interrumpe antes de terminar. En una
 correspondencia de ese verano, Pascal y Fermat lo resolvieron por dos caminos, Pascal con el triángulo
@@ -498,7 +509,8 @@ encuesta es una urna, un control de calidad es una urna, un gas de fotones es un
 esta sección calculamos sus leyes y sus relaciones; los momentos vendrán en la
 Sección~\ref{sec:momentos-clasicos}.
 
-\begin{personaje}{Satyendra Nath Bose (1894--1974)}
+\begin{personaje}{1.7cm}{\retrato{bose}}{Satyendra Nath Bose (1894--1974)}
+\tcblower
 En 1924 Bose, profesor en Daca, envió a Einstein una derivación de la ley de radiación de Planck que
 contaba los fotones como partículas \emph{indistinguibles}, es decir, con el modelo de ocupación de la
 Subsección~\ref{sec:ocupacion}. Einstein la tradujo al alemán, la publicó y la extendió a los átomos;
@@ -688,7 +700,8 @@ posible repetir un experimento, y con ella construimos los espacios producto. Lo
 (Simpson, Monty Hall, la prueba diagnóstica) muestran que la intuición falla con frecuencia, y que el
 cálculo cuidadoso es la única defensa.
 
-\begin{personaje}{Thomas Bayes (c.\ 1701--1761) y Pierre-Simon Laplace (1749--1827)}
+\begin{personaje}{3.55cm}{\retratonota{bayes}{Retrato atribuido}\hspace{0pt}\retrato{laplace}}{Thomas Bayes (c.\ 1701--1761) y Pierre-Simon Laplace (1749--1827)}
+\tcblower
 Bayes, ministro presbiteriano de Tunbridge Wells, dejó entre sus papeles un ensayo sobre cómo inferir la
 probabilidad de un evento a partir de sus frecuencias observadas; su amigo Richard Price lo presentó en
 la Royal Society en 1763. Laplace, sin conocerlo, formuló en 1774 el principio general de la probabilidad
@@ -1171,7 +1184,8 @@ de la esperanza resuelve problemas de conteo que parecen intratables, y las desi
 Chebyshev convierten la varianza en cotas de probabilidad. Con ellas demostraremos la ley de los grandes
 números.
 
-\begin{personaje}{Pafnuti Lvóvich Chebyshev (1821--1894)}
+\begin{personaje}{1.7cm}{\retrato{chebyshev}}{Pafnuti Lvóvich Chebyshev (1821--1894)}
+\tcblower
 Profesor en San Petersburgo, Chebyshev fundó la escuela rusa de probabilidad, de la que salieron Markov y
 Lyapunov. En 1867 publicó la desigualdad que lleva su nombre (encontrada antes por Bienaymé, en 1853) y la
 usó para demostrar la ley de los grandes números para variables independientes con varianzas acotadas, con
@@ -1741,7 +1755,8 @@ escalera, se vuelve el objeto central: determina la ley de cualquier variable, s
 propiedades elementales y permite clasificar las leyes en discretas, absolutamente continuas y
 singulares.
 
-\begin{personaje}{Andréi Nikoláyevich Kolmogórov (1903--1987)}
+\begin{personaje}{1.7cm}{\retratonota{kolmogorov}{Foto: K.~Jacobs, Oberwolfach, CC BY-SA 2.0 DE}}{Andréi Nikoláyevich Kolmogórov (1903--1987)}
+\tcblower
 Durante dos siglos la probabilidad careció de fundamentos precisos: Hilbert la incluyó en 1900 en su
 sexto problema, el de axiomatizar la física. Kolmogórov los dio en 1933 en \emph{Grundbegriffe der
 Wahrscheinlichkeitsrechnung}: un espacio de probabilidad es un espacio de medida de masa total $1$, los
@@ -2017,7 +2032,8 @@ La parte discreta es fácil de aislar: $a\,F_d(x)$ es la suma de los saltos de $
 requiere la teoría de la medida. La ley del semáforo es mixta, con $a=b=\frac12$, $c=0$. El ejemplo
 estándar de ley singular es el siguiente.
 
-\begin{personaje}{Georg Cantor (1845--1918) y Henri Lebesgue (1875--1941)}
+\begin{personaje}{3.55cm}{\retrato{cantor}\hspace{0pt}\retrato{lebesgue}}{Georg Cantor (1845--1918) y Henri Lebesgue (1875--1941)}
+\tcblower
 Cantor, creador de la teoría de conjuntos, describió en 1883 el conjunto que lleva su nombre: no numerable,
 de longitud cero, sin intervalos. Lebesgue construyó en su tesis (1902) la medida y la integral que permiten
 asignar longitud a conjuntos así y separar, en una función de distribución, la parte con densidad de la parte
@@ -2240,7 +2256,8 @@ $1\,000$ es $e^{-1}\approx0.368$, la misma que para un foco nuevo. Un foco usado
 vale lo mismo que uno nuevo; para piezas que se desgastan el modelo exponencial es inadecuado.
 \end{ejemplo}
 
-\begin{personaje}{Carl Friedrich Gauss (1777--1855)}
+\begin{personaje}{1.7cm}{\retrato{gauss}}{Carl Friedrich Gauss (1777--1855)}
+\tcblower
 En 1801 el asteroide Ceres se perdió tras el Sol después de unas pocas semanas de observación. Gauss, con
 veinticuatro años, calculó su órbita con un método nuevo, y Ceres reapareció donde había predicho. En la
 \emph{Theoria motus corporum coelestium} (1809) justificó ese método, los mínimos cuadrados, suponiendo que
@@ -2651,7 +2668,8 @@ siempre. Transforma la convolución de leyes en el producto de funciones, y la c
 convergencia puntual de funciones. Con ella, el teorema central del límite y la ley de Poisson se reducen a
 calcular un límite de la forma $(1+z/n)^n$.
 
-\begin{personaje}{Paul Lévy (1886--1971)}
+\begin{personaje}{1.7cm}{\retratonota{levy}{Foto: K.~Jacobs, Oberwolfach, CC BY-SA 2.0 DE}}{Paul Lévy (1886--1971)}
+\tcblower
 Profesor de la École Polytechnique desde 1920, Lévy llegó a la probabilidad casi por accidente, al
 preparar unas conferencias sobre el cálculo de errores. En su \emph{Calcul des probabilités} (1925) hizo de
 la función característica la herramienta central de la teoría: demostró que determina la ley y que su
@@ -2921,7 +2939,8 @@ de los más célebres. Cada uno se resuelve con las herramientas de las seccione
 uno deja una lección que reaparece en la estadística: la probabilidad de un evento depende del
 mecanismo aleatorio que lo produce, y ese mecanismo hay que especificarlo antes de calcular.
 
-\begin{personaje}{Georges-Louis Leclerc, conde de Buffon (1707--1788) y Joseph Bertrand (1822--1900)}
+\begin{personaje}{3.55cm}{\retrato{buffon}\hspace{0pt}\retrato{bertrand}}{Georges-Louis Leclerc, conde de Buffon (1707--1788) y Joseph Bertrand (1822--1900)}
+\tcblower
 Buffon, naturalista y director del Jardín del Rey en París, presentó en 1733 el problema de la aguja
 (Ejemplo~\ref{ej:buffon}) y lo publicó en 1777 en su \emph{Essai d'arithmétique morale}: es el primer
 problema de probabilidad geométrica, el primero en que la ley de una variable continua se escribe como
@@ -3122,7 +3141,8 @@ asignado, se manifiesta como la frecuencia con que ocurre en repeticiones indepe
 descansan los seguros, las encuestas, la simulación y la estadística. La única herramienta será la
 desigualdad de Chebyshev.
 
-\begin{personaje}{Jacob Bernoulli (1655--1705)}
+\begin{personaje}{1.7cm}{\retrato{bernoulli}}{Jacob Bernoulli (1655--1705)}
+\tcblower
 Bernoulli, profesor en Basilea y el primero de una dinastía de matemáticos, dedicó unos veinte años a la
 pregunta de si la frecuencia observada de un evento permite conocer su probabilidad. Su respuesta, el
 \emph{teorema áureo}, apareció en el \emph{Ars Conjectandi}, publicado en 1713 por su sobrino Nicolaus, ocho
@@ -3420,7 +3440,8 @@ La universalidad es lo notable: lanzar monedas, sumar errores de redondeo o acum
 produce, en la escala correcta, la misma ley. Por eso la normal aparece en las mediciones físicas, en las
 estaturas y en los errores de las encuestas, y por eso los intervalos de confianza se calculan con $1.96$.
 
-\begin{personaje}{De Moivre, Laplace, Lyapunov, Lindeberg y Pólya}
+\begin{personaje}{3.55cm}{\retratonota{lyapunov}{Lyapunov}\hspace{0pt}\retratonota{polya}{Pólya}}{De Moivre, Laplace, Lyapunov, Lindeberg y Pólya}
+\tcblower
 De Moivre obtuvo en 1733 la aproximación normal de la binomial con $p=\frac12$, y Laplace la extendió en 1812 a
 todo $p$ y a sumas de errores. La primera demostración rigurosa para sumas independientes generales se debe
 a Aleksandr Lyapunov (1901), alumno de Chebyshev, con funciones características. Jarl Lindeberg dio en 1922
@@ -3758,7 +3779,8 @@ y aparece otra ley límite. Es la ley de los eventos raros: muchos individuos, c
 pequeña, como las erratas de un libro, los accidentes en una carretera o las patadas de caballo del
 Ejemplo~\ref{ej:bortkiewicz}.
 
-\begin{personaje}{Siméon Denis Poisson (1781--1840)}
+\begin{personaje}{1.7cm}{\retrato{poisson}}{Siméon Denis Poisson (1781--1840)}
+\tcblower
 Alumno de Laplace y Lagrange en la École Polytechnique, Poisson trabajó en mecánica, electricidad y teoría
 del calor. La ley que lleva su nombre aparece en sus \emph{Recherches sur la probabilité des jugements en
 matière criminelle et en matière civile} (1837), como límite de la binomial, en un estudio sobre la
@@ -4001,7 +4023,8 @@ frecuencias observadas y esperadas. Ambas leyes, la $t$ de Student y la ji cuadr
 la normal, la Gamma y las funciones de distribución de la Sección~\ref{sec:continuas}, y son la base de
 la estadística inferencial clásica.
 
-\begin{personaje}{William Sealy Gosset, ``Student'' (1876--1937)}
+\begin{personaje}{1.7cm}{\retrato{gosset}}{William Sealy Gosset, ``Student'' (1876--1937)}
+\tcblower
 Químico de formación, Gosset entró en 1899 a la cervecería Guinness de Dublín, que buscaba métodos
 científicos para elegir variedades de cebada y controlar la levadura. Sus experimentos tenían muestras de
 cuatro o diez observaciones, demasiado pequeñas para la teoría de muestras grandes de la época. En 1908
@@ -4112,7 +4135,8 @@ grado de libertad por estimar $\mu$. La independencia de $\bar X$ y $S^2$ caract
 normal (teorema de Geary), y es falsa para cualquier otra ley: con volados, por ejemplo, $\bar X\in\{0,1\}$
 fuerza $S^2=0$.
 
-\begin{personaje}{Karl Pearson (1857--1936) y Ronald A.\ Fisher (1890--1962)}
+\begin{personaje}{3.55cm}{\retrato{pearson}\hspace{0pt}\retrato{fisher}}{Karl Pearson (1857--1936) y Ronald A.\ Fisher (1890--1962)}
+\tcblower
 Pearson, profesor del University College de Londres, fundó con Weldon y Galton la revista
 \emph{Biometrika} (1901) y, con ella, la estadística matemática como disciplina. En 1900 propuso la prueba
 ji cuadrada de bondad de ajuste. Fisher, genetista y estadístico, demostró con el argumento geométrico de
@@ -4377,5 +4401,12 @@ sampling, \emph{Philosophical Magazine} (5) \textbf{50} (1900), 157--175.
 \item R.~A.~Fisher, Has Mendel's work been rediscovered?, \emph{Annals of Science} \textbf{1} (1936), 115--137.
 \item L.~von Bortkiewicz, \emph{Das Gesetz der kleinen Zahlen}, Teubner, 1898.
 \end{enumerate}
+
+\section*{Créditos de las imágenes}
+Los retratos provienen de Wikimedia Commons. Son de dominio público, salvo las fotografías de
+A.~N.~Kolmogórov y P.~Lévy, de Konrad Jacobs (Archivo Fotográfico de Oberwolfach), publicadas bajo la
+licencia Creative Commons Atribución--CompartirIgual 2.0 Alemania (CC BY-SA 2.0 DE). El retrato
+tradicionalmente atribuido a Thomas Bayes es de autenticidad dudosa; no se conoce un retrato seguro suyo,
+ni de James Stirling.
 
 \end{document}
