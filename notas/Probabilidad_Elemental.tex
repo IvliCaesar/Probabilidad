@@ -8,6 +8,12 @@
 \usepackage{enumitem}
 \usepackage{booktabs}
 \usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepgfplotslibrary{fillbetween}
+\usepackage{caption}
+\captionsetup{font=small,labelfont=bf,width=.9\textwidth}
 \usepackage{hyperref}
 \hypersetup{colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black}
 
@@ -38,43 +44,66 @@
 \newcommand{\1}{\mathbf{1}}
 \newcommand{\eps}{\varepsilon}
 \newcommand{\dtv}{d_{\mathrm{TV}}}
+\newcommand{\F}{\mathcal{F}}
+\newcommand{\B}{\mathcal{B}}
+\newcommand{\dd}{\,d}
 
-\title{Probabilidad Elemental (Espacios Finitos)\\[4pt]
-\large con prerrequisitos, demostraciones completas y ejercicios resueltos}
+% Paleta y estilo de las figuras
+\definecolor{azul}{RGB}{31,78,140}
+\definecolor{rojo}{RGB}{178,46,46}
+\definecolor{verde}{RGB}{38,120,84}
+\definecolor{ocre}{RGB}{200,130,20}
+\definecolor{gris}{RGB}{120,120,120}
+\pgfplotsset{
+  estilo/.style={
+    width=0.82\textwidth, height=5.4cm,
+    axis lines=left, axis line style={gris,-{Latex[length=2mm]}},
+    tick style={gris}, tick label style={font=\footnotesize},
+    label style={font=\small}, legend style={font=\footnotesize,draw=none,fill=white,fill opacity=0.85,text opacity=1},
+    legend cell align=left,
+    grid=major, major grid style={gris!20},
+    every axis plot/.append style={line width=1.1pt},
+  },
+  mitad/.style={estilo, width=0.49\textwidth, height=4.6cm},
+}
+
+\title{Probabilidad Elemental}
+\author{César Galindo}
 \date{}
 
 \begin{document}
 \maketitle
 
 \begin{abstract}
-Estas notas desarrollan la teoría elemental de la probabilidad, es decir, la que vive en espacios
-muestrales finitos, siguiendo el orden y la profundidad del capítulo~I de \emph{Probability} de
-A.~N.~Shiriáyev: conteo y fórmula de Stirling, modelo probabilístico finito, modelos clásicos,
-probabilidad condicional e independencia (de eventos, de álgebras, espacios producto, independencia
-condicional), variables y vectores aleatorios (leyes conjuntas, independencia, convolución, esperanza,
-varianza, covarianza, desigualdades, función generadora, momentos de las leyes clásicas), la ley de los
-grandes números (Bernoulli, Chebyshev y Markov, todas con la desigualdad de Chebyshev), el teorema
-central del límite (De Moivre--Laplace demostrado con Stirling, el caso general con un bosquejo), el
-teorema de Poisson y la estimación de $p$. El problema de Monty Hall y sus variantes ilustran el
-condicionamiento. La palabra
-\emph{elemental} se refiere al espacio, no a la dificultad: todo se demuestra sin teoría de la medida,
-pero los resultados son los mismos que reaparecen, ya en espacios generales, en el resto del curso.
-La segunda mitad del capítulo de Shiriáyev (esperanza condicional respecto a particiones, caminatas
-aleatorias y martingalas) está en \texttt{Caminatas\_y\_Martingalas.pdf}, y las cadenas de Markov en
-\texttt{Cadenas\_de\_Markov.pdf}.
+Desarrollamos la teoría elemental de la probabilidad siguiendo el orden y la profundidad del
+capítulo~I de \emph{Probability} de A.~N.~Shiriáyev: conteo y fórmula de Stirling, modelo
+probabilístico finito, modelos clásicos, probabilidad condicional e independencia (de eventos, de
+álgebras, espacios producto, independencia condicional), variables y vectores aleatorios (leyes
+conjuntas, independencia, convolución, esperanza, varianza, covarianza, desigualdades, función
+generadora, momentos de las leyes clásicas). Después salimos de los espacios finitos: funciones de
+distribución en general, su caracterización y la transformada inversa, la clasificación de las leyes
+en discretas, absolutamente continuas y singulares (la escalera de Cantor), las variables absolutamente
+continuas y sus leyes clásicas, transformaciones, densidades conjuntas y convolución, y las funciones
+características con la caracterización y el teorema de continuidad de Lévy. Terminamos con la ley de
+los grandes números (Bernoulli, Chebyshev, Markov, Glivenko--Cantelli), el teorema central del límite
+(De Moivre--Laplace demostrado con Stirling, el caso general con funciones características), el
+teorema de Poisson con la cota de Le Cam y la estimación de $p$. La palabra \emph{elemental} se refiere
+a los métodos y no a la dificultad. Enunciamos sin demostración los resultados que requieren la teoría
+de la medida (la existencia de la medida de longitud, la unicidad de una ley dada su función de
+distribución, la descomposición de Lebesgue y la derivación bajo el signo integral) y los dos teoremas
+de Lévy; todo lo demás se demuestra.
 \end{abstract}
 
 \tableofcontents
 \newpage
 
 %=====================================================================
-\section{Preliminares: conteo y la fórmula de Stirling}
+\section{Conteo y la fórmula de Stirling}
 %=====================================================================
 
 En un espacio finito con resultados equiprobables, calcular probabilidades es contar. Reunimos
-aquí las herramientas combinatorias y la única estimación analítica fina que usaremos: la
-fórmula de Stirling, de la cual dependen el teorema local de De Moivre--Laplace y la ley del
-arcoseno.
+aquí las herramientas combinatorias y la estimación analítica fina que usaremos en el teorema
+local de De Moivre--Laplace: la fórmula de Stirling.
 
 \subsection{Principios de conteo}
 
@@ -332,6 +361,18 @@ $1,3,3,1$. El álgebra $\alpha(\D)$ tiene $2^4=16$ eventos, los que se pueden de
 el número de águilas: ``al menos dos águilas'' está en ella, pero ``el primer volado es águila'' no.
 \end{ejemplo}
 
+\begin{ejemplo}[El problema de Galileo]
+Los jugadores florentinos observaban que, con tres dados, la suma $10$ sale más a menudo que la suma
+$9$, aunque ambas se escriben de seis maneras como suma de tres números entre $1$ y $6$:
+$9=1+2+6=1+3+5=1+4+4=2+2+5=2+3+4=3+3+3$ y $10=1+3+6=1+4+5=2+2+6=2+3+5=2+4+4=3+3+4$. Galileo
+explicó la diferencia con el modelo clásico sobre $\Omega=\{1,\dots,6\}^3$, de $216$ resultados
+ordenados. Una descomposición con tres sumandos distintos corresponde a $3!=6$ resultados, una con
+exactamente dos iguales a $3$, y una con los tres iguales a $1$. Así, la suma $9$ tiene
+$6+6+3+3+6+1=25$ resultados y la suma $10$ tiene $6+6+3+6+3+3=27$; las probabilidades son
+$25/216\approx0.116$ y $27/216=0.125$. Las seis descomposiciones son los átomos de la partición por
+multiconjuntos, y no son equiprobables.
+\end{ejemplo}
+
 \begin{ejemplo}[Divisibilidad por inclusión--exclusión]
 Se elige $n$ al azar en $\{1,\dots,N\}$, con $N$ múltiplo de $30$. Sean $A_2,A_3,A_5$ los eventos ``$2$
 divide a $n$'', etc. Entonces $\PP(A_{d_1}\cap\dots)=1/(d_1\cdots)$, y por inclusión--exclusión
@@ -425,6 +466,25 @@ $k^*=\lfloor(n+1)p\rfloor$ (dos máximos si $(n+1)p$ es entero).
 \begin{proof}
 $\dfrac{b(k;n,p)}{b(k-1;n,p)}=\dfrac{(n-k+1)p}{kq}$, que es $>1$ si y sólo si $k<(n+1)p$.
 \end{proof}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[estilo, xlabel={$k$}, ylabel={$b(k;20,p)$}, xmin=-0.8, xmax=20.8, ymin=0, ymax=0.24,
+  xtick={0,2,...,20}, ytick={0,0.05,0.1,0.15,0.2},
+  yticklabel style={/pgf/number format/fixed,/pgf/number format/precision=2}]
+\addplot+[ycomb, azul, mark=*, mark size=1.7pt, mark options={fill=azul}] coordinates {(0,0.01153) (1,0.05765) (2,0.1369) (3,0.2054) (4,0.2182) (5,0.1746) (6,0.1091) (7,0.05455) (8,0.02216) (9,0.007387) (10,0.002031) (11,0.0004617) (12,8.657e-05) (13,1.332e-05) (14,1.665e-06) (15,1.665e-07) (16,1.301e-08) (17,7.65e-10) (18,3.188e-11) (19,8.389e-13) (20,1.049e-14)};
+\addlegendentry{$p=0.2$}
+\addplot+[ycomb, rojo, mark=*, mark size=1.7pt, mark options={fill=rojo}] coordinates {(0,9.537e-07) (1,1.907e-05) (2,0.0001812) (3,0.001087) (4,0.004621) (5,0.01479) (6,0.03696) (7,0.07393) (8,0.1201) (9,0.1602) (10,0.1762) (11,0.1602) (12,0.1201) (13,0.07393) (14,0.03696) (15,0.01479) (16,0.004621) (17,0.001087) (18,0.0001812) (19,1.907e-05) (20,9.537e-07)};
+\addlegendentry{$p=0.5$}
+\addplot+[ycomb, verde, mark=*, mark size=1.7pt, mark options={fill=verde}] coordinates {(0,1.049e-14) (1,8.389e-13) (2,3.188e-11) (3,7.65e-10) (4,1.301e-08) (5,1.665e-07) (6,1.665e-06) (7,1.332e-05) (8,8.657e-05) (9,0.0004617) (10,0.002031) (11,0.007387) (12,0.02216) (13,0.05455) (14,0.1091) (15,0.1746) (16,0.2182) (17,0.2054) (18,0.1369) (19,0.05765) (20,0.01153)};
+\addlegendentry{$p=0.8$}
+\end{axis}
+\end{tikzpicture}
+\caption{La ley binomial con $n=20$. La moda está en $\lfloor 21p\rfloor$: en $4$, $10$ y $16$. La ley
+con $p=0.8$ es la reflexión de la de $p=0.2$, pues $b(k;n,p)=b(n-k;n,q)$.}
+\label{fig:binomial}
+\end{figure}
 
 \subsection{Distribución multinomial}
 Si cada ensayo tiene $r$ resultados posibles con probabilidades $p_1,\dots,p_r$, la probabilidad
@@ -770,7 +830,7 @@ $T'$ & $234/270$ ($87\%$) & $55/80$ ($69\%$) & $289/350$ ($83\%$)\\
 \bottomrule
 \end{tabular}
 \end{center}
-$T$ es mejor en cada grupo y peor en total. No hay contradicción: por probabilidad total,
+$T$ es mejor en cada grupo y peor en total. La explicación está en la probabilidad total:
 $\PP(\text{éxito}\mid T)=\PP(\text{éxito}\mid T,G)\PP(G\mid T)+\PP(\text{éxito}\mid T,G^c)\PP(G^c\mid T)$,
 y los pesos $\PP(G\mid T)=87/350$ y $\PP(G\mid T')=270/350$ son muy distintos: $T$ se aplicó sobre
 todo a los casos difíciles.
@@ -807,8 +867,24 @@ funciona con probabilidad $0.590$ y el paralelo con $0.99999$. Duplicar cada com
 \begin{ejemplo}[Independencia que depende de la ley]
 Con dos dados, $A=\{\text{la suma es }7\}$ y $B=\{\text{el primer dado es }3\}$ son independientes:
 $\PP(A\cap B)=\frac1{36}=\frac16\cdot\frac16$. Con suma $8$ en lugar de $7$ ya no lo son:
-$\PP(\text{suma }8\mid B)=\frac16\neq\frac5{36}$. La independencia es una propiedad numérica de $\PP$,
-no una relación lógica entre los eventos.
+$\PP(\text{suma }8\mid B)=\frac16\neq\frac5{36}$. Por lo tanto, la independencia depende de $\PP$
+y no sólo de los eventos.
+\end{ejemplo}
+
+\begin{ejemplo}[El juego de \emph{craps}]
+El tirador lanza dos dados. Gana si la suma es $7$ u $11$ y pierde si es $2$, $3$ o $12$. Con
+cualquier otra suma $k\in\{4,5,6,8,9,10\}$, que llamamos el \emph{punto}, sigue tirando hasta que
+salga otra vez $k$ (gana) o salga $7$ (pierde). Sea $p_k=\PP(\text{suma}=k)=\frac{6-|k-7|}{36}$. En
+cada tiro posterior, condicionando al evento ``sale $k$ o sale $7$'', la probabilidad de que salga
+$k$ es $p_k/(p_k+p_7)$, y como los tiros que no son $k$ ni $7$ no cambian nada, ésta es la
+probabilidad de ganar con punto $k$. Por probabilidad total,
+\[
+\PP(\text{ganar})=\frac8{36}+2\Big(\frac3{36}\cdot\frac39+\frac4{36}\cdot\frac4{10}+\frac5{36}\cdot\frac5{11}\Big)
+=\frac{244}{495}\approx0.4929 .
+\]
+La ventaja de la casa es $1-2\cdot\frac{244}{495}=\frac7{495}\approx1.4\%$ por apuesta. (El cálculo
+condicional usa una infinidad de tiros posibles; el mismo resultado se obtiene sumando la serie
+geométrica $\sum_{j\ge0}(1-p_k-p_7)^jp_k$.)
 \end{ejemplo}
 
 \subsection{El problema de Monty Hall}\label{sec:monty}
@@ -825,7 +901,36 @@ $\PP(D_i)=\frac13$ y
 \PP(A_3\mid D_1)=\tfrac12,\qquad\PP(A_3\mid D_2)=1,\qquad\PP(A_3\mid D_3)=0,
 \]
 y, por la regla de multiplicación, el espacio tiene cuatro resultados posibles:
-$\PP(1,2)=\PP(1,3)=\frac16$ y $\PP(2,3)=\PP(3,2)=\frac13$.
+$\PP(1,2)=\PP(1,3)=\frac16$ y $\PP(2,3)=\PP(3,2)=\frac13$ (Figura~\ref{fig:monty}).
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[
+  raiz/.style={circle, fill=azul, inner sep=2pt},
+  caja/.style={rounded corners=2pt, draw=azul!60, fill=azul!6, font=\small, inner sep=3pt, minimum width=2.4cm},
+  hoja/.style={rounded corners=2pt, draw=gris!60, fill=gris!8, font=\small, inner sep=3pt, minimum width=2.6cm},
+  marcada/.style={hoja, draw=rojo, fill=rojo!8},
+  rama/.style={draw=gris, line width=0.8pt},
+  peso/.style={font=\footnotesize, fill=white, inner sep=1.5pt}]
+\node[raiz] (r) at (0,0) {};
+\node[caja] (d1) at (4, 2.4) {premio en $1$};
+\node[caja] (d2) at (4, 0) {premio en $2$};
+\node[caja] (d3) at (4,-2.4) {premio en $3$};
+\foreach \d in {d1,d2,d3} \draw[rama] (r) -- node[peso] {$\frac13$} (\d.west);
+\node[hoja]    (h12) at (9.2, 3.1) {abre $2$:\ $\frac16$};
+\node[marcada] (h13) at (9.2, 1.7) {abre $3$:\ $\frac16$};
+\node[marcada] (h23) at (9.2, 0) {abre $3$:\ $\frac13$};
+\node[hoja]    (h32) at (9.2,-2.4) {abre $2$:\ $\frac13$};
+\draw[rama] (d1.east) -- node[peso] {$\frac12$} (h12.west);
+\draw[rama] (d1.east) -- node[peso] {$\frac12$} (h13.west);
+\draw[rama] (d2.east) -- node[peso] {$1$} (h23.west);
+\draw[rama] (d3.east) -- node[peso] {$1$} (h32.west);
+\end{tikzpicture}
+\caption{El árbol del problema de Monty Hall cuando el concursante elige la puerta $1$. Las hojas
+rojas forman el evento $A_3$, de probabilidad $\frac16+\frac13=\frac12$; dentro de él, la hoja
+``premio en $2$'' pesa el doble que la hoja ``premio en $1$''.}
+\label{fig:monty}
+\end{figure}
 
 \begin{teorema}\label{teo:monty}
 $\PP(D_1\mid A_3)=\frac13$ y $\PP(D_2\mid A_3)=\frac23$. Por lo tanto, cambiar duplica la probabilidad de
@@ -1019,6 +1124,32 @@ derecha). La última igualdad es la Proposición~\ref{prop:propiedades}(b) con
 $\{\xi\le a\}\subseteq\{\xi\le b\}$.
 \end{proof}
 
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[estilo, height=5cm, xlabel={$x$}, ylabel={$F_\xi(x)$}, xmin=-1.2, xmax=5.2, ymin=-0.05, ymax=1.12,
+  xtick={0,1,2,3,4}, ytick={0,0.0625,0.3125,0.6875,0.9375,1},
+  yticklabels={$0$,$\frac1{16}$,$\frac5{16}$,$\frac{11}{16}$,$\frac{15}{16}$,$1$}]
+\addplot[azul, domain=-1.2:0] {0};
+\addplot[azul] coordinates {(0,0.0625) (1,0.0625)};
+\addplot[azul] coordinates {(1,0.3125) (2,0.3125)};
+\addplot[azul] coordinates {(2,0.6875) (3,0.6875)};
+\addplot[azul] coordinates {(3,0.9375) (4,0.9375)};
+\addplot[azul] coordinates {(4,1) (5.2,1)};
+\addplot[gris, dashed, line width=0.6pt] coordinates {(0,0) (0,0.0625)};
+\addplot[gris, dashed, line width=0.6pt] coordinates {(1,0.0625) (1,0.3125)};
+\addplot[gris, dashed, line width=0.6pt] coordinates {(2,0.3125) (2,0.6875)};
+\addplot[gris, dashed, line width=0.6pt] coordinates {(3,0.6875) (3,0.9375)};
+\addplot[gris, dashed, line width=0.6pt] coordinates {(4,0.9375) (4,1)};
+\addplot[only marks, mark=*, mark size=2pt, azul] coordinates {(0,0.0625) (1,0.3125) (2,0.6875) (3,0.9375) (4,1)};
+\addplot[only marks, mark=*, mark size=2pt, draw=azul, fill=white] coordinates {(0,0) (1,0.0625) (2,0.3125) (3,0.6875) (4,0.9375)};
+\end{axis}
+\end{tikzpicture}
+\caption{La función de distribución del número de águilas en cuatro volados justos. Es continua por la
+derecha (punto lleno) y el salto en $k$ es $\binom4k/16$.}
+\label{fig:fd-binomial}
+\end{figure}
+
 \subsection{Vectores aleatorios y distribuciones conjuntas}
 
 \begin{definicion}
@@ -1103,8 +1234,8 @@ $\{\xi+\eta=z\}=\bigcup_x\{\xi=x,\eta=z-x\}$ es una unión ajena; se factoriza c
 \begin{ejemplo}
 Si $\xi\sim\mathrm{Bin}(n,p)$ y $\eta\sim\mathrm{Bin}(m,p)$ son independientes, entonces
 $\xi+\eta\sim\mathrm{Bin}(n+m,p)$: por convolución,
-$\sum_x\binom nx\binom m{z-x}p^zq^{n+m-z}=\binom{n+m}zp^zq^{n+m-z}$ (identidad de Vandermonde). Esto
-es lo esperado, pues $\xi+\eta$ cuenta los éxitos en $n+m$ ensayos de Bernoulli independientes.
+$\sum_x\binom nx\binom m{z-x}p^zq^{n+m-z}=\binom{n+m}zp^zq^{n+m-z}$ (identidad de Vandermonde). También se
+ve directamente, pues $\xi+\eta$ cuenta los éxitos en $n+m$ ensayos de Bernoulli independientes.
 \end{ejemplo}
 
 \subsection{Esperanza}
@@ -1388,6 +1519,26 @@ menor que la aritmética. Un auto que va $60$ km a $30$ km/h y regresa a $90$ km
 $45$ km/h, no $60$.
 \end{ejemplo}
 
+\begin{ejemplo}[La paradoja de San Petersburgo con banca limitada]
+Se lanza una moneda justa hasta que sale águila; si esto ocurre en el lanzamiento $k$, el jugador cobra
+$2^k$ pesos. Como $\PP(\text{primera águila en }k)=2^{-k}$, cada valor de $k$ aporta $2^k\cdot2^{-k}=1$
+a la esperanza, y la serie diverge: ningún precio de entrada es justo. Supongamos ahora que la banca
+tiene $2^N$ pesos y paga $\min(2^k,2^N)$. El juego vive en $\{0,1\}^N$ y la ganancia tiene esperanza
+\[
+\sum_{k=1}^{N}2^k2^{-k}+2^N\,\PP(\text{las primeras }N\text{ son sol})=N+1 .
+\]
+Con una banca de $2^{30}\approx1.07\cdot10^9$ pesos, el precio justo es $31$ pesos. La esperanza crece
+sólo como el logaritmo de la riqueza de la banca: casi todo el valor teórico del juego proviene de
+eventos con probabilidad menor que $10^{-9}$.
+\end{ejemplo}
+
+\begin{ejemplo}[Colisiones en una tabla de dispersión]
+Se guardan $n$ claves en una tabla con $M$ posiciones, cada una en una posición uniforme e
+independiente. El número de pares de claves que chocan es $C=\sum_{i<j}\1\{\text{$i$ y $j$ chocan}\}$, y
+por linealidad $\E C=\binom n2/M$. Con $M=10^6$ posiciones, $\E C\ge1$ desde $n=1\,415$: las colisiones
+aparecen cuando $n$ es del orden de $\sqrt M$, como en el problema de los cumpleaños.
+\end{ejemplo}
+
 \begin{ejemplo}[Covarianza en la multinomial]
 Si $(N_1,\dots,N_r)$ es multinomial$(n;p_1,\dots,p_r)$, cada $N_i$ es binomial$(n,p_i)$ y, para
 $i\neq j$, $\Cov(N_i,N_j)=-np_ip_j$. En efecto, $N_i=\sum_t\1\{\text{ensayo }t\text{ da }i\}$ y, en un mismo
@@ -1478,6 +1629,1152 @@ Proposición~\ref{prop:varianza}(c).
 \end{solucion}
 
 %=====================================================================
+\section{Funciones de distribución y variables absolutamente continuas}\label{sec:continuas}
+%=====================================================================
+
+Hasta aquí todas las variables tomaron un número finito de valores. El tiempo de vida de un foco, la
+estatura de una persona elegida al azar o la ley límite del teorema de De Moivre--Laplace no caben en
+ese marco: toman un continuo de valores, y cada valor por separado tiene probabilidad cero. Para
+tratarlas ampliamos el modelo en dos puntos: las álgebras se reemplazan por $\sigma$-álgebras y la
+aditividad finita por la numerable. La función de distribución, que en los espacios finitos era una
+escalera, se vuelve el objeto central: determina la ley de cualquier variable, se caracteriza por tres
+propiedades elementales y permite clasificar las leyes en discretas, absolutamente continuas y
+singulares.
+
+\subsection{Espacios de probabilidad generales}
+
+\begin{definicion}
+Una familia $\F$ de subconjuntos de un conjunto $\Omega$ es una \emph{$\sigma$-álgebra} si
+$\Omega\in\F$ y $\F$ es cerrada bajo complementos y uniones numerables. Una \emph{probabilidad} sobre
+$(\Omega,\F)$ es una función $\PP:\F\to[0,1]$ con $\PP(\Omega)=1$ y
+\[
+\PP\Big(\bigcup_{n=1}^\infty A_n\Big)=\sum_{n=1}^\infty\PP(A_n)\qquad\text{si los $A_n$ son ajenos dos a dos}
+\]
+($\sigma$-aditividad). La terna $(\Omega,\F,\PP)$ es un \emph{espacio de probabilidad}.
+\end{definicion}
+
+Si $\Omega$ es finito, toda álgebra es una $\sigma$-álgebra y una unión numerable de eventos ajenos
+tiene sólo un número finito de términos no vacíos, de modo que la aditividad finita ya es
+$\sigma$-aditividad. Las secciones anteriores son, por lo tanto, un caso particular. Las propiedades de
+la Proposición~\ref{prop:propiedades} siguen valiendo con las mismas demostraciones; la novedad es la
+continuidad.
+
+\begin{proposicion}[Continuidad de la probabilidad]\label{prop:continuidad}
+Sean $A_1,A_2,\dots\in\F$.
+\begin{enumerate}[label=(\alph*)]
+\item Si $A_1\subseteq A_2\subseteq\cdots$ y $A=\bigcup_nA_n$, entonces $\PP(A_n)\uparrow\PP(A)$.
+\item Si $A_1\supseteq A_2\supseteq\cdots$ y $A=\bigcap_nA_n$, entonces $\PP(A_n)\downarrow\PP(A)$.
+\item (Subaditividad numerable) $\PP(\bigcup_nA_n)\le\sum_n\PP(A_n)$.
+\end{enumerate}
+\end{proposicion}
+
+\begin{proof}
+(a) Sean $B_1=A_1$ y $B_n=A_n\setminus A_{n-1}$. Los $B_n$ son ajenos, $A_n=B_1\cup\dots\cup B_n$ y
+$A=\bigcup_nB_n$, así que $\PP(A)=\sum_n\PP(B_n)=\lim_n\sum_{k\le n}\PP(B_k)=\lim_n\PP(A_n)$.
+(b) Se aplica (a) a los complementos $A_n^c\uparrow A^c$. (c) Los conjuntos
+$C_n=A_1\cup\dots\cup A_n$ crecen a $\bigcup A_n$ y $\PP(C_n)\le\sum_{k\le n}\PP(A_k)$; se aplica (a).
+\end{proof}
+
+\begin{definicion}
+La \emph{$\sigma$-álgebra de Borel} $\B(\R)$ es la menor $\sigma$-álgebra de subconjuntos de $\R$ que
+contiene a los intervalos $(a,b]$. Una \emph{variable aleatoria} sobre $(\Omega,\F,\PP)$ es una
+función $\xi:\Omega\to\R$ con $\{\xi\le x\}\in\F$ para todo $x\in\R$. Su \emph{ley} es
+$P_\xi(B)=\PP(\xi\in B)$, $B\in\B(\R)$.
+\end{definicion}
+
+La definición sólo pide que los eventos $\{\xi\le x\}$ estén en $\F$, pero entonces también lo están
+todos los $\{\xi\in B\}$ con $B$ boreliano. En efecto, la familia $\mathcal C$ de los $B\subseteq\R$
+con $\{\xi\in B\}\in\F$ es una $\sigma$-álgebra, porque la imagen inversa respeta complementos y uniones;
+contiene a las semirrectas $(-\infty,x]$ y, por diferencia, a los intervalos $(a,b]$; por lo tanto
+contiene a $\B(\R)$. Así, $P_\xi$ es una probabilidad sobre $(\R,\B(\R))$, por la $\sigma$-aditividad de
+$\PP$.
+
+Admitimos el único hecho de teoría de la medida que necesitamos: \emph{existe una única probabilidad
+$\lambda$ sobre los borelianos de $(0,1)$ con $\lambda((a,b])=b-a$}, la medida de longitud (de Lebesgue).
+Una variable $U$ con esta ley es \emph{uniforme} en $(0,1)$; en el espacio $((0,1),\B,\lambda)$ basta
+tomar $U(u)=u$.
+
+\begin{ejemplo}[Una infinidad de volados en un solo espacio]\label{ej:digitos}
+Escribamos $u\in(0,1)$ en base $2$, $u=\sum_{k\ge1}\eps_k(u)2^{-k}$, eligiendo el desarrollo que no
+termina en una cola de unos. El evento $\{\eps_1=a_1,\dots,\eps_n=a_n\}$ es un intervalo diádico de
+longitud $2^{-n}$, así que
+\[
+\lambda(\eps_1=a_1,\dots,\eps_n=a_n)=2^{-n}\qquad\text{para todos }a_1,\dots,a_n\in\{0,1\}.
+\]
+Por el criterio de factorización, para cada $n$ los dígitos $\eps_1,\dots,\eps_n$ son volados justos e
+independientes. El esquema de Bernoulli con $p=\frac12$ y \emph{todos} los valores de $n$ vive, así, en
+un mismo espacio: la frecuencia $S_n/n$ y su posible límite son funciones de una sola $u$. Con base
+$3$ y los dígitos $0,2$ construiremos más abajo la escalera de Cantor.
+\end{ejemplo}
+
+\subsection{La función de distribución}
+
+\begin{definicion}
+La \emph{función de distribución} de una variable aleatoria $\xi$ es $F_\xi(x)=\PP(\xi\le x)$,
+$x\in\R$. Escribimos $F(x-)=\lim_{y\uparrow x}F(y)$.
+\end{definicion}
+
+\begin{proposicion}\label{prop:fd-general}
+Sea $F=F_\xi$.
+\begin{enumerate}[label=(\alph*)]
+\item $F$ es no decreciente.
+\item $F$ es continua por la derecha.
+\item $\lim_{x\to-\infty}F(x)=0$ y $\lim_{x\to\infty}F(x)=1$.
+\item $F(x-)=\PP(\xi<x)$; por lo tanto $\PP(\xi=x)=F(x)-F(x-)$ es el salto de $F$ en $x$.
+\item $\PP(a<\xi\le b)=F(b)-F(a)$, $\PP(a\le\xi\le b)=F(b)-F(a-)$ y $\PP(\xi>x)=1-F(x)$.
+\end{enumerate}
+\end{proposicion}
+
+\begin{proof}
+(a) Si $x\le y$, $\{\xi\le x\}\subseteq\{\xi\le y\}$. (b) Por (a) basta tomar $x_n\downarrow x$; entonces
+$\{\xi\le x_n\}\downarrow\{\xi\le x\}$ y se aplica la Proposición~\ref{prop:continuidad}(b). (c) Con
+$x_n\downarrow-\infty$, $\{\xi\le x_n\}\downarrow\varnothing$; con $x_n\uparrow\infty$,
+$\{\xi\le x_n\}\uparrow\Omega$, porque $\xi$ toma valores reales. (d) Con $x_n\uparrow x$ estricto,
+$\{\xi\le x_n\}\uparrow\{\xi<x\}$. (e) Son diferencias de eventos encajados.
+\end{proof}
+
+\begin{proposicion}\label{prop:saltos}
+Una función de distribución tiene a lo más una cantidad numerable de saltos.
+\end{proposicion}
+
+\begin{proof}
+Los saltos de tamaño mayor que $1/m$ corresponden a eventos ajenos $\{\xi=x\}$ de probabilidad
+mayor que $1/m$; hay menos de $m$ de ellos. El conjunto de saltos es la unión sobre $m\ge1$ de estos
+conjuntos finitos.
+\end{proof}
+
+Las propiedades (a)--(c) caracterizan a las funciones de distribución. Para demostrarlo construimos la
+variable a partir de una uniforme, invirtiendo $F$.
+
+\begin{definicion}
+La \emph{inversa generalizada} (o \emph{función cuantil}) de una función $F$ que cumple (a)--(c) es
+\[
+F^{-1}(u)=\inf\{x\in\R:F(x)\ge u\},\qquad 0<u<1 .
+\]
+El número $F^{-1}(u)$ es el \emph{cuantil} de orden $u$; $F^{-1}(\frac12)$ es la \emph{mediana}.
+\end{definicion}
+
+Por (c), el conjunto $\{x:F(x)\ge u\}$ no es vacío y está acotado por abajo, así que $F^{-1}(u)$ es un
+número real. Si $F$ es continua y estrictamente creciente, $F^{-1}$ es la inversa usual. En general,
+un salto de $F$ se convierte en un tramo constante de $F^{-1}$ y un tramo constante de $F$ en un salto
+de $F^{-1}$ (Figura~\ref{fig:cuantil}).
+
+\begin{lema}\label{lem:galois}
+Para $u\in(0,1)$ y $x\in\R$: $F^{-1}(u)\le x$ si y sólo si $u\le F(x)$.
+\end{lema}
+
+\begin{proof}
+Si $u\le F(x)$, entonces $x$ está en el conjunto cuyo ínfimo es $F^{-1}(u)$, así que $F^{-1}(u)\le x$.
+Recíprocamente, el conjunto $\{y:F(y)\ge u\}$ es un intervalo infinito hacia la derecha, por la
+monotonía, y contiene a su extremo $F^{-1}(u)$, por la continuidad por la derecha: si $y_n\downarrow
+F^{-1}(u)$ con $F(y_n)\ge u$, entonces $F(F^{-1}(u))=\lim F(y_n)\ge u$. Por lo tanto, si $F^{-1}(u)\le x$,
+la monotonía da $F(x)\ge F(F^{-1}(u))\ge u$.
+\end{proof}
+
+\begin{teorema}[Caracterización de las funciones de distribución]\label{teo:caracterizacion-fd}
+Una función $F:\R\to[0,1]$ es la función de distribución de alguna variable aleatoria si y sólo si es no
+decreciente, continua por la derecha y cumple $F(-\infty)=0$, $F(\infty)=1$. En tal caso, si $U$ es
+uniforme en $(0,1)$, la variable $\xi=F^{-1}(U)$ tiene función de distribución $F$.
+\end{teorema}
+
+\begin{proof}
+La necesidad es la Proposición~\ref{prop:fd-general}. Para la suficiencia, $\xi=F^{-1}(U)$ es una
+función real de $U$ y, por el Lema~\ref{lem:galois},
+\[
+\PP(\xi\le x)=\PP(F^{-1}(U)\le x)=\PP(U\le F(x))=F(x).
+\]
+El evento $\{\xi\le x\}=\{U\le F(x)\}$ es un intervalo, de modo que $\xi$ es una variable aleatoria.
+\end{proof}
+
+La función de distribución determina la ley: si $F_\xi=F_\eta$, entonces $\PP(\xi\in B)=\PP(\eta\in B)$
+para todo boreliano $B$. Para los intervalos $(a,b]$ y sus uniones finitas ajenas esto es la
+Proposición~\ref{prop:fd-general}(e); el paso a todos los borelianos es el teorema de unicidad de
+Dynkin, que admitimos. En particular, dos variables con la misma función de distribución tienen la
+misma esperanza y la misma función característica, y ``la ley de $\xi$'' y ``la función $F_\xi$'' son,
+para nosotros, lo mismo.
+
+\begin{observacion}[El método de la transformada inversa]
+El Teorema~\ref{teo:caracterizacion-fd} es la base de la simulación: un generador de números
+uniformes en $(0,1)$ produce variables con cualquier ley $F$, aplicando $F^{-1}$. Para la exponencial,
+$F(x)=1-e^{-\lambda x}$ y $F^{-1}(u)=-\frac1\lambda\ln(1-u)$; como $1-U$ también es uniforme, basta
+$-\frac1\lambda\ln U$. Para una ley discreta con valores $x_1<x_2<\cdots$ y probabilidades $p_j$,
+$F^{-1}(U)=x_j$ exactamente cuando $p_1+\dots+p_{j-1}<U\le p_1+\dots+p_j$: se parte $(0,1)$ en
+intervalos de longitudes $p_j$ y se ve en cuál cayó $U$.
+\end{observacion}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[mitad, xlabel={$x$}, title={\small $F$}, xmin=-0.3, xmax=3.3, ymin=0, ymax=1.08,
+  xtick={0,1,2,3}, ytick={0,0.3,0.6,1}]
+\addplot[azul, domain=0:1, samples=30] {0.3*x};
+\addplot[azul, domain=-0.3:0] {0};
+\addplot[azul, domain=1:2] {0.6};
+\addplot[azul, domain=2:3, samples=30] {0.6+0.4*(x-2)};
+\addplot[azul, domain=3:3.3] {1};
+\addplot[gris, dashed, line width=0.6pt] coordinates {(1,0.3) (1,0.6)};
+\addplot[only marks, mark=*, mark size=1.8pt, azul] coordinates {(1,0.6)};
+\addplot[only marks, mark=*, mark size=1.8pt, draw=azul, fill=white] coordinates {(1,0.3)};
+\end{axis}
+\end{tikzpicture}\hfill
+\begin{tikzpicture}
+\begin{axis}[mitad, xlabel={$u$}, title={\small $F^{-1}$}, xmin=0, xmax=1.05, ymin=-0.1, ymax=3.3,
+  xtick={0,0.3,0.6,1}, ytick={0,1,2,3}]
+\addplot[rojo, domain=0:0.3, samples=30] {x/0.3};
+\addplot[rojo, domain=0.3:0.6] {1};
+\addplot[rojo, domain=0.6:1, samples=30] {2+(x-0.6)/0.4};
+\addplot[gris, dashed, line width=0.6pt] coordinates {(0.6,1) (0.6,2)};
+\addplot[only marks, mark=*, mark size=1.8pt, rojo] coordinates {(0.6,1)};
+\addplot[only marks, mark=*, mark size=1.8pt, draw=rojo, fill=white] coordinates {(0.6,2)};
+\end{axis}
+\end{tikzpicture}
+\caption{Una función de distribución con un átomo de masa $0.3$ en $x=1$ y sin masa en $(1,2)$, y su
+inversa generalizada. El salto de $F$ se vuelve el tramo constante $F^{-1}=1$ en $(0.3,0.6]$, y el
+tramo constante de $F$ se vuelve el salto de $F^{-1}$ en $u=0.6$. La inversa es continua por la
+izquierda.}
+\label{fig:cuantil}
+\end{figure}
+
+\begin{proposicion}[Transformada integral de probabilidad]\label{prop:transformada-integral}
+Si $F_\xi$ es continua, la variable $F_\xi(\xi)$ es uniforme en $(0,1)$.
+\end{proposicion}
+
+\begin{proof}
+Sea $F=F_\xi$ y $u\in(0,1)$. Por continuidad y el teorema del valor intermedio, $F(F^{-1}(u))=u$. Por el
+Lema~\ref{lem:galois}, $F(x)<u$ si y sólo si $x<F^{-1}(u)$, así que
+$\PP(F(\xi)<u)=\PP(\xi<F^{-1}(u))=F(F^{-1}(u)-)=u$, por la continuidad de $F$. Como esto vale para todo
+$u$, y $\PP(F(\xi)\le u)=\lim_{v\downarrow u}\PP(F(\xi)<v)=u$, la ley de $F(\xi)$ es la uniforme.
+\end{proof}
+
+Si $F_\xi$ tiene un salto, $F_\xi(\xi)$ no puede ser uniforme: toma el valor $F_\xi(x)$ con
+probabilidad $\PP(\xi=x)>0$.
+
+\begin{ejemplo}[Un semáforo: una ley mixta]\label{ej:semaforo}
+Un semáforo está $30$ segundos en verde y $30$ en rojo, y un auto llega en un instante uniforme del
+ciclo de $60$ segundos. Su espera $W$ es $0$ si llega en verde, y el tiempo que falta para el verde si
+llega en rojo. Así, $\PP(W=0)=\frac12$ y, para $0\le w\le30$,
+$\PP(W\le w)=\frac12+\frac{w}{60}$. La función de distribución
+\[
+F_W(w)=\begin{cases}0,&w<0,\\ \frac12+\frac w{60},&0\le w<30,\\ 1,&w\ge30,\end{cases}
+\]
+tiene un salto de tamaño $\frac12$ en $0$ y es continua en el resto (Figura~\ref{fig:tipos}). La
+mediana es $F_W^{-1}(\frac12)=0$: la mitad de los autos no espera.
+\end{ejemplo}
+
+\begin{ejemplo}[Máximo y mínimo]\label{ej:max-min}
+Sean $\xi_1,\dots,\xi_n$ independientes con la misma función de distribución $F$, es decir,
+$\PP(\xi_1\le x_1,\dots,\xi_n\le x_n)=F(x_1)\cdots F(x_n)$. Como $\{\max_i\xi_i\le x\}=\bigcap_i\{\xi_i\le x\}$ y
+$\{\min_i\xi_i>x\}=\bigcap_i\{\xi_i>x\}$,
+\[
+F_{\max}(x)=F(x)^n,\qquad F_{\min}(x)=1-(1-F(x))^n .
+\]
+Para la segunda igualdad usamos que los eventos $\{\xi_i>x\}$ son independientes, por la
+Proposición~\ref{prop:complementos}. Con $n$ uniformes en $(0,1)$, $\PP(\max\le x)=x^n$: entre $10$
+números al azar, el mayor es menor que $0.9$ con probabilidad $0.9^{10}\approx0.35$.
+\end{ejemplo}
+
+\subsection{Discretas, absolutamente continuas y singulares}
+
+\begin{definicion}
+Una variable $\xi$ (o su ley) es
+\begin{enumerate}[label=(\roman*)]
+\item \emph{discreta} si existe un conjunto numerable $D$ con $\PP(\xi\in D)=1$; entonces
+$F_\xi(x)=\sum_{d\in D,\,d\le x}\PP(\xi=d)$ es una suma de saltos;
+\item \emph{absolutamente continua} si existe una función $f\ge0$, integrable, con
+\[
+F_\xi(x)=\int_{-\infty}^xf(t)\dd t\qquad\text{para todo }x\in\R;
+\]
+$f$ es una \emph{densidad} de $\xi$;
+\item \emph{singular} si $F_\xi$ es continua y existe un boreliano $S$ de longitud $0$ con
+$\PP(\xi\in S)=1$.
+\end{enumerate}
+\end{definicion}
+
+Para las densidades que aparecen aquí basta la integral de Riemann impropia de funciones
+continuas por tramos; en general se usa la integral de Lebesgue.
+
+\begin{teorema}[Descomposición de Lebesgue, sin demostración]\label{teo:lebesgue}
+Toda función de distribución se escribe de manera única como
+\[
+F=a\,F_d+b\,F_{ac}+c\,F_s,\qquad a,b,c\ge0,\quad a+b+c=1,
+\]
+con $F_d$ discreta, $F_{ac}$ absolutamente continua y $F_s$ singular (los términos con coeficiente nulo se
+omiten).
+\end{teorema}
+
+La parte discreta es fácil de aislar: $a\,F_d(x)$ es la suma de los saltos de $F$ en puntos $\le x$
+(Proposición~\ref{prop:saltos}). Separar la parte singular de la absolutamente continua es lo que
+requiere la teoría de la medida. La ley del semáforo es mixta, con $a=b=\frac12$, $c=0$. El ejemplo
+estándar de ley singular es el siguiente.
+
+\begin{ejemplo}[La escalera de Cantor]\label{ej:cantor}
+Sean $\eps_1,\eps_2,\dots$ los dígitos binarios de una uniforme (Ejemplo~\ref{ej:digitos}) y
+\[
+\xi=\sum_{k\ge1}\frac{2\eps_k}{3^k}.
+\]
+Así, $\xi$ es el número cuyo desarrollo ternario tiene los dígitos $2\eps_k\in\{0,2\}$. Para que
+$\xi\in[0,1]$ caiga en el tercio central $(\frac13,\frac23)$ haría falta un primer dígito ternario igual a
+$1$; en general $\xi$ está, con probabilidad $1$, en el \emph{conjunto de Cantor} $C$, lo que queda de
+$[0,1]$ tras quitar los tercios centrales abiertos de cada intervalo, una y otra vez. En la etapa $k$ se
+quitan $2^{k-1}$ intervalos de longitud $3^{-k}$, y la longitud total quitada es
+$\sum_k2^{k-1}3^{-k}=1$: el conjunto $C$ tiene longitud $0$.
+
+La función $F=F_\xi$ es continua: si $\xi=x$, los dígitos $\eps_1,\dots,\eps_n$ quedan determinados por el
+desarrollo ternario de $x$, así que $\PP(\xi=x)\le2^{-n}$ para todo $n$. Además $F$ es constante en cada intervalo
+quitado, porque ahí $\xi$ no pone masa; por ejemplo $F=\frac12$ en $[\frac13,\frac23]$ y
+$F=\frac14$ en $[\frac19,\frac29]$. Por lo tanto $\xi$ es singular. No tiene densidad: si
+$F(x)=\int_{-\infty}^xf$, la integral de $f$ sobre los intervalos quitados sería $0$, y la de $f$ sobre
+$C$, que tiene longitud $0$, también; entonces $\int f=0\ne1$. La gráfica de $F$ (Figura~\ref{fig:tipos})
+sube de $0$ a $1$ de manera continua, aunque su derivada es $0$ fuera de un conjunto de longitud $0$.
+\end{ejemplo}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[mitad, title={\small discreta: Poisson$(2)$}, xmin=-0.5, xmax=7.5, ymin=0, ymax=1.08,
+  xtick={0,...,7}, ytick={0,0.5,1}]
+\addplot[azul, const plot, mark=none] coordinates {(-0.5,0) (0,0.1353) (1,0.4060) (2,0.6767) (3,0.8571) (4,0.9473) (5,0.9834) (6,0.9955) (7,0.9989) (7.5,0.9989)};
+\addplot[only marks, mark=*, mark size=1.5pt, azul] coordinates {(0,0.1353) (1,0.4060) (2,0.6767) (3,0.8571) (4,0.9473) (5,0.9834) (6,0.9955) (7,0.9989)};
+\end{axis}
+\end{tikzpicture}\hfill
+\begin{tikzpicture}
+\begin{axis}[mitad, title={\small absolutamente continua: $\Phi$}, xmin=-3.5, xmax=3.5, ymin=0, ymax=1.08,
+  xtick={-3,...,3}, ytick={0,0.5,1}]
+\addplot[verde, domain=-3.5:3.5, samples=120] {1/(1+exp(-1.5976*x-0.070566*x^3))};
+\end{axis}
+\end{tikzpicture}
+
+\medskip
+\begin{tikzpicture}
+\begin{axis}[mitad, title={\small singular: escalera de Cantor}, xmin=0, xmax=1, ymin=0, ymax=1.08,
+  xtick={0,0.3333,0.6667,1}, xticklabels={$0$,$\frac13$,$\frac23$,$1$}, ytick={0,0.25,0.5,0.75,1}]
+\addplot[rojo, line width=0.9pt] coordinates {(0.00000,0.00000) (0.00046,0.00781) (0.00091,0.00781) (0.00137,0.01562) (0.00274,0.01562) (0.00320,0.02344) (0.00366,0.02344) (0.00412,0.03125) (0.00823,0.03125) (0.00869,0.03906) (0.00914,0.03906) (0.00960,0.04688) (0.01097,0.04688) (0.01143,0.05469) (0.01189,0.05469) (0.01235,0.06250) (0.02469,0.06250) (0.02515,0.07031) (0.02561,0.07031) (0.02606,0.07812) (0.02743,0.07812) (0.02789,0.08594) (0.02835,0.08594) (0.02881,0.09375) (0.03292,0.09375) (0.03338,0.10156) (0.03384,0.10156) (0.03429,0.10938) (0.03567,0.10938) (0.03612,0.11719) (0.03658,0.11719) (0.03704,0.12500) (0.07407,0.12500) (0.07453,0.13281) (0.07499,0.13281) (0.07545,0.14062) (0.07682,0.14062) (0.07727,0.14844) (0.07773,0.14844) (0.07819,0.15625) (0.08230,0.15625) (0.08276,0.16406) (0.08322,0.16406) (0.08368,0.17188) (0.08505,0.17188) (0.08551,0.17969) (0.08596,0.17969) (0.08642,0.18750) (0.09877,0.18750) (0.09922,0.19531) (0.09968,0.19531) (0.10014,0.20312) (0.10151,0.20312) (0.10197,0.21094) (0.10242,0.21094) (0.10288,0.21875) (0.10700,0.21875) (0.10745,0.22656) (0.10791,0.22656) (0.10837,0.23438) (0.10974,0.23438) (0.11020,0.24219) (0.11065,0.24219) (0.11111,0.25000) (0.22222,0.25000) (0.22268,0.25781) (0.22314,0.25781) (0.22359,0.26562) (0.22497,0.26562) (0.22542,0.27344) (0.22588,0.27344) (0.22634,0.28125) (0.23045,0.28125) (0.23091,0.28906) (0.23137,0.28906) (0.23182,0.29688) (0.23320,0.29688) (0.23365,0.30469) (0.23411,0.30469) (0.23457,0.31250) (0.24691,0.31250) (0.24737,0.32031) (0.24783,0.32031) (0.24829,0.32812) (0.24966,0.32812) (0.25011,0.33594) (0.25057,0.33594) (0.25103,0.34375) (0.25514,0.34375) (0.25560,0.35156) (0.25606,0.35156) (0.25652,0.35938) (0.25789,0.35938) (0.25834,0.36719) (0.25880,0.36719) (0.25926,0.37500) (0.29630,0.37500) (0.29675,0.38281) (0.29721,0.38281) (0.29767,0.39062) (0.29904,0.39062) (0.29950,0.39844) (0.29995,0.39844) (0.30041,0.40625) (0.30453,0.40625) (0.30498,0.41406) (0.30544,0.41406) (0.30590,0.42188) (0.30727,0.42188) (0.30773,0.42969) (0.30818,0.42969) (0.30864,0.43750) (0.32099,0.43750) (0.32144,0.44531) (0.32190,0.44531) (0.32236,0.45312) (0.32373,0.45312) (0.32419,0.46094) (0.32465,0.46094) (0.32510,0.46875) (0.32922,0.46875) (0.32968,0.47656) (0.33013,0.47656) (0.33059,0.48438) (0.33196,0.48438) (0.33242,0.49219) (0.33288,0.49219) (0.33333,0.50000) (0.66667,0.50000) (0.66712,0.50781) (0.66758,0.50781) (0.66804,0.51562) (0.66941,0.51562) (0.66987,0.52344) (0.67032,0.52344) (0.67078,0.53125) (0.67490,0.53125) (0.67535,0.53906) (0.67581,0.53906) (0.67627,0.54688) (0.67764,0.54688) (0.67810,0.55469) (0.67856,0.55469) (0.67901,0.56250) (0.69136,0.56250) (0.69182,0.57031) (0.69227,0.57031) (0.69273,0.57812) (0.69410,0.57812) (0.69456,0.58594) (0.69502,0.58594) (0.69547,0.59375) (0.69959,0.59375) (0.70005,0.60156) (0.70050,0.60156) (0.70096,0.60938) (0.70233,0.60938) (0.70279,0.61719) (0.70325,0.61719) (0.70370,0.62500) (0.74074,0.62500) (0.74120,0.63281) (0.74166,0.63281) (0.74211,0.64062) (0.74348,0.64062) (0.74394,0.64844) (0.74440,0.64844) (0.74486,0.65625) (0.74897,0.65625) (0.74943,0.66406) (0.74989,0.66406) (0.75034,0.67188) (0.75171,0.67188) (0.75217,0.67969) (0.75263,0.67969) (0.75309,0.68750) (0.76543,0.68750) (0.76589,0.69531) (0.76635,0.69531) (0.76680,0.70312) (0.76818,0.70312) (0.76863,0.71094) (0.76909,0.71094) (0.76955,0.71875) (0.77366,0.71875) (0.77412,0.72656) (0.77458,0.72656) (0.77503,0.73438) (0.77641,0.73438) (0.77686,0.74219) (0.77732,0.74219) (0.77778,0.75000) (0.88889,0.75000) (0.88935,0.75781) (0.88980,0.75781) (0.89026,0.76562) (0.89163,0.76562) (0.89209,0.77344) (0.89255,0.77344) (0.89300,0.78125) (0.89712,0.78125) (0.89758,0.78906) (0.89803,0.78906) (0.89849,0.79688) (0.89986,0.79688) (0.90032,0.80469) (0.90078,0.80469) (0.90123,0.81250) (0.91358,0.81250) (0.91404,0.82031) (0.91449,0.82031) (0.91495,0.82812) (0.91632,0.82812) (0.91678,0.83594) (0.91724,0.83594) (0.91770,0.84375) (0.92181,0.84375) (0.92227,0.85156) (0.92273,0.85156) (0.92318,0.85938) (0.92455,0.85938) (0.92501,0.86719) (0.92547,0.86719) (0.92593,0.87500) (0.96296,0.87500) (0.96342,0.88281) (0.96388,0.88281) (0.96433,0.89062) (0.96571,0.89062) (0.96616,0.89844) (0.96662,0.89844) (0.96708,0.90625) (0.97119,0.90625) (0.97165,0.91406) (0.97211,0.91406) (0.97257,0.92188) (0.97394,0.92188) (0.97439,0.92969) (0.97485,0.92969) (0.97531,0.93750) (0.98765,0.93750) (0.98811,0.94531) (0.98857,0.94531) (0.98903,0.95312) (0.99040,0.95312) (0.99086,0.96094) (0.99131,0.96094) (0.99177,0.96875) (0.99588,0.96875) (0.99634,0.97656) (0.99680,0.97656) (0.99726,0.98438) (0.99863,0.98438) (0.99909,0.99219) (0.99954,0.99219) (1.00000,1.00000)};
+\end{axis}
+\end{tikzpicture}\hfill
+\begin{tikzpicture}
+\begin{axis}[mitad, title={\small mixta: espera en el semáforo}, xmin=-6, xmax=36, ymin=0, ymax=1.08,
+  xtick={0,10,20,30}, ytick={0,0.5,1}]
+\addplot[ocre, domain=-6:0] {0};
+\addplot[ocre, domain=0:30] {0.5+x/60};
+\addplot[ocre, domain=30:36] {1};
+\addplot[gris, dashed, line width=0.6pt] coordinates {(0,0) (0,0.5)};
+\addplot[only marks, mark=*, mark size=1.8pt, ocre] coordinates {(0,0.5)};
+\addplot[only marks, mark=*, mark size=1.8pt, draw=ocre, fill=white] coordinates {(0,0)};
+\end{axis}
+\end{tikzpicture}
+\caption{Los tipos de funciones de distribución. La discreta es una escalera con una cantidad numerable
+de saltos; la absolutamente continua es la integral de su densidad; la escalera de Cantor es continua y
+constante fuera de un conjunto de longitud cero; la mixta combina un salto con una parte con densidad.}
+\label{fig:tipos}
+\end{figure}
+
+\subsection{Variables absolutamente continuas}
+
+Sea $\xi$ absolutamente continua con densidad $f$. Si $f$ es continua en $x$, el teorema fundamental del
+cálculo da $F_\xi'(x)=f(x)$, y
+\[
+\PP(x<\xi\le x+h)=\int_x^{x+h}f(t)\dd t=f(x)\,h+o(h)\qquad(h\downarrow0).
+\]
+La densidad es, entonces, \emph{probabilidad por unidad de longitud}. No es una probabilidad: puede ser
+mayor que $1$ (la uniforme en $(0,\frac12)$ tiene densidad $2$), y cambiarla en un número finito de
+puntos no cambia $F_\xi$, así que la densidad sólo está determinada salvo en esos puntos.
+
+\begin{proposicion}\label{prop:densidad}
+Sea $\xi$ absolutamente continua con densidad $f$.
+\begin{enumerate}[label=(\alph*)]
+\item $F_\xi$ es continua y $\PP(\xi=x)=0$ para todo $x$.
+\item $\PP(a<\xi<b)=\PP(a\le\xi\le b)=\int_a^bf(t)\dd t$, y $\int_{-\infty}^\infty f=1$.
+\end{enumerate}
+Recíprocamente, si una función de distribución $F$ es continua y es de clase $C^1$ fuera de un conjunto
+finito de puntos, entonces es absolutamente continua con densidad $F'$ (definida arbitrariamente en esos
+puntos).
+\end{proposicion}
+
+\begin{proof}
+(a) Una integral indefinida es continua; los saltos son nulos por la
+Proposición~\ref{prop:fd-general}(d). (b) Se sigue de (a) y de la
+Proposición~\ref{prop:fd-general}(e), y $\int f=F(\infty)=1$. Para el recíproco, sean $c_1<\dots<c_m$
+los puntos excepcionales. En cada intervalo $[s,t]$ que no contiene a ninguno, $F(t)-F(s)=\int_s^tF'$
+por el teorema fundamental del cálculo; por la continuidad de $F$ esto vale también si $s$ o $t$ son
+puntos $c_i$, y sumando sobre los tramos vale para todo $s<t$. Con $s\to-\infty$, $F(t)=\int_{-\infty}^tF'$.
+\end{proof}
+
+\begin{definicion}
+Si $\int|x|f(x)\dd x<\infty$, la \emph{esperanza} de $\xi$ es $\E\xi=\int_{-\infty}^\infty xf(x)\dd x$; si
+la integral de $|x|f$ diverge, decimos que $\xi$ no tiene esperanza. Para $g$ continua por tramos con
+$\int|g|f<\infty$, $\E g(\xi)=\int g(x)f(x)\dd x$, y $\Var\xi=\E(\xi-\E\xi)^2$.
+\end{definicion}
+
+Es la fórmula $\E\xi=\sum_jx_j\PP(\xi=x_j)$ con la suma reemplazada por una integral y
+$\PP(\xi=x_j)$ por $f(x)\dd x$. La definición de $\E g(\xi)$ es coherente: si $\eta=g(\xi)$ tiene densidad,
+la esperanza calculada con la densidad de $\eta$ coincide con $\int gf$ (lo verificamos para $g$ monótona
+en la Proposición~\ref{prop:cambio-variable}). Las propiedades de la Sección~5 (linealidad, monotonía,
+Cauchy--Schwarz, Markov, Chebyshev, Jensen) siguen valiendo con las mismas demostraciones, cambiando
+sumas por integrales; la linealidad para variables cualesquiera con ley conjunta se sigue de la integral
+de Lebesgue, y la usamos libremente.
+
+\begin{proposicion}[Fórmula de la cola]\label{prop:cola-continua}
+Si $\xi\ge0$ es absolutamente continua, $\E\xi=\int_0^\infty(1-F_\xi(x))\dd x=\int_0^\infty\PP(\xi>x)\dd x$,
+y ambos lados son finitos o infinitos a la vez.
+\end{proposicion}
+
+\begin{proof}
+Escribimos $y=\int_0^\infty\1\{x<y\}\dd x$ y cambiamos el orden de integración, lo cual es legítimo para
+integrandos no negativos:
+\[
+\int_0^\infty yf(y)\dd y=\int_0^\infty\!\!\int_0^\infty\1\{x<y\}f(y)\dd x\dd y
+=\int_0^\infty\Big(\int_x^\infty f(y)\dd y\Big)\dd x=\int_0^\infty\PP(\xi>x)\dd x.\qedhere
+\]
+\end{proof}
+
+Es la versión continua de la Proposición~\ref{prop:esperanza}(e), y vale para toda $\xi\ge0$ (con la
+misma demostración y la integral de Lebesgue). Con el semáforo, $\E W=\int_0^{30}(\frac12-\frac w{60})\dd w=7.5$
+segundos.
+
+\begin{proposicion}[La mediana minimiza el error absoluto]\label{prop:mediana}
+Si $\xi$ es absolutamente continua con $\E|\xi|<\infty$, la función $h(a)=\E|\xi-a|$ cumple
+$h'(a)=2F_\xi(a)-1$. Por lo tanto, $h$ alcanza su mínimo exactamente en los $a$ con $F_\xi(a)=\frac12$,
+es decir, en las medianas.
+\end{proposicion}
+
+\begin{proof}
+Sea $F=F_\xi$. Como $|\xi-a|=(\xi-a)^++(a-\xi)^+$, el cambio de orden de integración de la
+Proposición~\ref{prop:cola-continua}, aplicado a las dos partes positivas, da
+\[
+h(a)=\int_a^\infty(1-F(x))\dd x+\int_{-\infty}^aF(x)\dd x ,
+\]
+y como $F$ es continua, $h'(a)=-(1-F(a))+F(a)=2F(a)-1$. Esta derivada es no decreciente, negativa
+mientras $F(a)<\frac12$ y positiva cuando $F(a)>\frac12$.
+\end{proof}
+
+La media minimiza el error cuadrático (Proposición~\ref{prop:varianza}(d)) y la mediana el error
+absoluto. Por eso la mediana resiste a los valores extremos: en una ley de ingresos con cola pesada la
+media puede ser mucho mayor que la mediana, como en el ejemplo de Pareto de la sección siguiente.
+
+\subsection{Las leyes absolutamente continuas clásicas}
+
+\begin{proposicion}[Uniforme]\label{prop:uniforme-continua}
+La ley uniforme en $(a,b)$ tiene densidad $f=\frac1{b-a}\1_{(a,b)}$, media $\frac{a+b}2$ y varianza
+$\frac{(b-a)^2}{12}$.
+\end{proposicion}
+
+\begin{proof}
+$\int_a^b\frac{x}{b-a}\dd x=\frac{a+b}2$ y $\int_a^b\frac{x^2}{b-a}\dd x=\frac{a^2+ab+b^2}3$; la varianza es
+$\frac{a^2+ab+b^2}3-\frac{(a+b)^2}4=\frac{(b-a)^2}{12}$.
+\end{proof}
+
+La uniforme discreta en $\{1,\dots,N\}$ tiene varianza $\frac{N^2-1}{12}$
+(Proposición~\ref{prop:mom-uniforme}); al dividir entre $N$, la varianza $\frac{N^2-1}{12N^2}$ tiende a
+$\frac1{12}$, la de la uniforme en $(0,1)$.
+
+\begin{ejemplo}[El autobús]
+Un autobús pasa cada $15$ minutos y una persona llega a la parada en un instante uniforme. Su espera es
+uniforme en $(0,15)$, con media $7.5$ minutos, desviación $15/\sqrt{12}\approx4.33$ minutos y
+$\PP(\text{espera}>10)=\frac13$.
+\end{ejemplo}
+
+\begin{proposicion}[Exponencial]\label{prop:exponencial}
+La ley exponencial de parámetro $\lambda>0$ tiene densidad $f(x)=\lambda e^{-\lambda x}$ para $x>0$ y
+función de distribución $F(x)=1-e^{-\lambda x}$. Su media es $\frac1\lambda$ y su varianza $\frac1{\lambda^2}$,
+y no tiene memoria: $\PP(\xi>s+t\mid\xi>s)=\PP(\xi>t)$ para $s,t\ge0$.
+\end{proposicion}
+
+\begin{proof}
+Por la fórmula de la cola, $\E\xi=\int_0^\infty e^{-\lambda x}\dd x=\frac1\lambda$. Integrando por partes,
+$\E\xi^2=\int_0^\infty x^2\lambda e^{-\lambda x}\dd x=\frac2\lambda\E\xi=\frac2{\lambda^2}$, de donde
+$\Var\xi=\frac1{\lambda^2}$. La falta de memoria es $e^{-\lambda(s+t)}/e^{-\lambda s}=e^{-\lambda t}$.
+\end{proof}
+
+\begin{teorema}[La falta de memoria caracteriza a la exponencial]\label{teo:sin-memoria}
+Sea $\xi$ una variable con $\PP(\xi>0)=1$, $\PP(\xi>t)>0$ para todo $t$ y
+$\PP(\xi>s+t)=\PP(\xi>s)\PP(\xi>t)$ para todos $s,t\ge0$. Entonces $\xi$ es exponencial.
+\end{teorema}
+
+\begin{proof}
+Sea $G(t)=\PP(\xi>t)$, que es no creciente y continua por la derecha, con $G(0)=1$ y
+$G(s+t)=G(s)G(t)$. Sea $\theta=G(1)\in(0,1]$. De la ecuación, $G(1)=G(1/n)^n$ y
+$G(m/n)=G(1/n)^m=\theta^{m/n}$ para enteros $m,n\ge1$. Si $t\ge0$ y $r_k\downarrow t$ son racionales,
+la continuidad por la derecha da $G(t)=\lim\theta^{r_k}=\theta^t$. Como $G(t)\to0$ cuando $t\to\infty$, se
+tiene $\theta<1$, y con $\lambda=-\ln\theta>0$ resulta $G(t)=e^{-\lambda t}$.
+\end{proof}
+
+En el esquema discreto la geométrica es la única ley sin memoria; la exponencial es su límite.
+
+\begin{proposicion}[De la geométrica a la exponencial]\label{prop:geom-exp}
+Sea $\tau_n$ geométrica con probabilidad de éxito $p_n$, y $np_n\to\lambda>0$. Entonces
+$\PP(\tau_n/n>x)\to e^{-\lambda x}$ para todo $x\ge0$.
+\end{proposicion}
+
+\begin{proof}
+$\PP(\tau_n>nx)=(1-p_n)^{\lfloor nx\rfloor}$, y $\lfloor nx\rfloor\ln(1-p_n)=-\lfloor nx\rfloor
+p_n(1+O(p_n))\to-\lambda x$.
+\end{proof}
+
+Si un componente falla en cada segundo con probabilidad $\lambda/n$, independientemente de su historia, y
+medimos el tiempo en unidades de $n$ segundos, su tiempo de vida es aproximadamente exponencial. Ésta
+es la razón por la que la exponencial modela tiempos de espera de eventos raros sin envejecimiento:
+desintegraciones radiactivas, llegadas de clientes, fallas de componentes electrónicos.
+
+\begin{ejemplo}[Focos]
+Un foco tiene vida exponencial con media $1\,000$ horas. La probabilidad de que dure más de $1\,500$
+horas es $e^{-1.5}\approx0.223$. Si ya lleva $500$ horas encendido, la probabilidad de que dure otras
+$1\,000$ es $e^{-1}\approx0.368$, la misma que para un foco nuevo. Un foco usado que sigue funcionando
+vale lo mismo que uno nuevo; para piezas que se desgastan el modelo exponencial es inadecuado.
+\end{ejemplo}
+
+\begin{proposicion}[Normal]\label{prop:normal}
+La función $\varphi(x)=\frac1{\sqrt{2\pi}}e^{-x^2/2}$ es una densidad. La variable $Z$ con densidad
+$\varphi$, la \emph{normal estándar}, cumple $\E Z=0$, $\E Z^2=1$ y, en general,
+$\E Z^{2k}=(2k-1)(2k-3)\cdots3\cdot1$, $\E Z^{2k+1}=0$. Para $\mu\in\R$ y $\sigma>0$, la variable
+$\mu+\sigma Z$ tiene densidad
+\[
+\frac1{\sigma\sqrt{2\pi}}\exp\Big(-\frac{(x-\mu)^2}{2\sigma^2}\Big),
+\]
+media $\mu$ y varianza $\sigma^2$; su ley es la normal $N(\mu,\sigma^2)$.
+\end{proposicion}
+
+\begin{proof}
+Sea $I=\int_{-\infty}^\infty e^{-x^2/2}\dd x$. En coordenadas polares,
+\[
+I^2=\iint_{\R^2}e^{-(x^2+y^2)/2}\dd x\dd y=\int_0^{2\pi}\!\!\int_0^\infty e^{-r^2/2}r\dd r\dd\theta=2\pi .
+\]
+Los momentos impares se anulan por simetría. Como $\varphi'(x)=-x\varphi(x)$, la integración por partes da
+$\E Z^{2k}=\int x^{2k-1}\cdot x\varphi(x)\dd x=(2k-1)\int x^{2k-2}\varphi(x)\dd x=(2k-1)\E Z^{2k-2}$. La
+densidad de $\mu+\sigma Z$ se obtiene del Corolario~\ref{cor:lineal} de la subsección siguiente.
+\end{proof}
+
+La función de distribución $\Phi(x)=\int_{-\infty}^x\varphi$ no tiene una expresión elemental. Por la
+simetría de $\varphi$, $\Phi(-x)=1-\Phi(x)$, y si $\xi\sim N(\mu,\sigma^2)$, entonces
+$\PP(\xi\le x)=\Phi(\frac{x-\mu}\sigma)$. Los valores
+\[
+2\Phi(1)-1\approx0.6827,\qquad 2\Phi(2)-1\approx0.9545,\qquad 2\Phi(3)-1\approx0.9973
+\]
+dicen que una normal cae a menos de una, dos o tres desviaciones de su media con probabilidades de
+aproximadamente $68\%$, $95\%$ y $99.7\%$.
+
+\begin{proposicion}[Colas de la normal]\label{prop:mills}
+Para $x>0$,
+\[
+\Big(\frac1x-\frac1{x^3}\Big)\varphi(x)\le1-\Phi(x)\le\frac{\varphi(x)}x .
+\]
+\end{proposicion}
+
+\begin{proof}
+Para la cota superior, $1-\Phi(x)=\int_x^\infty\varphi(t)\dd t\le\int_x^\infty\frac tx\varphi(t)\dd t=\frac{\varphi(x)}x$,
+pues $\int_x^\infty t\varphi(t)\dd t=\varphi(x)$. Para la inferior, sea $g(x)=(x^{-1}-x^{-3})\varphi(x)$. Un
+cálculo directo da $g'(x)=-(1-3x^{-4})\varphi(x)\ge-\varphi(x)$, y como $g(\infty)=0$,
+$g(x)=-\int_x^\infty g'\le\int_x^\infty\varphi=1-\Phi(x)$.
+\end{proof}
+
+Para $x=3$ las cotas dan $0.00131\le1-\Phi(3)\le0.00148$, y el valor es $0.00135$. La cola decae como
+$e^{-x^2/2}$, mucho más rápido que la cota de Chebyshev $1/x^2$; eventos a seis desviaciones tienen
+probabilidad del orden de $10^{-9}$.
+
+\begin{ejemplo}[Puntajes]
+Un examen tiene puntajes aproximadamente $N(100,15^2)$. La proporción con puntaje mayor que $130$ es
+$1-\Phi(2)\approx0.0228$. El puntaje que sólo supera el $1\%$ es $100+15\,\Phi^{-1}(0.99)\approx100+15\cdot2.326\approx134.9$.
+\end{ejemplo}
+
+\begin{proposicion}[Gamma]\label{prop:gamma}
+Para $\alpha,\lambda>0$, la función
+$f(x)=\frac{\lambda^\alpha}{\Gamma(\alpha)}x^{\alpha-1}e^{-\lambda x}$, $x>0$, es una densidad, donde
+$\Gamma(\alpha)=\int_0^\infty x^{\alpha-1}e^{-x}\dd x$. La ley $\mathrm{Gamma}(\alpha,\lambda)$ tiene media
+$\frac\alpha\lambda$ y varianza $\frac\alpha{\lambda^2}$. Además $\Gamma(\alpha+1)=\alpha\Gamma(\alpha)$,
+$\Gamma(n)=(n-1)!$ y $\Gamma(\frac12)=\sqrt\pi$.
+\end{proposicion}
+
+\begin{proof}
+El cambio $y=\lambda x$ da $\int f=1$. Integrando por partes, $\Gamma(\alpha+1)=\alpha\Gamma(\alpha)$, y
+$\Gamma(1)=1$. Por lo tanto,
+$\E\xi^k=\frac{\Gamma(\alpha+k)}{\Gamma(\alpha)\lambda^k}$, que vale $\frac\alpha\lambda$ para $k=1$ y
+$\frac{\alpha(\alpha+1)}{\lambda^2}$ para $k=2$. Con $x=y^2/2$,
+$\Gamma(\frac12)=\int_0^\infty x^{-1/2}e^{-x}\dd x=\sqrt2\int_0^\infty e^{-y^2/2}\dd y=\sqrt\pi$, por la
+Proposición~\ref{prop:normal}.
+\end{proof}
+
+Con $\alpha=1$ se recupera la exponencial. Para $\alpha=n$ entero, la Gamma es la ley de la suma de $n$
+exponenciales independientes (Ejemplo~\ref{ej:suma-exp}), así como la binomial negativa es la suma de
+geométricas.
+
+\begin{ejemplo}[Cauchy: una ley sin esperanza]\label{ej:cauchy}
+Una linterna en el punto $(0,1)$ apunta hacia el eje $x$ con un ángulo $\Theta$ uniforme en
+$(-\frac\pi2,\frac\pi2)$, medido desde la vertical. El rayo toca el eje en $\xi=\tan\Theta$, y
+\[
+F_\xi(x)=\PP(\Theta\le\arctan x)=\frac12+\frac1\pi\arctan x,\qquad f_\xi(x)=\frac1{\pi(1+x^2)} .
+\]
+Es la ley de \emph{Cauchy}. Es simétrica, con mediana $0$, pero $\int|x|f_\xi(x)\dd x=\infty$, pues el
+integrando se comporta como $\frac1{\pi|x|}$: $\xi$ no tiene esperanza. En la Sección~\ref{sec:levy}
+veremos que el promedio de $n$ variables de Cauchy independientes tiene otra vez la ley de Cauchy, y no
+se concentra: la ley de los grandes números falla.
+\end{ejemplo}
+
+\begin{ejemplo}[Pareto: ingresos y colas pesadas]\label{ej:pareto}
+La ley de Pareto de índice $\alpha>0$ tiene $\PP(\xi>x)=x^{-\alpha}$ para $x\ge1$, y densidad
+$\alpha x^{-\alpha-1}$. Por la fórmula de la cola, $\E\xi=1+\int_1^\infty x^{-\alpha}\dd x=\frac\alpha{\alpha-1}$ si
+$\alpha>1$, e $\E\xi=\infty$ si $\alpha\le1$. Su mediana es $2^{1/\alpha}$. Con $\alpha=1.16$ (el índice
+de la regla ``$80$--$20$'' de Pareto), la media es $7.25$ y la mediana $1.82$: el ingreso medio es cuatro
+veces el ingreso mediano.
+\end{ejemplo}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[mitad, title={\small normales $N(0,\sigma^2)$}, xmin=-4.2, xmax=4.2, ymin=0, ymax=0.85,
+  xtick={-4,-2,0,2,4}, ytick={0,0.2,0.4,0.6,0.8}, yticklabel style={/pgf/number format/fixed}]
+\addplot[azul, domain=-4.2:4.2, samples=160] {exp(-x^2/(2*0.25))/sqrt(2*pi*0.25)};
+\addlegendentry{$\sigma=\frac12$}
+\addplot[rojo, domain=-4.2:4.2, samples=160] {exp(-x^2/2)/sqrt(2*pi)};
+\addlegendentry{$\sigma=1$}
+\addplot[verde, domain=-4.2:4.2, samples=160] {exp(-x^2/8)/sqrt(8*pi)};
+\addlegendentry{$\sigma=2$}
+\end{axis}
+\end{tikzpicture}\hfill
+\begin{tikzpicture}
+\begin{axis}[mitad, title={\small $\mathrm{Gamma}(\alpha,1)$}, xmin=0, xmax=10, ymin=0, ymax=1.05,
+  xtick={0,2,...,10}, ytick={0,0.25,0.5,0.75,1}]
+\addplot[azul, domain=0:10, samples=160] {exp(-x)};
+\addlegendentry{$\alpha=1$}
+\addplot[rojo, domain=0:10, samples=160] {x*exp(-x)};
+\addlegendentry{$\alpha=2$}
+\addplot[verde, domain=0:10, samples=160] {x^3*exp(-x)/6};
+\addlegendentry{$\alpha=4$}
+\end{axis}
+\end{tikzpicture}
+\caption{Densidades clásicas. A la izquierda, la normal centrada: $\sigma$ es la distancia del centro a los
+puntos de inflexión. A la derecha, la Gamma: con $\alpha=1$ es la exponencial, y al crecer $\alpha$ (la suma
+de más exponenciales) la densidad se desplaza y se vuelve más simétrica, anticipando el teorema central
+del límite.}
+\label{fig:densidades}
+\end{figure}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[mitad, title={\small densidad $f(x)=e^{-x}$}, xmin=0, xmax=4.2, ymin=0, ymax=1.08,
+  xtick={0,0.5,1.5,3,4}, xticklabels={$0$,$a$,$b$,$3$,$4$}, ytick={0,0.5,1}]
+\addplot[name path=f, azul, domain=0:4.2, samples=100] {exp(-x)};
+\addplot[draw=none, name path=eje, domain=0:4.2] {0};
+\addplot[azul!25] fill between[of=f and eje, soft clip={domain=0.5:1.5}];
+\node[font=\footnotesize, azul!70!black, anchor=west] (et) at (axis cs:1.9,0.55) {$F(b)-F(a)$};
+\draw[azul!70!black, line width=0.6pt, -{Latex[length=1.5mm]}] (et.west) -- (axis cs:1.05,0.22);
+\end{axis}
+\end{tikzpicture}\hfill
+\begin{tikzpicture}
+\begin{axis}[mitad, title={\small función de distribución $F(x)=1-e^{-x}$}, xmin=0, xmax=4.2, ymin=0, ymax=1.08,
+  xtick={0,0.5,1.5,3,4}, xticklabels={$0$,$a$,$b$,$3$,$4$}, ytick={0,0.3935,0.7769,1}, yticklabels={$0$,$F(a)$,$F(b)$,$1$}]
+\addplot[rojo, domain=0:4.2, samples=100] {1-exp(-x)};
+\addplot[gris, dashed, line width=0.6pt] coordinates {(0,0.3935) (0.5,0.3935) (0.5,0)};
+\addplot[gris, dashed, line width=0.6pt] coordinates {(0,0.7769) (1.5,0.7769) (1.5,0)};
+\draw[azul, line width=1.6pt, {Latex[length=2mm]}-{Latex[length=2mm]}] (axis cs:0.08,0.3935) -- (axis cs:0.08,0.7769);
+\end{axis}
+\end{tikzpicture}
+\caption{La probabilidad $\PP(a<\xi\le b)$ de una exponencial es el área bajo la densidad entre $a$ y
+$b$ (izquierda) y el incremento de la función de distribución (derecha).}
+\label{fig:area}
+\end{figure}
+
+\subsection{Transformaciones}
+
+\begin{proposicion}[Cambio de variable]\label{prop:cambio-variable}
+Sea $\xi$ con densidad $f$, nula fuera de un intervalo abierto $I$, y $g:I\to J$ una biyección
+estrictamente monótona, de clase $C^1$, con $g'\ne0$. Entonces $\eta=g(\xi)$ tiene densidad
+\[
+f_\eta(y)=f\big(g^{-1}(y)\big)\,\big|(g^{-1})'(y)\big|,\qquad y\in J,
+\]
+y $0$ fuera de $J$. Además, $\int y\,f_\eta(y)\dd y=\int g(x)f(x)\dd x$ cuando alguna de las dos integrales
+converge absolutamente.
+\end{proposicion}
+
+\begin{proof}
+Si $g$ es creciente, $F_\eta(y)=\PP(\xi\le g^{-1}(y))=F_\xi(g^{-1}(y))$ para $y\in J$; si es decreciente,
+$F_\eta(y)=\PP(\xi\ge g^{-1}(y))=1-F_\xi(g^{-1}(y))$. En ambos casos, derivando con la regla de la cadena se
+obtiene la fórmula, en los puntos donde $f$ es continua, y la Proposición~\ref{prop:densidad} identifica
+la densidad. La última igualdad es el cambio de variable $y=g(x)$ en la integral.
+\end{proof}
+
+\begin{corolario}\label{cor:lineal}
+Si $\xi$ tiene densidad $f$ y $a\ne0$, la variable $a\xi+b$ tiene densidad $\frac1{|a|}f\big(\frac{y-b}a\big)$.
+\end{corolario}
+
+Cuando $g$ no es monótona se calcula directamente la función de distribución.
+
+\begin{ejemplo}[El cuadrado de una normal]\label{ej:chi1}
+Para $y>0$, $\PP(Z^2\le y)=\PP(-\sqrt y\le Z\le\sqrt y)=2\Phi(\sqrt y)-1$. Derivando,
+\[
+f_{Z^2}(y)=\frac{\varphi(\sqrt y)}{\sqrt y}=\frac1{\sqrt{2\pi y}}e^{-y/2},\qquad y>0,
+\]
+que es la densidad $\mathrm{Gamma}(\frac12,\frac12)$, pues $\Gamma(\frac12)=\sqrt\pi$. Es la ley
+\emph{ji cuadrada} con un grado de libertad. La densidad tiende a infinito en $0$, y aun así es integrable.
+\end{ejemplo}
+
+\begin{ejemplo}[Precios lognormales]\label{ej:lognormal}
+En un modelo clásico de precios, el rendimiento logarítmico anual de una acción es normal: el precio
+dentro de un año es $S=S_0e^{\mu+\sigma Z}$. Con $g(x)=e^x$, la densidad de $e^{\mu+\sigma Z}$ es
+$\frac1{y\sigma\sqrt{2\pi}}\exp(-\frac{(\ln y-\mu)^2}{2\sigma^2})$, $y>0$ (la ley \emph{lognormal}). Su media se
+obtiene completando el cuadrado,
+\[
+\E e^{\sigma Z}=\int e^{\sigma x}\varphi(x)\dd x=e^{\sigma^2/2}\int\varphi(x-\sigma)\dd x=e^{\sigma^2/2},
+\]
+así que $\E S=S_0e^{\mu+\sigma^2/2}$, mayor que la mediana $S_0e^\mu$. Con $\mu=0.08$ y $\sigma=0.2$, la
+probabilidad de que el precio caiga más de $10\%$ es
+$\PP(\mu+\sigma Z<\ln0.9)=\Phi\big(\frac{\ln0.9-0.08}{0.2}\big)=\Phi(-0.927)\approx0.177$.
+\end{ejemplo}
+
+\subsection{Vectores con densidad e independencia}
+
+\begin{definicion}
+La \emph{función de distribución conjunta} de $(\xi_1,\dots,\xi_n)$ es
+\[
+F(x_1,\dots,x_n)=\PP(\xi_1\le x_1,\dots,\xi_n\le x_n).
+\]
+Las variables son \emph{independientes} si
+$F(x_1,\dots,x_n)=F_{\xi_1}(x_1)\cdots F_{\xi_n}(x_n)$ para todos los $x_i$. El vector tiene
+\emph{densidad conjunta} $f\ge0$ si
+\[
+F(x_1,\dots,x_n)=\int_{-\infty}^{x_1}\!\!\cdots\int_{-\infty}^{x_n}f(t_1,\dots,t_n)\dd t_n\cdots\dd t_1
+\]
+para todos los $x_i$; entonces $\PP((\xi_1,\dots,\xi_n)\in B)=\int_Bf$ para todo boreliano $B$ de $\R^n$.
+\end{definicion}
+
+Para variables con valores finitos, esta definición de independencia coincide con la de la Sección~5,
+por la Proposición~\ref{prop:factorizacion}. Si $(\xi,\eta)$ tiene densidad $f$, las marginales tienen
+densidades $f_\xi(x)=\int f(x,y)\dd y$ y $f_\eta(y)=\int f(x,y)\dd x$: basta escribir
+$\PP(\xi\le x)=\int_{-\infty}^x\int_{-\infty}^\infty f(t,y)\dd y\dd t$.
+
+\begin{proposicion}\label{prop:indep-densidad}
+Sean $\xi,\eta$ con densidades $f_\xi,f_\eta$. Son independientes si y sólo si $(\xi,\eta)$ tiene densidad
+conjunta $f_\xi(x)f_\eta(y)$.
+\end{proposicion}
+
+\begin{proof}
+Si la conjunta es el producto, $F(x,y)=\int_{-\infty}^xf_\xi\int_{-\infty}^yf_\eta=F_\xi(x)F_\eta(y)$.
+Recíprocamente, si son independientes, $F(x,y)=F_\xi(x)F_\eta(y)=\int_{-\infty}^x\int_{-\infty}^yf_\xi(s)f_\eta(t)\dd t\dd s$,
+lo cual dice que $f_\xi f_\eta$ es una densidad conjunta.
+\end{proof}
+
+\begin{ejemplo}[Un punto en el disco]
+Sea $(\xi,\eta)$ uniforme en el disco unitario, con densidad $\frac1\pi$ en $x^2+y^2<1$. La marginal es
+$f_\xi(x)=\frac1\pi\int_{-\sqrt{1-x^2}}^{\sqrt{1-x^2}}\dd y=\frac2\pi\sqrt{1-x^2}$ en $(-1,1)$, el semicírculo. Por
+simetría, $\Cov(\xi,\eta)=0$, pero $\xi$ y $\eta$ no son independientes: el producto de las marginales es
+positivo en el cuadrado $(-1,1)^2$, mientras que la conjunta se anula fuera del disco; por ejemplo,
+$\PP(\xi>0.8,\eta>0.8)=0<\PP(\xi>0.8)^2$.
+\end{ejemplo}
+
+\begin{proposicion}[Convolución de densidades]\label{prop:convolucion-densidades}
+Si $\xi,\eta$ son independientes con densidades $f,g$, la suma $\xi+\eta$ tiene densidad
+\[
+(f*g)(z)=\int_{-\infty}^\infty f(x)\,g(z-x)\dd x .
+\]
+\end{proposicion}
+
+\begin{proof}
+Por la Proposición~\ref{prop:indep-densidad}, con el cambio $y=s-x$ en la integral interior y el
+cambio de orden de integración para integrandos no negativos,
+\[
+\PP(\xi+\eta\le z)=\int_{-\infty}^\infty f(x)\int_{-\infty}^{z-x}g(y)\dd y\dd x
+=\int_{-\infty}^z\Big(\int_{-\infty}^\infty f(x)g(s-x)\dd x\Big)\dd s.\qedhere
+\]
+\end{proof}
+
+Es la Proposición~\ref{prop:convolucion} con la suma reemplazada por una integral.
+
+\begin{ejemplo}[Suma de uniformes]\label{ej:irwin-hall}
+Si $U_1,U_2$ son uniformes independientes en $(0,1)$, $f*f(z)=\int_0^1\1\{0<z-x<1\}\dd x$ es la longitud de
+$(0,1)\cap(z-1,z)$, es decir, $z$ en $[0,1]$ y $2-z$ en $[1,2]$: la densidad triangular. Una convolución
+más da la densidad de $U_1+U_2+U_3$, que es $\frac{z^2}2$ en $[0,1]$, $\frac{-2z^2+6z-3}2$ en $[1,2]$ y
+$\frac{(3-z)^2}2$ en $[2,3]$, ya muy cercana a la normal con su media $\frac32$ y su varianza $\frac14$
+(Figura~\ref{fig:irwin-hall}). Por eso los primeros generadores de números normales usaban
+$U_1+\dots+U_{12}-6$, que tiene media $0$ y varianza $1$.
+\end{ejemplo}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[estilo, xlabel={$z$}, xmin=-0.2, xmax=3.2, ymin=0, ymax=1.12, xtick={0,0.5,...,3}, ytick={0,0.25,...,1}]
+\addplot[azul, const plot, mark=none] coordinates {(-0.2,0) (0,1) (1,0) (3.2,0)};
+\addlegendentry{$U_1$}
+\addplot[rojo, mark=none] coordinates {(-0.2,0) (0,0) (1,1) (2,0) (3.2,0)};
+\addlegendentry{$U_1+U_2$}
+\addplot[verde, domain=0:1, samples=40] {x^2/2};
+\addlegendentry{$U_1+U_2+U_3$}
+\addplot[verde, domain=1:2, samples=40, forget plot] {(-2*x^2+6*x-3)/2};
+\addplot[verde, domain=2:3, samples=40, forget plot] {(3-x)^2/2};
+\addplot[gris, dashed, line width=0.8pt, domain=-0.2:3.2, samples=120] {exp(-(x-1.5)^2/(2*0.25))/sqrt(2*pi*0.25)};
+\addlegendentry{$N(\frac32,\frac14)$}
+\end{axis}
+\end{tikzpicture}
+\caption{Convoluciones sucesivas de la densidad uniforme. La suma de tres uniformes ya casi coincide con la
+normal de la misma media y la misma varianza.}
+\label{fig:irwin-hall}
+\end{figure}
+
+\begin{ejemplo}[Suma de exponenciales]\label{ej:suma-exp}
+Si $\xi_1,\dots,\xi_n$ son exponenciales$(\lambda)$ independientes, $\xi_1+\dots+\xi_n$ es
+$\mathrm{Gamma}(n,\lambda)$. Por inducción, si la suma de las primeras $n-1$ tiene densidad
+$\frac{\lambda^{n-1}x^{n-2}}{(n-2)!}e^{-\lambda x}$, la convolución con $\lambda e^{-\lambda y}$ es
+\[
+\int_0^z\frac{\lambda^{n-1}x^{n-2}}{(n-2)!}e^{-\lambda x}\lambda e^{-\lambda(z-x)}\dd x
+=\frac{\lambda^n e^{-\lambda z}}{(n-2)!}\int_0^zx^{n-2}\dd x=\frac{\lambda^nz^{n-1}}{(n-1)!}e^{-\lambda z}.
+\]
+Si los $\xi_i$ son los tiempos entre llegadas sucesivas de clientes, el $n$-ésimo cliente llega después
+de $t$ si y sólo si en $[0,t]$ llegaron menos de $n$, lo que sugiere
+\[
+\PP(\xi_1+\dots+\xi_n>t)=\sum_{k=0}^{n-1}e^{-\lambda t}\frac{(\lambda t)^k}{k!}.
+\]
+La identidad se verifica directamente: ambos lados valen $1$ en $t=0$, y la derivada del lado derecho es
+una suma telescópica igual a $-\lambda e^{-\lambda t}\frac{(\lambda t)^{n-1}}{(n-1)!}$, el negativo de la densidad
+Gamma, que es también la derivada del lado izquierdo. Con $n=3$, $\lambda=1$ y $t=2$, ambos lados valen $5e^{-2}\approx0.677$.
+\end{ejemplo}
+
+\begin{ejemplo}[Carrera de exponenciales]\label{ej:carrera}
+Sean $\xi_1,\xi_2$ exponenciales independientes con parámetros $\lambda_1,\lambda_2$. Por el
+Ejemplo~\ref{ej:max-min}, $\PP(\min(\xi_1,\xi_2)>t)=e^{-\lambda_1t}e^{-\lambda_2t}$: el mínimo es exponencial de
+parámetro $\lambda_1+\lambda_2$. Además,
+\[
+\PP(\xi_1<\xi_2)=\int_0^\infty\lambda_1e^{-\lambda_1x}e^{-\lambda_2x}\dd x=\frac{\lambda_1}{\lambda_1+\lambda_2}.
+\]
+Si dos focos con vidas medias de $1\,000$ y $500$ horas se encienden juntos, el primero en fundirse lo
+hace, en promedio, a las $\frac1{1/1000+1/500}\approx333$ horas, y es el segundo con probabilidad
+$\frac23$.
+\end{ejemplo}
+
+\begin{ejemplo}[La aguja de Buffon]\label{ej:buffon}
+Se lanza una aguja de longitud $\ell$ sobre un piso con rayas paralelas a distancia $d\ge\ell$. Sean $X$
+la distancia del centro de la aguja a la raya más cercana, uniforme en $(0,\frac d2)$, y $\Theta$ el
+ángulo agudo con las rayas, uniforme en $(0,\frac\pi2)$, independientes. La aguja cruza una raya si y sólo
+si $X\le\frac\ell2\sin\Theta$, así que, por la Proposición~\ref{prop:indep-densidad},
+\[
+\PP(\text{cruza})=\int_0^{\pi/2}\!\!\int_0^{\frac\ell2\sin\theta}\frac2d\cdot\frac2\pi\dd x\dd\theta
+=\frac{2\ell}{\pi d}\int_0^{\pi/2}\sin\theta\dd\theta=\frac{2\ell}{\pi d}.
+\]
+Con $\ell=d$, la probabilidad es $\frac2\pi\approx0.637$; la frecuencia de cruces en muchos lanzamientos
+estima $\pi$.
+\end{ejemplo}
+
+\subsection{Ejercicios resueltos}
+
+\begin{ejercicio}
+Encuentre $c$ para que $f(x)=cx^2(1-x)$ en $(0,1)$ sea una densidad, y calcule su función de
+distribución, su media y su mediana.
+\end{ejercicio}
+
+\begin{solucion}
+$\int_0^1x^2(1-x)\dd x=\frac13-\frac14=\frac1{12}$, así que $c=12$. Para $0\le x\le1$,
+$F(x)=12(\frac{x^3}3-\frac{x^4}4)=4x^3-3x^4$. La media es $12\int_0^1x^3(1-x)\dd x=12(\frac14-\frac15)=\frac35$. La
+mediana resuelve $4m^3-3m^4=\frac12$; como $F(0.6)=0.4752$ y $F(0.62)\approx0.510$, el método de
+bisección da $m\approx0.614$, un poco mayor que la media: la densidad tiene su cola larga hacia la
+izquierda.
+\end{solucion}
+
+\begin{ejercicio}[Deducible]
+Un reclamo de seguro $X$ es exponencial con media $10$ (miles de pesos). La póliza paga $Y=(X-5)^+$.
+Describa la ley de $Y$ y calcule $\E Y$.
+\end{ejercicio}
+
+\begin{solucion}
+$\PP(Y=0)=\PP(X\le5)=1-e^{-1/2}\approx0.393$. Para $y>0$,
+$\PP(Y>y)=\PP(X>5+y)=e^{-1/2}e^{-y/10}$. La ley es mixta: un átomo en $0$ y, por la falta de memoria,
+una exponencial de media $10$ con peso $e^{-1/2}$. Por la fórmula de la cola,
+$\E Y=\int_0^\infty e^{-1/2}e^{-y/10}\dd y=10e^{-1/2}\approx6.07$.
+\end{solucion}
+
+\begin{ejercicio}[La geométrica a partir de una uniforme]
+Sea $U$ uniforme en $(0,1)$ y $\lambda>0$. Muestre que $\lceil-\frac1\lambda\ln U\rceil$ es geométrica.
+\end{ejercicio}
+
+\begin{solucion}
+$E=-\frac1\lambda\ln U$ es exponencial$(\lambda)$, por la Observación sobre la transformada inversa. Para
+$k\ge0$ entero, $\PP(\lceil E\rceil>k)=\PP(E>k)=e^{-\lambda k}=(1-p)^k$ con $p=1-e^{-\lambda}$, que es la
+cola de la geométrica de parámetro $p$. Es un generador de variables geométricas que usa un solo número
+aleatorio, en lugar de lanzar monedas hasta el primer éxito.
+\end{solucion}
+
+\begin{ejercicio}
+Sean $U_1,\dots,U_n$ uniformes independientes en $(0,1)$ y $M=\max_iU_i$. Calcule la densidad y la media de
+$M$, y la ley límite de $n(1-M)$.
+\end{ejercicio}
+
+\begin{solucion}
+$F_M(x)=x^n$, así que $f_M(x)=nx^{n-1}$ y $\E M=\int_0^1nx^n\dd x=\frac n{n+1}$. Para $t\ge0$,
+$\PP(n(1-M)>t)=\PP(M<1-\frac tn)=(1-\frac tn)^n\to e^{-t}$: la distancia del máximo al extremo, en la
+escala $1/n$, es asintóticamente exponencial. Si $n$ postores ofrecen montos uniformes, la oferta
+ganadora queda, en promedio, a $\frac1{n+1}$ del valor máximo posible.
+\end{solucion}
+
+\begin{ejercicio}
+Muestre que si $F$ es continua, entonces $\E F(\xi)=\frac12$, y que $\PP(\xi_1<\xi_2)=\frac12$ para $\xi_1,\xi_2$
+independientes con ley $F$.
+\end{ejercicio}
+
+\begin{solucion}
+Por la Proposición~\ref{prop:transformada-integral}, $F(\xi)$ es uniforme, de media $\frac12$. Para lo
+segundo, $\PP(\xi_1=\xi_2)=0$ porque $\xi_1$ no tiene átomos, y por simetría
+$\PP(\xi_1<\xi_2)=\PP(\xi_2<\xi_1)=\frac12$. Esta es la base de las pruebas no paramétricas de rangos: si dos
+muestras vienen de la misma ley continua, cada orden relativo es igualmente probable,
+cualquiera que sea $F$.
+\end{solucion}
+
+%=====================================================================
+\section{Funciones características y la caracterización de Lévy}\label{sec:levy}
+%=====================================================================
+
+La función generadora $G_\xi(s)=\E s^\xi$ sólo sirve para variables con valores enteros no negativos, y la
+función generadora de momentos $\E e^{t\xi}$ puede ser infinita para todo $t\ne0$ (la ley de Cauchy, la de
+Pareto). La función característica reemplaza $e^{t\xi}$ por $e^{it\xi}$, que tiene módulo $1$, y existe
+siempre.
+
+\begin{definicion}
+La \emph{función característica} de $\xi$ es $\phi_\xi(t)=\E e^{it\xi}=\E\cos(t\xi)+i\,\E\sin(t\xi)$,
+$t\in\R$. Si $\xi$ tiene densidad $f$, $\phi_\xi(t)=\int e^{itx}f(x)\dd x$ es la transformada de Fourier de
+$f$; si $\xi$ toma los valores $x_j$ con probabilidades $p_j$, $\phi_\xi(t)=\sum_jp_je^{itx_j}$.
+\end{definicion}
+
+\begin{proposicion}\label{prop:fc}
+\begin{enumerate}[label=(\alph*)]
+\item $\phi_\xi(0)=1$, $|\phi_\xi(t)|\le1$ y $\phi_\xi(-t)=\overline{\phi_\xi(t)}$.
+\item $\phi_{a\xi+b}(t)=e^{ibt}\phi_\xi(at)$.
+\item Si $\xi,\eta$ son independientes, $\phi_{\xi+\eta}=\phi_\xi\phi_\eta$.
+\item Si $\xi$ es simétrica ($-\xi$ tiene la misma ley que $\xi$), $\phi_\xi$ es real.
+\item Si $\E|\xi|^k<\infty$, $\phi_\xi$ es $k$ veces derivable y $\phi_\xi^{(k)}(0)=i^k\,\E\xi^k$.
+\end{enumerate}
+\end{proposicion}
+
+\begin{proof}
+(a) $|\E e^{it\xi}|\le\E|e^{it\xi}|=1$, y $e^{-itx}$ es el conjugado de $e^{itx}$. (b)
+$e^{it(a\xi+b)}=e^{itb}e^{i(at)\xi}$. (c) $e^{it\xi}$ y $e^{it\eta}$ son funciones de variables
+independientes, y la esperanza de su producto se factoriza, separando partes real e imaginaria; en el
+caso finito es el Teorema~\ref{teo:indep-producto}, y en general lo admitimos. (d) $\phi_\xi(t)=\phi_{-\xi}(t)=\phi_\xi(-t)=\overline{\phi_\xi(t)}$.
+(e) Formalmente, $\frac{d^k}{dt^k}e^{itx}=(ix)^ke^{itx}$; el intercambio de la derivada con la esperanza
+está justificado porque $|(ix)^ke^{itx}|=|x|^k$ es integrable. Lo admitimos.
+\end{proof}
+
+\subsection{Ejemplos}
+
+\begin{ejemplo}[Leyes discretas]
+Bernoulli$(p)$: $q+pe^{it}$. Binomial$(n,p)$: $(q+pe^{it})^n$, por (c). Poisson$(\lambda)$:
+$\sum_ke^{-\lambda}\frac{(\lambda e^{it})^k}{k!}=\exp(\lambda(e^{it}-1))$. Un volado $\pm1$: $\cos t$. En
+general, para valores enteros, $\phi_\xi(t)=G_\xi(e^{it})$.
+\end{ejemplo}
+
+\begin{ejemplo}[Uniforme y exponencial]
+Para la uniforme en $(-1,1)$, $\phi(t)=\frac12\int_{-1}^1e^{itx}\dd x=\frac{\sin t}t$ (y $\phi(0)=1$). Para la
+exponencial$(\lambda)$,
+$\phi(t)=\int_0^\infty\lambda e^{-(\lambda-it)x}\dd x=\frac\lambda{\lambda-it}$, porque
+$|e^{-(\lambda-it)x}|=e^{-\lambda x}\to0$.
+\end{ejemplo}
+
+\begin{proposicion}[Normal]\label{prop:fc-normal}
+$\phi_Z(t)=e^{-t^2/2}$, y $\phi_\xi(t)=e^{i\mu t-\sigma^2t^2/2}$ para $\xi\sim N(\mu,\sigma^2)$.
+\end{proposicion}
+
+\begin{proof}
+Por la Proposición~\ref{prop:fc}(e), $\phi=\phi_Z$ es derivable y
+$\phi'(t)=i\int xe^{itx}\varphi(x)\dd x$. Como $x\varphi(x)=-\varphi'(x)$, integrando por partes,
+\[
+\phi'(t)=-i\int e^{itx}\varphi'(x)\dd x=-i\Big(-\int ite^{itx}\varphi(x)\dd x\Big)=-t\,\phi(t).
+\]
+Así $(e^{t^2/2}\phi(t))'=0$ y $\phi(t)=\phi(0)e^{-t^2/2}=e^{-t^2/2}$. El caso general es la
+Proposición~\ref{prop:fc}(b).
+\end{proof}
+
+\begin{ejemplo}[Laplace]\label{ej:laplace}
+La densidad $\frac12e^{-|x|}$ (ley de Laplace) tiene función característica
+\[
+\frac12\int_0^\infty e^{(it-1)x}\dd x+\frac12\int_0^\infty e^{-(it+1)x}\dd x=\frac12\Big(\frac1{1-it}+\frac1{1+it}\Big)=\frac1{1+t^2}.
+\]
+Es también la ley de $\xi_1-\xi_2$ con $\xi_1,\xi_2$ exponenciales$(1)$ independientes, pues
+$\phi_{\xi_1}(t)\phi_{\xi_2}(-t)=\frac1{(1-it)(1+it)}$; por el teorema de unicidad que sigue, esto prueba que
+la diferencia de dos exponenciales independientes tiene la ley de Laplace.
+\end{ejemplo}
+
+\subsection{La caracterización de Lévy}
+
+El nombre ``función característica'' se justifica por el siguiente teorema: $\phi_\xi$ caracteriza la ley
+de $\xi$, y hay una fórmula explícita para recuperarla.
+
+\begin{teorema}[Lévy: inversión y unicidad, sin demostración]\label{teo:levy-inversion}
+Sea $\xi$ una variable aleatoria con función de distribución $F$ y función característica $\phi$.
+\begin{enumerate}[label=(\alph*)]
+\item (Fórmula de inversión) Si $a<b$ son puntos de continuidad de $F$,
+\[
+F(b)-F(a)=\lim_{T\to\infty}\frac1{2\pi}\int_{-T}^T\frac{e^{-ita}-e^{-itb}}{it}\,\phi(t)\dd t .
+\]
+\item (Unicidad) Si $\phi_\xi=\phi_\eta$, entonces $\xi$ y $\eta$ tienen la misma ley.
+\item Si $\int_{-\infty}^\infty|\phi(t)|\dd t<\infty$, entonces $\xi$ es absolutamente continua, con la densidad
+continua y acotada
+\[
+f(x)=\frac1{2\pi}\int_{-\infty}^\infty e^{-itx}\phi(t)\dd t .
+\]
+\end{enumerate}
+\end{teorema}
+
+La parte (b) se sigue de (a): los puntos de discontinuidad de $F$ son a lo más numerables
+(Proposición~\ref{prop:saltos}), así que (a) determina $F(b)-F(a)$ en un conjunto denso de pares, y
+haciendo $a\to-\infty$ y usando la continuidad por la derecha se recupera $F$ en todo punto. Para
+variables con valores enteros, la inversión es elemental, y la demostramos.
+
+\begin{proposicion}[Inversión en el caso entero]\label{prop:inversion-entera}
+Si $\xi$ toma valores en $\Z$, entonces $\PP(\xi=k)=\frac1{2\pi}\int_{-\pi}^\pi e^{-itk}\phi_\xi(t)\dd t$ para
+todo $k\in\Z$.
+\end{proposicion}
+
+\begin{proof}
+$\phi_\xi(t)=\sum_j\PP(\xi=j)e^{itj}$, serie que converge uniformemente porque
+$\sum_j\PP(\xi=j)=1$. Se integra término a término y se usa
+$\frac1{2\pi}\int_{-\pi}^\pi e^{it(j-k)}\dd t=\1\{j=k\}$.
+\end{proof}
+
+\begin{ejemplo}[La función característica de Cauchy]\label{ej:fc-cauchy}
+La función $\frac1{1+t^2}$ del Ejemplo~\ref{ej:laplace} es integrable, así que el
+Teorema~\ref{teo:levy-inversion}(c) aplicado a la ley de Laplace da
+$\frac12e^{-|x|}=\frac1{2\pi}\int\frac{e^{-itx}}{1+t^2}\dd t$. Cambiando $x$ por $-x$ y reordenando,
+\[
+\int_{-\infty}^\infty e^{ixt}\,\frac{1}{\pi(1+t^2)}\dd t=e^{-|x|}.
+\]
+Es decir, la ley de Cauchy tiene función característica $e^{-|t|}$, sin calcular ninguna integral de
+contorno. Que $e^{-|t|}$ no sea derivable en $0$ es coherente con la Proposición~\ref{prop:fc}(e): la ley
+de Cauchy no tiene esperanza.
+\end{ejemplo}
+
+\begin{ejemplo}[Sumas de normales]\label{ej:suma-normales}
+Si $\xi_1\sim N(\mu_1,\sigma_1^2)$ y $\xi_2\sim N(\mu_2,\sigma_2^2)$ son independientes,
+\[
+\phi_{\xi_1+\xi_2}(t)=e^{i\mu_1t-\sigma_1^2t^2/2}e^{i\mu_2t-\sigma_2^2t^2/2}=e^{i(\mu_1+\mu_2)t-(\sigma_1^2+\sigma_2^2)t^2/2},
+\]
+y por unicidad $\xi_1+\xi_2\sim N(\mu_1+\mu_2,\sigma_1^2+\sigma_2^2)$. En particular, la media de $n$ normales
+estándar independientes es $N(0,\frac1n)$. Del mismo modo, la suma de Poisson independientes es Poisson y
+la de Gamma con el mismo $\lambda$ es Gamma, sin calcular ninguna convolución.
+\end{ejemplo}
+
+\begin{ejemplo}[Promedios de Cauchy]\label{ej:promedio-cauchy}
+Si $\xi_1,\dots,\xi_n$ son de Cauchy independientes, la media $\bar\xi_n=\frac1n(\xi_1+\dots+\xi_n)$ tiene
+función característica $\big(e^{-|t|/n}\big)^n=e^{-|t|}$. Por unicidad, $\bar\xi_n$ tiene la misma ley de
+Cauchy que cada $\xi_i$: promediar mil observaciones no da más precisión que una sola, y
+$\PP(|\bar\xi_n|>1)=\frac12$ para todo $n$. La ley de los grandes números de la sección siguiente necesita
+una varianza finita, y aquí ni siquiera hay esperanza. En la linterna del Ejemplo~\ref{ej:cauchy}, el
+promedio de los puntos de impacto no se estabiliza.
+\end{ejemplo}
+
+\subsection{El teorema de continuidad}
+
+\begin{definicion}
+Una sucesión $\xi_n$ \emph{converge en distribución} a $\xi$ si $F_{\xi_n}(x)\to F_\xi(x)$ en cada punto $x$
+donde $F_\xi$ es continua.
+\end{definicion}
+
+La restricción a los puntos de continuidad es necesaria: $\xi_n=\frac1n$ debería converger a $\xi=0$, pero
+$F_{\xi_n}(0)=0$ para todo $n$ y $F_\xi(0)=1$.
+
+\begin{teorema}[Lévy: continuidad, sin demostración]\label{teo:levy-cont}
+\begin{enumerate}[label=(\alph*)]
+\item Si $\xi_n$ converge en distribución a $\xi$, entonces $\phi_{\xi_n}(t)\to\phi_\xi(t)$ para todo $t$.
+\item Si $\phi_{\xi_n}(t)\to\psi(t)$ para todo $t$ y $\psi$ es continua en $0$, entonces $\psi$ es la función
+característica de una variable $\xi$, y $\xi_n$ converge en distribución a $\xi$.
+\end{enumerate}
+\end{teorema}
+
+La hipótesis de continuidad en $0$ no se puede omitir: si $\xi_n$ es uniforme en $(-n,n)$,
+$\phi_{\xi_n}(t)=\frac{\sin nt}{nt}\to\1\{t=0\}$, que no es continua en $0$, y en efecto $F_{\xi_n}(x)\to\frac12$
+para todo $x$, que no es una función de distribución: la masa escapa al infinito.
+
+Con estos dos teoremas, los límites en distribución se reducen a límites de funciones explícitas.
+Usaremos el siguiente lema de números complejos.
+
+\begin{lema}\label{lem:productos}
+\begin{enumerate}[label=(\alph*)]
+\item Si $a_1,\dots,a_n,b_1,\dots,b_n\in\mathbb C$ tienen módulo $\le1$, entonces
+$|a_1\cdots a_n-b_1\cdots b_n|\le\sum_k|a_k-b_k|$.
+\item Si $z_n\in\mathbb C$ y $nz_n\to z$, entonces $(1+z_n)^n\to e^z$.
+\end{enumerate}
+\end{lema}
+
+\begin{proof}
+(a) Por inducción, con $a_1\cdots a_n-b_1\cdots b_n=(a_1-b_1)a_2\cdots a_n+b_1(a_2\cdots a_n-b_2\cdots b_n)$.
+(b) Para $|w|\le\frac12$, la serie del logaritmo principal da $|\log(1+w)-w|\le|w|^2$. Con $w=z_n$,
+$n\log(1+z_n)=nz_n+O(n|z_n|^2)\to z$, porque $n|z_n|^2=|nz_n|^2/n\to0$; se toma la exponencial.
+\end{proof}
+
+\begin{ejemplo}[Poisson, otra vez]
+Si $np_n\to\lambda$, la binomial$(n,p_n)$ tiene función característica $(1+p_n(e^{it}-1))^n$, que tiende a
+$\exp(\lambda(e^{it}-1))$ por el Lema~\ref{lem:productos}(b). Por el Teorema~\ref{teo:levy-cont}, la
+binomial converge en distribución a la Poisson. (El Teorema~\ref{teo:poisson} da además la cota de
+error.)
+\end{ejemplo}
+
+\begin{ejemplo}[Geométrica y exponencial, otra vez]
+Si $\tau_n$ es geométrica con $p_n=\lambda/n$, $\phi_{\tau_n/n}(t)=\frac{p_ne^{it/n}}{1-(1-p_n)e^{it/n}}$. El
+denominador es $1-(1-\frac\lambda n)(1+\frac{it}n+O(n^{-2}))=\frac{\lambda-it}n+O(n^{-2})$, y el numerador
+$\frac\lambda n(1+O(n^{-1}))$; el cociente tiende a $\frac\lambda{\lambda-it}$, la función característica de la
+exponencial. Es la Proposición~\ref{prop:geom-exp}, ahora como caso del teorema de continuidad.
+\end{ejemplo}
+
+\begin{ejemplo}[La caminata simple y la campana]\label{ej:caminata-fc}
+Si $\eps_1,\dots,\eps_n$ son volados $\pm1$ independientes y $T_n=(\eps_1+\dots+\eps_n)/\sqrt n$, entonces
+$\phi_{T_n}(t)=\cos(t/\sqrt n)^n$. Como $\cos s=1-\frac{s^2}2+O(s^4)$, el Lema~\ref{lem:productos}(b) da
+$\cos(t/\sqrt n)^n\to e^{-t^2/2}$, y por el Teorema~\ref{teo:levy-cont}, $T_n$ converge en distribución a
+la normal estándar (Figura~\ref{fig:fc-caminata}). Es el teorema de De Moivre--Laplace con $p=\frac12$; en la
+Sección~\ref{sec:bern2} el mismo argumento da el teorema central del límite general.
+\end{ejemplo}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[estilo, xlabel={$t$}, xmin=0, xmax=6.3, ymin=-1.05, ymax=1.05, xtick={0,1,...,6}, ytick={-1,-0.5,0,0.5,1}]
+\addplot[azul!45, domain=0:6.3, samples=200] {cos(deg(x))};
+\addlegendentry{$n=1$}
+\addplot[azul!70, domain=0:6.3, samples=200] {cos(deg(x/2))^4};
+\addlegendentry{$n=4$}
+\addplot[azul, domain=0:6.3, samples=200] {cos(deg(x/4))^16};
+\addlegendentry{$n=16$}
+\addplot[rojo, dashed, domain=0:6.3, samples=200] {exp(-x^2/2)};
+\addlegendentry{$e^{-t^2/2}$}
+\end{axis}
+\end{tikzpicture}
+\caption{Las funciones características $\cos(t/\sqrt n)^n$ de la caminata simple normalizada convergen a
+$e^{-t^2/2}$, la de la normal estándar. Por el teorema de continuidad de Lévy, esto basta para la
+convergencia de las funciones de distribución.}
+\label{fig:fc-caminata}
+\end{figure}
+
+\subsection{Ejercicios resueltos}
+
+\begin{ejercicio}
+Muestre que si $\xi$ y $\eta$ son normales estándar independientes, entonces $\frac{\xi+\eta}{\sqrt2}$ y
+$\frac{\xi-\eta}{\sqrt2}$ son normales estándar.
+\end{ejercicio}
+
+\begin{solucion}
+$\phi_{(\xi\pm\eta)/\sqrt2}(t)=\phi_Z(t/\sqrt2)\phi_Z(\pm t/\sqrt2)=e^{-t^2/4}e^{-t^2/4}=e^{-t^2/2}$, y se aplica la
+unicidad. (Además son independientes, lo cual se ve con la densidad conjunta: la densidad
+$\frac1{2\pi}e^{-(x^2+y^2)/2}$ es invariante bajo la rotación de $45^\circ$.)
+\end{solucion}
+
+\begin{ejercicio}
+Sean $\xi_1,\dots,\xi_n$ exponenciales$(\lambda)$ independientes. Muestre con funciones características que
+$\xi_1+\dots+\xi_n$ es $\mathrm{Gamma}(n,\lambda)$, y que $\frac{\lambda}{n}(\xi_1+\dots+\xi_n)$ converge en
+distribución a la constante $1$.
+\end{ejercicio}
+
+\begin{solucion}
+La función característica de la Gamma$(n,\lambda)$ es
+$\frac{\lambda^n}{(n-1)!}\int_0^\infty x^{n-1}e^{-(\lambda-it)x}\dd x=\big(\frac\lambda{\lambda-it}\big)^n$ (se integra por partes
+$n-1$ veces, como para $\Gamma(n)$), y coincide con el producto de las $n$ funciones características
+exponenciales; se aplica la unicidad. Para lo segundo,
+$\phi(t)=\big(\frac{\lambda}{\lambda-i\lambda t/n}\big)^n=(1-\frac{it}n)^{-n}\to e^{it}$, la función característica de la
+constante $1$, por el Lema~\ref{lem:productos}(b).
+\end{solucion}
+
+\begin{ejercicio}
+¿Es $\phi(t)=\cos^2t$ una función característica? ¿Y $\psi(t)=1+t^2$?
+\end{ejercicio}
+
+\begin{solucion}
+$\cos^2t=\frac12+\frac14e^{2it}+\frac14e^{-2it}$ es la función característica de la variable que vale $0$ con
+probabilidad $\frac12$ y $\pm2$ con probabilidad $\frac14$ cada uno: la suma de dos volados $\pm1$
+independientes. En cambio, $|\psi(1)|=2>1$, lo cual contradice la Proposición~\ref{prop:fc}(a).
+\end{solucion}
+
+%=====================================================================
 \section{La ley de los grandes números}\label{sec:bern1}
 %=====================================================================
 
@@ -1504,7 +2801,7 @@ $\E(S_n/n)=p$ y $\Var(S_n/n)=\Var S_n/n^2=pq/n$ (Ejemplo~\ref{ej:mom-bin}). Se a
 El teorema es una afirmación sobre probabilidades en el espacio finito $\{0,1\}^n$: la proporción de
 sucesiones $\omega$ (ponderadas por $p(\omega)$) cuya frecuencia de unos dista de $p$ en $\eps$ o más
 tiende a $0$. No dice que $S_n/n\to p$ para cada sucesión infinita; esa es la ley \emph{fuerte}, que
-requiere la medida en $\{0,1\}^{\N}$ (véase \texttt{TCL\_4\_LGN\_Lindeberg\_Lyapunov.pdf}).
+requiere una probabilidad sobre las sucesiones infinitas, como la del Ejemplo~\ref{ej:digitos}.
 \end{observacion}
 
 \subsection{Las leyes de Chebyshev y de Markov}
@@ -1579,10 +2876,27 @@ correlacionadas: $\Var W_n/n^2\to\frac1{12}\ne0$, y la condición de Markov fall
 
 \begin{ejemplo}[Qué tan fina es la cota de Chebyshev]
 Con $n=100$, $p=\frac12$ y $\eps=0.1$, Chebyshev da $\PP(|S_n/n-\frac12|\ge0.1)\le0.25$, mientras que el
-valor exacto es $0.0569$. La cota es burda pero universal: usa sólo la varianza. Su orden $1/n$ es
-pesimista, y el comportamiento real lo da el teorema central del límite (Sección~\ref{sec:bern2}), que
-aproxima esta probabilidad por $2\Phi(-1.9)\approx0.0574$.
+valor exacto es $0.0569$. La cota usa sólo la varianza, y por eso vale para cualquier ley; su orden
+$1/n$ es pesimista. El comportamiento real lo da el teorema central del límite
+(Sección~\ref{sec:bern2}), que aproxima esta probabilidad por $2\Phi(-1.9)\approx0.0574$ y predice un
+decaimiento como $e^{-n\eps^2/(2pq)}$ (Figura~\ref{fig:chebyshev}).
 \end{ejemplo}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{semilogyaxis}[estilo, xlabel={$n$}, xmin=0, xmax=410, ymin=1e-6, ymax=3,
+  xtick={0,100,200,300,400}, ytick={1e-6,1e-4,1e-2,1}, legend pos=south west]
+\addplot[azul, mark=none] coordinates {(10,0.7539) (20,0.5034) (30,0.3616) (40,0.2682) (50,0.2026) (60,0.155) (70,0.1196) (80,0.09291) (90,0.07255) (100,0.05689) (110,0.04476) (120,0.03532) (130,0.02794) (140,0.02215) (150,0.0176) (160,0.014) (170,0.01116) (180,0.008901) (190,0.00711) (200,0.005685) (210,0.004551) (220,0.003646) (230,0.002923) (240,0.002345) (250,0.001883) (260,0.001513) (270,0.001217) (280,0.0009786) (290,0.0007876) (300,0.0006342) (310,0.0005109) (320,0.0004118) (330,0.000332) (340,0.0002678) (350,0.0002161) (360,0.0001744) (370,0.0001408) (380,0.0001137) (390,9.19e-05) (400,7.427e-05)};
+\addlegendentry{valor exacto}
+\addplot[rojo, dashed, domain=10:400, samples=100] {25/x};
+\addlegendentry{cota de Chebyshev $25/n$}
+\end{semilogyaxis}
+\end{tikzpicture}
+\caption{La probabilidad de que la frecuencia de águilas se aleje $0.1$ o más de $\frac12$, en escala
+logarítmica. La cota de Chebyshev decae como $1/n$; el valor exacto decae exponencialmente.}
+\label{fig:chebyshev}
+\end{figure}
 
 \subsection{Polinomios de Bernstein}
 
@@ -1608,6 +2922,89 @@ teorema central del límite se comporta como $\frac{1}{2\sqrt n}\E|Z|=\frac{1}{\
 con $Z$ normal estándar. Las funciones con picos se aproximan a velocidad $n^{-1/2}$, mientras que
 para $f(t)=t^2$ el error es exactamente $x(1-x)/n$ (Ejercicio~\ref{ej:bernstein-t2}).
 \end{ejemplo}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[estilo, xlabel={$x$}, xmin=0, xmax=1, ymin=0, ymax=0.52, xtick={0,0.25,0.5,0.75,1}, ytick={0,0.1,...,0.5},
+  legend pos=north east, legend style={at={(0.97,0.97)}}]
+\addplot[gris, line width=1.4pt, domain=0:1, samples=3] {abs(x-0.5)};
+\addlegendentry{$|x-\frac12|$}
+\addplot[azul!45, mark=none] coordinates {(0,0.5) (0.008333,0.4917) (0.01667,0.4833) (0.025,0.475) (0.03333,0.4667) (0.04167,0.4585) (0.05,0.4502) (0.05833,0.4421) (0.06667,0.4339) (0.075,0.4258) (0.08333,0.4178) (0.09167,0.4098) (0.1,0.4019) (0.1083,0.3941) (0.1167,0.3863) (0.125,0.3787) (0.1333,0.3711) (0.1417,0.3636) (0.15,0.3562) (0.1583,0.349) (0.1667,0.3418) (0.175,0.3348) (0.1833,0.3279) (0.1917,0.3211) (0.2,0.3144) (0.2083,0.3079) (0.2167,0.3015) (0.225,0.2952) (0.2333,0.2891) (0.2417,0.2832) (0.25,0.2773) (0.2583,0.2717) (0.2667,0.2662) (0.275,0.2609) (0.2833,0.2557) (0.2917,0.2507) (0.3,0.2459) (0.3083,0.2413) (0.3167,0.2368) (0.325,0.2325) (0.3333,0.2284) (0.3417,0.2245) (0.35,0.2207) (0.3583,0.2172) (0.3667,0.2139) (0.375,0.2107) (0.3833,0.2077) (0.3917,0.205) (0.4,0.2024) (0.4083,0.2) (0.4167,0.1979) (0.425,0.1959) (0.4333,0.1941) (0.4417,0.1926) (0.45,0.1912) (0.4583,0.1901) (0.4667,0.1892) (0.475,0.1884) (0.4833,0.1879) (0.4917,0.1876) (0.5,0.1875) (0.5083,0.1876) (0.5167,0.1879) (0.525,0.1884) (0.5333,0.1892) (0.5417,0.1901) (0.55,0.1912) (0.5583,0.1926) (0.5667,0.1941) (0.575,0.1959) (0.5833,0.1979) (0.5917,0.2) (0.6,0.2024) (0.6083,0.205) (0.6167,0.2077) (0.625,0.2107) (0.6333,0.2139) (0.6417,0.2172) (0.65,0.2207) (0.6583,0.2245) (0.6667,0.2284) (0.675,0.2325) (0.6833,0.2368) (0.6917,0.2413) (0.7,0.2459) (0.7083,0.2507) (0.7167,0.2557) (0.725,0.2609) (0.7333,0.2662) (0.7417,0.2717) (0.75,0.2773) (0.7583,0.2832) (0.7667,0.2891) (0.775,0.2952) (0.7833,0.3015) (0.7917,0.3079) (0.8,0.3144) (0.8083,0.3211) (0.8167,0.3279) (0.825,0.3348) (0.8333,0.3418) (0.8417,0.349) (0.85,0.3562) (0.8583,0.3636) (0.8667,0.3711) (0.875,0.3787) (0.8833,0.3863) (0.8917,0.3941) (0.9,0.4019) (0.9083,0.4098) (0.9167,0.4178) (0.925,0.4258) (0.9333,0.4339) (0.9417,0.4421) (0.95,0.4502) (0.9583,0.4585) (0.9667,0.4667) (0.975,0.475) (0.9833,0.4833) (0.9917,0.4917) (1,0.5)};
+\addlegendentry{$n=4$}
+\addplot[azul!75, mark=none] coordinates {(0,0.5) (0.008333,0.4917) (0.01667,0.4833) (0.025,0.475) (0.03333,0.4667) (0.04167,0.4583) (0.05,0.45) (0.05833,0.4417) (0.06667,0.4333) (0.075,0.425) (0.08333,0.4167) (0.09167,0.4083) (0.1,0.4) (0.1083,0.3917) (0.1167,0.3833) (0.125,0.375) (0.1333,0.3667) (0.1417,0.3583) (0.15,0.35) (0.1583,0.3417) (0.1667,0.3334) (0.175,0.3251) (0.1833,0.3168) (0.1917,0.3085) (0.2,0.3002) (0.2083,0.292) (0.2167,0.2837) (0.225,0.2755) (0.2333,0.2674) (0.2417,0.2593) (0.25,0.2512) (0.2583,0.2432) (0.2667,0.2352) (0.275,0.2274) (0.2833,0.2196) (0.2917,0.2119) (0.3,0.2043) (0.3083,0.1969) (0.3167,0.1896) (0.325,0.1825) (0.3333,0.1755) (0.3417,0.1688) (0.35,0.1622) (0.3583,0.1559) (0.3667,0.1498) (0.375,0.144) (0.3833,0.1384) (0.3917,0.1332) (0.4,0.1282) (0.4083,0.1236) (0.4167,0.1193) (0.425,0.1154) (0.4333,0.1119) (0.4417,0.1087) (0.45,0.106) (0.4583,0.1036) (0.4667,0.1017) (0.475,0.1001) (0.4833,0.09906) (0.4917,0.09841) (0.5,0.09819) (0.5083,0.09841) (0.5167,0.09906) (0.525,0.1001) (0.5333,0.1017) (0.5417,0.1036) (0.55,0.106) (0.5583,0.1087) (0.5667,0.1119) (0.575,0.1154) (0.5833,0.1193) (0.5917,0.1236) (0.6,0.1282) (0.6083,0.1332) (0.6167,0.1384) (0.625,0.144) (0.6333,0.1498) (0.6417,0.1559) (0.65,0.1622) (0.6583,0.1688) (0.6667,0.1755) (0.675,0.1825) (0.6833,0.1896) (0.6917,0.1969) (0.7,0.2043) (0.7083,0.2119) (0.7167,0.2196) (0.725,0.2274) (0.7333,0.2352) (0.7417,0.2432) (0.75,0.2512) (0.7583,0.2593) (0.7667,0.2674) (0.775,0.2755) (0.7833,0.2837) (0.7917,0.292) (0.8,0.3002) (0.8083,0.3085) (0.8167,0.3168) (0.825,0.3251) (0.8333,0.3334) (0.8417,0.3417) (0.85,0.35) (0.8583,0.3583) (0.8667,0.3667) (0.875,0.375) (0.8833,0.3833) (0.8917,0.3917) (0.9,0.4) (0.9083,0.4083) (0.9167,0.4167) (0.925,0.425) (0.9333,0.4333) (0.9417,0.4417) (0.95,0.45) (0.9583,0.4583) (0.9667,0.4667) (0.975,0.475) (0.9833,0.4833) (0.9917,0.4917) (1,0.5)};
+\addlegendentry{$n=16$}
+\addplot[rojo, mark=none] coordinates {(0,0.5) (0.008333,0.4917) (0.01667,0.4833) (0.025,0.475) (0.03333,0.4667) (0.04167,0.4583) (0.05,0.45) (0.05833,0.4417) (0.06667,0.4333) (0.075,0.425) (0.08333,0.4167) (0.09167,0.4083) (0.1,0.4) (0.1083,0.3917) (0.1167,0.3833) (0.125,0.375) (0.1333,0.3667) (0.1417,0.3583) (0.15,0.35) (0.1583,0.3417) (0.1667,0.3333) (0.175,0.325) (0.1833,0.3167) (0.1917,0.3083) (0.2,0.3) (0.2083,0.2917) (0.2167,0.2833) (0.225,0.275) (0.2333,0.2667) (0.2417,0.2583) (0.25,0.25) (0.2583,0.2417) (0.2667,0.2333) (0.275,0.225) (0.2833,0.2167) (0.2917,0.2083) (0.3,0.2) (0.3083,0.1917) (0.3167,0.1834) (0.325,0.1751) (0.3333,0.1668) (0.3417,0.1585) (0.35,0.1503) (0.3583,0.1421) (0.3667,0.134) (0.375,0.1259) (0.3833,0.118) (0.3917,0.1103) (0.4,0.1027) (0.4083,0.09541) (0.4167,0.08841) (0.425,0.08178) (0.4333,0.07559) (0.4417,0.0699) (0.45,0.06479) (0.4583,0.06033) (0.4667,0.05658) (0.475,0.0536) (0.4833,0.05143) (0.4917,0.05011) (0.5,0.04967) (0.5083,0.05011) (0.5167,0.05143) (0.525,0.0536) (0.5333,0.05658) (0.5417,0.06033) (0.55,0.06479) (0.5583,0.0699) (0.5667,0.07559) (0.575,0.08178) (0.5833,0.08841) (0.5917,0.09541) (0.6,0.1027) (0.6083,0.1103) (0.6167,0.118) (0.625,0.1259) (0.6333,0.134) (0.6417,0.1421) (0.65,0.1503) (0.6583,0.1585) (0.6667,0.1668) (0.675,0.1751) (0.6833,0.1834) (0.6917,0.1917) (0.7,0.2) (0.7083,0.2083) (0.7167,0.2167) (0.725,0.225) (0.7333,0.2333) (0.7417,0.2417) (0.75,0.25) (0.7583,0.2583) (0.7667,0.2667) (0.775,0.275) (0.7833,0.2833) (0.7917,0.2917) (0.8,0.3) (0.8083,0.3083) (0.8167,0.3167) (0.825,0.325) (0.8333,0.3333) (0.8417,0.3417) (0.85,0.35) (0.8583,0.3583) (0.8667,0.3667) (0.875,0.375) (0.8833,0.3833) (0.8917,0.3917) (0.9,0.4) (0.9083,0.4083) (0.9167,0.4167) (0.925,0.425) (0.9333,0.4333) (0.9417,0.4417) (0.95,0.45) (0.9583,0.4583) (0.9667,0.4667) (0.975,0.475) (0.9833,0.4833) (0.9917,0.4917) (1,0.5)};
+\addlegendentry{$n=64$}
+\end{axis}
+\end{tikzpicture}
+\caption{Polinomios de Bernstein de $f(t)=|t-\frac12|$. La convergencia es uniforme, más lenta en el pico,
+donde el error es del orden de $n^{-1/2}$.}
+\label{fig:bernstein}
+\end{figure}
+
+\subsection{Variables continuas: Monte Carlo y la función de distribución empírica}
+
+Las leyes de Chebyshev y de Markov sólo usan la desigualdad de Chebyshev, que vale para cualquier
+variable con varianza finita (Sección~\ref{sec:continuas}). Por lo tanto valen sin cambios para
+variables independientes con densidad, o con cualquier otra ley, siempre que tengan varianza.
+
+\begin{ejemplo}[Integración por Monte Carlo]
+Si $U_1,\dots,U_n$ son uniformes independientes en $(0,1)$ y $g$ es acotada, $\E g(U_i)=\int_0^1g$, y la ley
+de Chebyshev da $\frac1n\sum g(U_i)\to\int_0^1g$ en probabilidad, con
+$\PP(|\frac1n\sum g(U_i)-\int g|\ge\eps)\le\Var g(U)/(n\eps^2)$. Con $g(u)=4\sqrt{1-u^2}$, cuya integral es
+$\pi$, se tiene $\E g(U)^2=16\int_0^1(1-u^2)\dd u=\frac{32}3$ y $\Var g(U)=\frac{32}3-\pi^2\approx0.797$. Para obtener
+$\pi$ con error menor que $0.01$ y probabilidad al menos $0.95$, Chebyshev pide
+$n\ge0.797/(0.05\cdot10^{-4})\approx159\,400$ puntos. El error decrece como $n^{-1/2}$, cualquiera que sea la
+dimensión; por eso el método se usa para integrales en muchas variables.
+\end{ejemplo}
+
+Sean $\xi_1,\dots,\xi_n$ independientes con función de distribución $F$. La \emph{función de distribución
+empírica} es
+\[
+F_n(x)=\frac1n\#\{i\le n:\xi_i\le x\}=\frac1n\sum_{i=1}^n\1\{\xi_i\le x\}.
+\]
+Para cada $x$ fijo, $nF_n(x)$ es binomial$(n,F(x))$, y por la ley de Bernoulli $F_n(x)\to F(x)$ en
+probabilidad. El teorema siguiente dice que la convergencia es uniforme en $x$: la muestra reproduce
+toda la ley.
+
+\begin{teorema}[Glivenko--Cantelli, en probabilidad]\label{teo:glivenko}
+Si $F$ es continua, para todo $\eps>0$,
+$\PP\big(\sup_x|F_n(x)-F(x)|\ge\eps\big)\le\frac{m}{n\eps^2}$ con $m=\lceil2/\eps\rceil$; en particular, tiende a $0$.
+\end{teorema}
+
+\begin{proof}
+Sea $m=\lceil2/\eps\rceil$, de modo que $\frac1m\le\frac\eps2$. Por continuidad, existen
+$y_1<\dots<y_{m-1}$ con $F(y_j)=\frac jm$; sean $y_0=-\infty$ y $y_m=\infty$, con
+$F_n(y_0)=F(y_0)=0$ y $F_n(y_m)=F(y_m)=1$. Si $y_{j-1}\le x\le y_j$, la monotonía de $F_n$ y de $F$ da,
+como en el Lema~\ref{lem:polya},
+\[
+F_n(x)-F(x)\le F_n(y_j)-F(y_{j-1})=F_n(y_j)-F(y_j)+\tfrac1m,
+\]
+y análogamente $F_n(x)-F(x)\ge F_n(y_{j-1})-F(y_{j-1})-\frac1m$. Por lo tanto
+$\sup_x|F_n-F|\le\max_{j<m}|F_n(y_j)-F(y_j)|+\frac\eps2$, y por la subaditividad y el
+Teorema~\ref{teo:lgn} con $\frac\eps2$,
+\[
+\PP\Big(\sup_x|F_n-F|\ge\eps\Big)\le\sum_{j=1}^{m-1}\PP\Big(|F_n(y_j)-F(y_j)|\ge\frac\eps2\Big)\le\frac{m-1}{n\eps^2}.\qedhere
+\]
+\end{proof}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[estilo, xlabel={$x$}, xmin=0, xmax=4.2, ymin=0, ymax=1.08, xtick={0,1,2,3,4}, ytick={0,0.25,0.5,0.75,1},
+  legend pos=south east]
+\addplot[azul, const plot, mark=none] coordinates {(0,0) (0.01859,0.04) (0.05566,0.08) (0.1488,0.12) (0.1672,0.16) (0.2775,0.2) (0.3631,0.24) (0.4289,0.28) (0.4481,0.32) (0.4738,0.36) (0.5495,0.4) (0.6346,0.44) (0.6863,0.48) (0.8813,0.52) (0.9117,0.56) (0.9334,0.6) (0.9778,0.64) (1.051,0.68) (1.068,0.72) (1.266,0.76) (1.285,0.8) (1.286,0.84) (1.373,0.88) (1.689,0.92) (2.782,0.96) (3.093,1) (4.2,1)};
+\addlegendentry{$F_{25}$}
+\addplot[rojo, dashed, domain=0:4.2, samples=100] {1-exp(-x)};
+\addlegendentry{$F(x)=1-e^{-x}$}
+\end{axis}
+\end{tikzpicture}
+\caption{La función de distribución empírica de una muestra de $25$ exponenciales$(1)$ y la función de
+distribución verdadera. La mayor distancia vertical es $0.13$; por el teorema de Glivenko--Cantelli tiende
+a $0$ cuando crece la muestra.}
+\label{fig:empirica}
+\end{figure}
 
 \subsection{Sucesiones típicas y entropía}
 
@@ -1643,7 +3040,7 @@ codificarlas bastan unos $nH/\ln2\approx47$ bits en lugar de $100$.
 \begin{solucion}
 Chebyshev: $1/(4n\cdot10^{-4})\le0.01$ requiere $n\ge250\,000$. El teorema central del límite de la
 sección siguiente da la aproximación $n\approx(2.576)^2/(4\cdot10^{-4})\approx16\,590$, quince veces
-menos: Chebyshev garantiza, el TCL estima.
+menos. La cota de Chebyshev es una garantía para todo $n$; la del TCL es una aproximación.
 \end{solucion}
 
 \begin{ejercicio}\label{ej:bernstein-t2}
@@ -1672,10 +3069,9 @@ con normalización $\ln n$ en lugar de $n$.
 
 La ley de los grandes números dice que $S_n-n\mu$ es pequeño frente a $n$. El teorema central del
 límite dice de qué tamaño es: del orden de $\sqrt n$, y con una forma universal, la campana de Gauss.
-Sea $\varphi(x)=\frac1{\sqrt{2\pi}}e^{-x^2/2}$ y $\Phi(x)=\int_{-\infty}^x\varphi$. Para una función
-$f$ acotada y continua escribimos $\E f(Z):=\int_{\R}f\varphi$; $Z$ denota una variable normal
-estándar, que no vive en un espacio finito, pero sólo aparecerá a través de estas integrales.
-Recordemos que $\int\varphi=1$, $\int x\varphi=0$ y $\int x^2\varphi=1$.
+Como en la Sección~\ref{sec:continuas}, $Z$ es una variable normal estándar, con densidad
+$\varphi(x)=\frac1{\sqrt{2\pi}}e^{-x^2/2}$ y función de distribución $\Phi(x)=\int_{-\infty}^x\varphi$; recordemos
+que $\E Z=0$ y $\E Z^2=1$.
 
 Comenzamos con el esquema de Bernoulli, donde todo se demuestra con Stirling (De Moivre 1733, Laplace
 1812), y después enunciamos el teorema para sumas de variables independientes cualesquiera con valores
@@ -1761,6 +3157,24 @@ enteros $k_1\le k_2$,
 \]
 \end{observacion}
 
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}
+\begin{axis}[estilo, xlabel={$x_k=(k-np)/\sqrt{npq}$}, xmin=-3.6, xmax=4.4, ymin=0, ymax=0.46,
+  xtick={-3,...,4}, ytick={0,0.1,0.2,0.3,0.4}]
+\addplot[ybar, area legend, bar width=0.3984, draw=azul, fill=azul!25, line width=0.6pt] coordinates {(-3.586,5.657e-05) (-3.187,0.0007274) (-2.789,0.00452) (-2.39,0.01808) (-1.992,0.0523) (-1.594,0.1166) (-1.195,0.2081) (-0.7968,0.3059) (-0.3984,0.3769) (0,0.3948) (0.3984,0.3553) (0.7968,0.2769) (1.195,0.1879) (1.594,0.1115) (1.992,0.05802) (2.39,0.02652) (2.789,0.01066) (3.187,0.003761) (3.586,0.001164) (3.984,0.0003151) (4.383,7.428e-05)};
+\addlegendentry{$\sqrt{npq}\,b(k;30,0.3)$}
+\addplot[rojo, domain=-3.6:4.4, samples=150] {exp(-x^2/2)/sqrt(2*pi)};
+\addlegendentry{$\varphi(x)$}
+\end{axis}
+\end{tikzpicture}
+\caption{La ley binomial con $n=30$ y $p=0.3$, centrada y reescalada para que cada barra tenga ancho
+$1/\sqrt{npq}$ y área $b(k;n,p)$, contra la densidad normal. El área de las barras con $a<x_k\le b$ es
+$\PP(a<x_{S_n}\le b)$, y el teorema integral dice que se aproxima por el área bajo $\varphi$. La ligera
+asimetría a la derecha refleja que $p<\frac12$.}
+\label{fig:demoivre}
+\end{figure}
+
 \subsection{El teorema central del límite para sumas independientes}
 
 Sean $\xi_1,\xi_2,\dots$ independientes, idénticamente distribuidas, con valores en un conjunto finito,
@@ -1807,8 +3221,10 @@ Si $M_{T_n}(t)\to e^{t^2/2}$ para todo $t\in\R$, entonces $\PP(T_n\le x)\to\Phi(
 \end{lema}
 
 Su demostración requiere ver que la función generadora determina la ley y que la convergencia de las
-funciones generadoras implica la de las distribuciones. Con funciones características, es el teorema de
-continuidad de Lévy (\texttt{TCL\_2\_Continuidad\_de\_Levy.pdf}).
+funciones generadoras implica la de las distribuciones. Con funciones características en lugar de
+funciones generadoras de momentos, es el teorema de continuidad de Lévy
+(Teorema~\ref{teo:levy-cont}); en la subsección siguiente lo usamos para demostrar el teorema central
+del límite sin suponer que las variables toman un número finito de valores.
 
 \begin{proof}[Bosquejo de la demostración del Teorema~\ref{teo:tcl}]
 Reemplazando $\xi_i$ por $(\xi_i-\mu)/\sigma$ podemos suponer $\mu=0$ y $\sigma=1$. Sea $M=M_{\xi_1}$
@@ -1843,7 +3259,7 @@ demostramos completo con Stirling.
 \item La velocidad la da la desigualdad de Berry--Esseen,
 $\sup_x|\PP(T_n\le x)-\Phi(x)|\le C\rho/\sqrt n$ con $\rho=\E|\xi_1-\mu|^3/\sigma^3$ y $C<0.48$. Con
 sumandos no idénticamente distribuidos, la condición suficiente es la de Lyapunov o la de
-Lindeberg--Feller (\texttt{TCL\_4\_LGN\_Lindeberg\_Lyapunov.pdf}).
+Lindeberg--Feller.
 \end{enumerate}
 \end{observacion}
 
@@ -1860,7 +3276,47 @@ $\eta>0$, que tiende a $\Phi(-z)-\Phi(-z-\eta)$, arbitrariamente pequeño. Final
 $\Phi(-z)=1-\Phi(z)$ por la simetría de $\varphi$.
 \end{proof}
 
+\subsection{El teorema central del límite con funciones características}
+
+\begin{teorema}[Lindeberg--Lévy]\label{teo:tcl-general}
+Sean $\xi_1,\xi_2,\dots$ independientes, con la misma ley, media $\mu$ y varianza $\sigma^2\in(0,\infty)$.
+Entonces
+\[
+\sup_{x\in\R}\Big|\PP\Big(\frac{S_n-n\mu}{\sigma\sqrt n}\le x\Big)-\Phi(x)\Big|\xrightarrow[n\to\infty]{}0 .
+\]
+\end{teorema}
+
+\begin{proof}
+Podemos suponer $\mu=0$ y $\sigma=1$. Sea $\phi=\phi_{\xi_1}$. Por la Proposición~\ref{prop:fc}(e),
+$\phi(0)=1$, $\phi'(0)=0$ y $\phi''(0)=-1$, y la fórmula de Taylor en $0$ da
+$\phi(s)=1-\frac{s^2}2+r(s)$ con $r(s)/s^2\to0$. Por la Proposición~\ref{prop:fc}(b),(c),
+$\phi_{T_n}(t)=\phi(t/\sqrt n)^n$. Fijemos $t$ y tomemos $n\ge t^2$, de modo que $|1-\frac{t^2}{2n}|\le1$. Por el
+Lema~\ref{lem:productos}(a),
+\[
+\Big|\phi\Big(\frac t{\sqrt n}\Big)^n-\Big(1-\frac{t^2}{2n}\Big)^n\Big|\le n\Big|r\Big(\frac t{\sqrt n}\Big)\Big|
+=t^2\,\frac{|r(t/\sqrt n)|}{t^2/n}\longrightarrow0,
+\]
+y $(1-\frac{t^2}{2n})^n\to e^{-t^2/2}$. Así, $\phi_{T_n}(t)\to e^{-t^2/2}=\phi_Z(t)$ para todo $t$, y por el
+Teorema~\ref{teo:levy-cont}, $\PP(T_n\le x)\to\Phi(x)$ en todo $x$, pues $\Phi$ es continua. La
+uniformidad es el Lema~\ref{lem:polya}.
+\end{proof}
+
+Comparada con el bosquejo anterior, esta demostración sólo necesita dos momentos: no pide que exista
+$\E e^{t\xi}$, y se aplica a leyes con colas pesadas siempre que tengan varianza, como la de Pareto con
+$\alpha>2$. Para la ley de Cauchy, que no tiene varianza, el Ejemplo~\ref{ej:promedio-cauchy} muestra que
+la conclusión falla.
+
 \subsection{Ejemplos del teorema central del límite}
+
+\begin{ejemplo}[Gamma y Poisson grandes]
+Una variable $\mathrm{Gamma}(100,1)$ es la suma de $100$ exponenciales$(1)$ independientes, con media $100$ y
+desviación $10$. El teorema central del límite da $\PP(\mathrm{Gamma}(100,1)>120)\approx1-\Phi(2)\approx0.0228$. Por
+la identidad del Ejemplo~\ref{ej:suma-exp}, esta probabilidad es también la de que una Poisson$(120)$ sea
+menor que $100$, y su valor exacto es $0.0279$. El error relativo de $20\%$ en la cola se debe a la
+asimetría de la exponencial: la Gamma tiene cola derecha más pesada que la normal, y la
+corrección de Berry--Esseen es del orden de $1/\sqrt n=0.1$.
+\end{ejemplo}
+
 
 \begin{ejemplo}[Cien dados]
 La suma de $100$ dados tiene media $350$ y desviación $\sqrt{100\cdot35/12}\approx17.08$. Con la
@@ -1874,7 +3330,7 @@ Se suman $100$ números con dos decimales redondeados al entero más cercano. Si
 es uniforme en $\{-0.49,-0.48,\dots,0.50\}$ (los $100$ valores posibles), su media es $0.005$ y su
 varianza $\frac{100^2-1}{12}\cdot10^{-4}\approx0.0833$. El error total tiene media $0.5$ y desviación
 $\approx2.89$, y por el TCL $\PP(|\text{error total}-0.5|>5)\approx2(1-\Phi(1.73))\approx0.083$. Los
-errores se cancelan en parte: el peor caso ($\pm50$) es astronómicamente improbable.
+errores se cancelan en parte, y el peor caso, $\pm50$, tiene probabilidad despreciable.
 \end{ejemplo}
 
 \begin{ejemplo}[Reservas de una aseguradora]
@@ -1934,7 +3390,7 @@ $2\sqrt{npq}\approx\sqrt n$. Con $n=100$, la media es $-2.7$ contra una desviaci
 termina con ganancia positiva ($S_{100}\ge51$) con probabilidad $0.355$, y la ventaja de la casa apenas
 se nota. Con $n=10^6$ (el casino), la media es $-27\,027$ contra una desviación de $1\,000$: el casino
 pierde con probabilidad $\Phi(-27)$, que es prácticamente nula. La media crece como $n$ y la desviación
-como $\sqrt n$: la ley de los grandes números y el TCL, vistos desde los dos lados de la mesa.
+como $\sqrt n$.
 \end{ejemplo}
 
 \subsection{Teorema de Poisson}\label{sec:poisson}
@@ -2066,8 +3522,7 @@ $1\le\Var_pT\cdot\frac n{pq}$.
 \begin{observacion}[Suficiencia]
 Dado $S_n=k$, la ley condicional de $\omega$ es uniforme sobre las $\binom nk$ sucesiones con
 $k$ unos, \emph{sin importar $p$}: $\PP_p(\omega\mid S_n=k)=p^kq^{n-k}/(\binom nkp^kq^{n-k})$.
-Toda la información sobre $p$ está en $S_n$ (la esperanza condicional respecto a $S_n$ se estudia en
-\texttt{Caminatas\_y\_Martingalas.pdf}).
+Toda la información sobre $p$ está en $S_n$.
 \end{observacion}
 
 \begin{proposicion}[Máxima verosimilitud]
